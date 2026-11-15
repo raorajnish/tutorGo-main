@@ -21,7 +21,7 @@ import {
   DocumentStamp,
 } from "@/components/documents/DocumentSheet";
 import { amountInWords } from "@/lib/amountInWords";
-import { brandFromProfile, brandFromPublic } from "@/lib/instituteBrand";
+import { brandFromProfile } from "@/lib/instituteBrand";
 
 function receiptText(receipt: ReceiptDetail, instituteName: string, link?: string): string {
   const lines = [

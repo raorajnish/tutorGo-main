@@ -86,7 +86,7 @@ export function isEngineAvailable(): Promise<boolean> {
 // letting a burst of kiosk frames starve the rest of the API.
 let active = 0;
 const waiters: (() => void)[] = [];
-const MAX_CONCURRENT = Number(process.env.FACE_MAX_CONCURRENT ?? 2);
+const MAX_CONCURRENT = Number(process.env.FACE_MAX_CONCURRENT ?? 4);
 async function withSlot<T>(fn: () => Promise<T>): Promise<T> {
   if (active >= MAX_CONCURRENT) await new Promise<void>((r) => waiters.push(r));
   active++;
@@ -308,10 +308,10 @@ function assess(det: Detection, aligned: Buffer): Quality {
 
   const faceSize = Math.min(det.box.w, det.box.h);
   const issues: string[] = [];
-  if (faceSize < 90) issues.push("Move closer to the camera");
-  if (brightness < 55) issues.push("Too dark — add light");
-  if (brightness > 215) issues.push("Too bright — avoid glare");
-  if (blur < 40) issues.push("Image is blurry — hold still");
+  if (faceSize < 80) issues.push("Move closer to the camera");
+  if (brightness < 45) issues.push("Too dark — add light");
+  if (brightness > 225) issues.push("Too bright — avoid glare");
+  if (blur < 30) issues.push("Image is blurry — hold still");
   return { ok: issues.length === 0, issues, yaw, pitch, blur, brightness, faceSize, eyeOpen };
 }
 

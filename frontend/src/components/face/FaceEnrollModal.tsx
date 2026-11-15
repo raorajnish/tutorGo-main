@@ -4,10 +4,11 @@ import { useRef, useState } from "react";
 import { apiFetch, apiForm, ApiClientError } from "@/lib/api";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
-import { FaceCamera, FaceGuide, type FaceCameraHandle } from "./FaceCamera";
+import { FaceCamera, FaceGuide, BlinkPrompt, LowLightWarning, type FaceCameraHandle } from "./FaceCamera";
 
-const BURST_FRAMES = 36;
-const BURST_INTERVAL_MS = 70; // ~2.5 seconds: enough for a blink or a slow head turn
+// 28 frames @ 75 ms = ~2.1 s — natural duration for a comfortable, complete blink.
+const BURST_FRAMES = 28;
+const BURST_INTERVAL_MS = 75;
 
 interface Props {
   open: boolean;
@@ -28,16 +29,18 @@ export function FaceEnrollModal({ open, onClose, subject, person, onDone, selfMo
   const [guardianRelation, setGuardianRelation] = useState("");
   const [phase, setPhase] = useState<"idle" | "capturing" | "uploading" | "done">("idle");
   const [progress, setProgress] = useState(0);
+  const [promptMessage, setPromptMessage] = useState("Get ready…");
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<{ templates: number; status: "PENDING" | "APPROVED" } | null>(null);
-  const [prompt, setPrompt] = useState<string | null>(null);
+  const [lowLight, setLowLight] = useState(false);
 
   function reset() {
     setPhase("idle");
     setProgress(0);
+    setPromptMessage("Get ready…");
     setError(null);
     setResult(null);
-    setPrompt(null);
+    setLowLight(false);
   }
 
   function close() {
@@ -51,20 +54,25 @@ export function FaceEnrollModal({ open, onClose, subject, person, onDone, selfMo
   async function start() {
     if (!person || !cam.current?.ready()) return;
     setError(null);
+    setLowLight(false);
     setPhase("capturing");
     setProgress(0);
+    setPromptMessage("Get ready…");
     let challenge: { token: string; prompt: string };
     let frames: Blob[];
     try {
-      // Random, single-use instruction from the server (blink / turn left / turn right).
+      // Server now always issues a BLINK challenge for ENROLL — no head turns.
       challenge = await apiFetch<{ token: string; prompt: string }>("/face/challenge", {
         method: "POST",
         body: JSON.stringify({ purpose: "ENROLL", subject, personId: person.id }),
       });
-      setPrompt(challenge.prompt);
-      // Lead-in so the person can read the instruction and look at the camera before the burst begins.
-      await new Promise((r) => setTimeout(r, 1800));
-      frames = await cam.current.burst(BURST_FRAMES, BURST_INTERVAL_MS, setProgress);
+      // 1.2s lead-in: gives the user a moment to focus on the camera
+      await new Promise((r) => setTimeout(r, 1200));
+      setPromptMessage("Blink once now!");
+      frames = await cam.current.burst(BURST_FRAMES, BURST_INTERVAL_MS, (done) => {
+        setProgress(done);
+        if (done === 3) setLowLight(cam.current!.lastBrightness() < 50);
+      });
     } catch (e) {
       setError(e instanceof ApiClientError ? e.message : "Could not start the capture. Try again.");
       setPhase("idle");
@@ -95,13 +103,14 @@ export function FaceEnrollModal({ open, onClose, subject, person, onDone, selfMo
   }
 
   const busy = phase === "capturing" || phase === "uploading";
+  const capturing = phase === "capturing";
 
   return (
     <Modal
       open={open}
       onClose={busy ? () => {} : close}
       title={selfMode ? "Register my face" : `Register face${person ? ` — ${person.name}` : ""}`}
-      description="One short capture. Follow the instruction shown on screen (blink or turn your head)."
+      description="Face the camera in good light, then blink once when prompted."
       footer={
         phase === "done" ? (
           <Button onClick={close}>Done</Button>
@@ -131,19 +140,28 @@ export function FaceEnrollModal({ open, onClose, subject, person, onDone, selfMo
         ) : (
           <>
             {open && (
-              <FaceCamera ref={cam} className="mx-auto aspect-[4/3] max-h-[50dvh] w-full max-w-md">
-                <FaceGuide tone={phase === "capturing" ? "good" : "neutral"} />
-                {phase === "capturing" && (
-                  <div className="absolute inset-x-0 bottom-3 text-center">
-                    <span className="rounded-full bg-black/60 px-3 py-1 text-sm text-white">
-                      {prompt ?? "Get ready…"} {Math.round((progress / BURST_FRAMES) * 100)}%
-                    </span>
-                  </div>
-                )}
-              </FaceCamera>
+              <div className="relative">
+                <FaceCamera ref={cam} className="mx-auto aspect-[4/3] max-h-[50dvh] w-full max-w-md">
+                  <FaceGuide tone={capturing ? "good" : "neutral"} />
+                  <LowLightWarning show={lowLight} />
+                  <BlinkPrompt visible={capturing} message={promptMessage} />
+                  {capturing && (
+                    <div className="absolute inset-x-0 top-3 flex justify-center">
+                      {/* Progress bar */}
+                      <div className="h-1 w-[58%] overflow-hidden rounded-full bg-white/25">
+                        <div
+                          className="h-full rounded-full bg-emerald-400 transition-all duration-75"
+                          style={{ width: `${Math.round((progress / BURST_FRAMES) * 100)}%` }}
+                        />
+                      </div>
+                    </div>
+                  )}
+                </FaceCamera>
+              </div>
             )}
             <ul className="list-disc space-y-0.5 pl-5 text-xs text-muted-foreground">
-              <li>Face the camera in even light; remove sunglasses and masks.</li>
+              <li>Face the camera directly in even, well-lit conditions.</li>
+              <li>Remove sunglasses and face masks.</li>
               <li>Only one person in view.</li>
             </ul>
             {subject === "STUDENT" && (

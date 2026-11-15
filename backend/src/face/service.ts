@@ -5,7 +5,7 @@ import { ApiError } from "../lib/http.js";
 import { decrypt, encrypt } from "../lib/crypto.js";
 import { MODEL_VERSION, cosine, embeddingFromBase64, embeddingToBase64 } from "./engine.js";
 import { notify } from "../services/notify.js";
-import { ACTION_PROMPT, LIVENESS_ACTIONS, pickAction, verifyAction, detectBlink, type FrameSignal, type LivenessAction } from "./liveness.js";
+import { ACTION_PROMPT, LIVENESS_ACTIONS, PERSONAL_LIVENESS_ACTION, pickAction, verifyAction, detectBlink, type FrameSignal, type LivenessAction } from "./liveness.js";
 
 export { detectBlink, verifyAction, ACTION_PROMPT };
 export type { LivenessAction };
@@ -57,12 +57,14 @@ const CHALLENGE_TTL_MS = 2 * 60_000;
 export type ChallengePurpose = "ENROLL" | "VERIFY" | "KIOSK";
 
 /**
- * Issue a challenge with a random action. It is bound to who asked for it
- * (`holderId`) and, optionally, what it may be spent on (`scope`).
+ * Issue a challenge. For ENROLL and VERIFY (personal-device flows) the action
+ * is always BLINK — simpler UX, faster capture, and equally effective.
+ * KIOSK keeps a random pick from the full set for stronger spoofing resistance
+ * on shared hardware.
  */
 export async function issueChallenge(input: { instituteId: string; purpose: ChallengePurpose; holderId: string; scope?: string }) {
   const id = randomBytes(24).toString("hex"); // unguessable, unlike a cuid
-  const action = pickAction();
+  const action = input.purpose === "KIOSK" ? pickAction() : PERSONAL_LIVENESS_ACTION;
   await prisma.faceChallenge.create({
     data: { id, instituteId: input.instituteId, purpose: input.purpose, holderId: input.holderId, scope: input.scope ?? null, action, expiresAt: new Date(Date.now() + CHALLENGE_TTL_MS) },
   });

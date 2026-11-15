@@ -13,6 +13,8 @@ export interface TabsProps extends Omit<HTMLAttributes<HTMLDivElement>, "onChang
   activeId: string;
   onChange: (id: string) => void;
   variant?: "pill" | "underline";
+  /** Stretch the pill tab strip to full width, each tab taking equal space. */
+  fullWidth?: boolean;
 }
 
 export function Tabs({
@@ -21,6 +23,7 @@ export function Tabs({
   onChange,
   className = "",
   variant = "pill",
+  fullWidth = false,
   ...props
 }: TabsProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -51,6 +54,18 @@ export function Tabs({
           width,
           ready: true,
         });
+
+        // Ensure active tab is visible when container overflows horizontally
+        const scrollParent = containerEl.parentElement;
+        if (scrollParent && scrollParent.scrollWidth > scrollParent.clientWidth) {
+          const btnLeft = activeBtn.offsetLeft;
+          const btnRight = btnLeft + activeBtn.offsetWidth;
+          if (btnLeft < scrollParent.scrollLeft) {
+            scrollParent.scrollTo({ left: Math.max(0, btnLeft - 12), behavior: "smooth" });
+          } else if (btnRight > scrollParent.scrollLeft + scrollParent.clientWidth) {
+            scrollParent.scrollTo({ left: btnRight - scrollParent.clientWidth + 12, behavior: "smooth" });
+          }
+        }
       }
     }
 
@@ -82,58 +97,64 @@ export function Tabs({
   if (variant === "underline") {
     return (
       <div
-        ref={containerRef}
-        className={`relative flex items-center gap-1 overflow-x-auto border-b border-border no-scrollbar ${className}`}
-        {...props}
+        className={`${fullWidth ? "w-full" : "w-fit"} max-w-full overflow-x-auto no-scrollbar ${className}`}
       >
-        {indicator.ready && (
-          <span
-            className={`absolute bottom-0 left-0 h-0.5 rounded-full bg-accent pointer-events-none z-10 ${
-              isInitial ? "" : "transition-all duration-250 ease-out"
-            }`}
-            style={{
-              transform: `translate3d(${indicator.left}px, 0, 0)`,
-              width: `${indicator.width}px`,
-            }}
-          />
-        )}
-
-        {tabs.map((tab, idx) => {
-          const active = tab.id === activeId;
-          return (
-            <button
-              key={tab.id}
-              ref={(el) => {
-                tabRefs.current[idx] = el;
-              }}
-              type="button"
-              onClick={() => onChange(tab.id)}
-              className={`relative z-0 flex shrink-0 items-center justify-center gap-2 whitespace-nowrap px-4 py-2 text-sm font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                active ? "text-foreground font-semibold" : "text-muted-foreground hover:text-foreground"
+        <div
+          ref={containerRef}
+          className={`relative flex items-center gap-1 border-b border-border ${fullWidth ? "w-full min-w-max" : ""}`}
+          {...props}
+        >
+          {indicator.ready && (
+            <span
+              className={`absolute bottom-0 left-0 h-0.5 rounded-full bg-accent pointer-events-none z-10 ${
+                isInitial ? "" : "transition-all duration-250 ease-out"
               }`}
-            >
-              <span>{tab.label}</span>
-              {typeof tab.count === "number" && (
-                <span
-                  className={`rounded-full px-2 py-0.5 text-xs transition-colors ${
-                    active ? "bg-accent-soft text-accent font-semibold" : "bg-muted text-muted-foreground"
-                  }`}
-                >
-                  {tab.count}
-                </span>
-              )}
-            </button>
-          );
-        })}
+              style={{
+                transform: `translate3d(${indicator.left}px, 0, 0)`,
+                width: `${indicator.width}px`,
+              }}
+            />
+          )}
+
+          {tabs.map((tab, idx) => {
+            const active = tab.id === activeId;
+            return (
+              <button
+                key={tab.id}
+                ref={(el) => {
+                  tabRefs.current[idx] = el;
+                }}
+                type="button"
+                onClick={() => onChange(tab.id)}
+                className={`relative z-0 flex items-center justify-center gap-2 whitespace-nowrap px-4 py-2 text-sm font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  fullWidth ? "flex-1 min-w-max" : "shrink-0"
+                } ${
+                  active ? "text-foreground font-semibold" : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <span>{tab.label}</span>
+                {typeof tab.count === "number" && (
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-xs transition-colors ${
+                      active ? "bg-accent-soft text-accent font-semibold" : "bg-muted text-muted-foreground"
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
       </div>
     );
   }
 
   return (
-    <div className={`w-fit max-w-full overflow-x-auto no-scrollbar ${className}`}>
+    <div className={`${fullWidth ? "w-full" : "w-fit"} max-w-full overflow-x-auto no-scrollbar ${className}`}>
       <div
         ref={containerRef}
-        className="relative inline-flex items-center gap-1 rounded-xl border border-border/70 bg-secondary/70 p-1 shadow-[inset_0_1px_2px_rgba(0,0,0,0.025)] dark:shadow-[inset_0px_1px_2px_rgba(0,0,0,0.15)]"
+        className={`relative ${fullWidth ? "flex w-full min-w-max" : "inline-flex"} items-center gap-1 rounded-xl border border-border/70 bg-secondary/70 p-1 shadow-[inset_0_1px_2px_rgba(0,0,0,0.025)] dark:shadow-[inset_0px_1px_2px_rgba(0,0,0,0.15)]`}
         {...props}
       >
         {/* Sliding Active Pill Background Highlight */}
@@ -159,7 +180,9 @@ export function Tabs({
               }}
               type="button"
               onClick={() => onChange(tab.id)}
-              className={`group relative z-10 flex shrink-0 items-center justify-center gap-2 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors duration-150 select-none cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+              className={`group relative z-10 flex items-center justify-center gap-2 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors duration-150 select-none cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                fullWidth ? "flex-1 min-w-max" : "shrink-0"
+              } ${
                 active
                   ? "text-foreground font-semibold"
                   : "text-muted-foreground hover:text-foreground"

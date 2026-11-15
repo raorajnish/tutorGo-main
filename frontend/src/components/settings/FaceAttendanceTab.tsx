@@ -32,6 +32,7 @@ interface Person {
   photoUrl: string | null;
   templates: number;
   pending?: boolean;
+  pendingEnrollmentId?: string | null;
   stale?: boolean;
 }
 interface Device {
@@ -183,6 +184,7 @@ function Enrollment() {
   const [removing, setRemoving] = useState<Person | null>(null);
   const [dataFor, setDataFor] = useState<Person | null>(null);
   const [erasing, setErasing] = useState(false);
+  const [approvingId, setApprovingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(() => {
@@ -190,6 +192,20 @@ function Enrollment() {
     if (q.trim()) params.set("q", q.trim());
     apiFetch<Person[]>(`/face/people?${params}`).then(setPeople).catch((e) => setError(errMsg(e, "Could not load people.")));
   }, [subject, q, filter]);
+
+  async function handleApprove(p: Person) {
+    if (!p.pendingEnrollmentId) return;
+    setApprovingId(p.id);
+    setError(null);
+    try {
+      await apiFetch(`/face/enrollments/${p.pendingEnrollmentId}/approve`, { method: "POST" });
+      load();
+    } catch (e) {
+      setError(errMsg(e, "Could not approve registration."));
+    } finally {
+      setApprovingId(null);
+    }
+  }
 
   useEffect(() => {
     const t = setTimeout(load, 250);
@@ -227,12 +243,21 @@ function Enrollment() {
               <p className="truncate text-xs text-muted-foreground">{p.code}</p>
             </div>
             <Badge tone={p.templates > 0 ? "success" : p.pending || p.stale ? "warning" : "neutral"}>{p.templates > 0 ? "Registered" : p.pending ? "Awaiting approval" : p.stale ? "Needs re-registration" : "Not registered"}</Badge>
+            {p.pending && p.pendingEnrollmentId && (
+              <Button
+                variant="primary"
+                disabled={approvingId === p.id}
+                onClick={() => handleApprove(p)}
+              >
+                {approvingId === p.id ? "Approving…" : "Approve"}
+              </Button>
+            )}
             <Button variant="secondary" onClick={() => setEnrolling(p)}>
               {p.templates > 0 ? "Re-register" : "Register"}
             </Button>
-            {p.templates > 0 && (
+            {(p.templates > 0 || p.pending) && (
               <Button variant="ghost" onClick={() => setRemoving(p)}>
-                Remove
+                Reset
               </Button>
             )}
             <Button variant="ghost" onClick={() => setDataFor(p)}>
@@ -291,9 +316,9 @@ function Enrollment() {
       <ConfirmModal
         open={!!removing}
         onClose={() => setRemoving(null)}
-        title="Remove registered face?"
-        description={`${removing?.name ?? ""} will no longer be recognised by face. Their profile photo is kept.`}
-        confirmLabel="Remove"
+        title="Reset face registration?"
+        description={`This will clear all face signatures and pending registrations for ${removing?.name ?? ""}. They will no longer be verified by face until registered again.`}
+        confirmLabel="Reset face"
         destructive
         onConfirm={async () => {
           if (!removing) return;

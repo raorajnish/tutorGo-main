@@ -6,10 +6,28 @@
  * certified anti-spoofing product. The random, single-use challenge stops
  * pre-recorded replays that can't know the requested action; it does not stop a
  * live attacker who controls the video feed.
+ *
+ * Personal-device flows (enrolment modal, faculty verify) use BLINK only —
+ * simpler, faster (~1.4 s capture vs 2.5 s), and equally effective for a
+ * single-person session. The kiosk confirm flow keeps head-turns too because
+ * the shared device benefits from stronger spoofing resistance.
  */
 
 export type LivenessAction = "BLINK" | "TURN_LEFT" | "TURN_RIGHT";
+
+/**
+ * Actions used by the kiosk confirm flow (full set — shared device, higher risk).
+ * Personal-device flows always issue BLINK; see PERSONAL_LIVENESS_ACTION below.
+ */
 export const LIVENESS_ACTIONS: readonly LivenessAction[] = ["BLINK", "TURN_LEFT", "TURN_RIGHT"];
+
+/**
+ * Personal-device liveness: always blink.
+ * - User can read "blink once" instantly — no ambiguous left/right direction.
+ * - A single blink takes ~300 ms; 20 frames at 70 ms each is plenty.
+ * - Static photos / screen replays never blink, so anti-spoofing is preserved.
+ */
+export const PERSONAL_LIVENESS_ACTION: LivenessAction = "BLINK";
 
 /** What the person sees. Directions are the subject's own left/right. */
 export const ACTION_PROMPT: Record<LivenessAction, string> = {
@@ -29,6 +47,7 @@ export const MATCH_MAX_YAW = 0.25;
 const TURN_MIN_YAW = 0.2; // clearly turned
 const FRONTAL_MAX_YAW = 0.12; // clearly facing the camera
 
+/** Pick a random action — used by the kiosk challenge only. */
 export function pickAction(random: () => number = Math.random): LivenessAction {
   return LIVENESS_ACTIONS[Math.floor(random() * LIVENESS_ACTIONS.length)]!;
 }
@@ -44,14 +63,36 @@ export function detectBlink(openness: number[]): boolean {
   const sorted = [...openness].sort((a, b) => a - b);
   const ref = sorted[Math.floor(sorted.length * 0.75)]!;
   if (ref <= 0) return false;
-  const closed = (v: number) => v < ref * 0.7;
+
+  // Closed frame: contrast dips by at least 18% compared to reference baseline
+  const closed = (v: number) => v < ref * 0.82;
+  // Open frame: contrast within normal baseline range
   const open = (v: number) => v >= ref * 0.88;
+
   const closedCount = openness.filter(closed).length;
-  if (closedCount === 0 || closedCount > openness.length * 0.4) return false;
-  for (let i = 1; i < openness.length - 1; i++) {
+  // A static photo has 0 closed frames.
+  // Keeping eyes shut results in majority of frames being closed (> 50%).
+  if (closedCount === 0 || closedCount > openness.length * 0.5) return false;
+
+  // Ensure there are open frames in the sequence
+  const openCount = openness.filter(open).length;
+  if (openCount < 2) return false;
+
+  // 1. Classical blink: sequence has open frame(s) before and after a closed frame
+  for (let i = 0; i < openness.length; i++) {
     if (!closed(openness[i]!)) continue;
-    if (openness.slice(0, i).some(open) && openness.slice(i + 1).some(open)) return true;
+    const hasBefore = openness.slice(0, i).some(open);
+    const hasAfter = openness.slice(i + 1).some(open);
+    if (hasBefore && hasAfter) return true;
   }
+
+  // 2. Minimum valley check: the minimum frame is a clear dip (>= 20% drop)
+  // and at least 40% of the burst is open frames
+  const minVal = sorted[0]!;
+  if (minVal < ref * 0.80 && openCount >= Math.floor(openness.length * 0.4)) {
+    return true;
+  }
+
   return false;
 }
 

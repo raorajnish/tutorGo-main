@@ -466,8 +466,15 @@ faceRouter.get("/people", requireRoles("OWNER", "ADMIN", "RECEPTION"), async (re
       where: { instituteId, subject, modelVersion: MODEL_VERSION, status: "APPROVED" },
       _count: { _all: true },
     });
-    const pendingRows = await prisma.faceEnrollment.findMany({ where: { instituteId, subject, status: "PENDING" }, select: { studentId: true, userId: true } });
-    const pending = new Set<string>(pendingRows.map((r) => (r.studentId ?? r.userId)!));
+    const pendingRows = await prisma.faceEnrollment.findMany({
+      where: { instituteId, subject, status: "PENDING" },
+      select: { id: true, studentId: true, userId: true },
+    });
+    const pendingMap = new Map<string, string>();
+    for (const r of pendingRows) {
+      const pid = (r.studentId ?? r.userId);
+      if (pid) pendingMap.set(pid, r.id);
+    }
     const countBy = new Map<string, number>(counts.map((c) => [((c as { studentId?: string; userId?: string }).studentId ?? (c as { userId?: string }).userId)!, c._count._all]));
     // Registered with an older recognition model: matching ignores these, so flag for re-registration.
     const staleRows = await prisma.faceTemplate.groupBy({
@@ -485,7 +492,18 @@ faceRouter.get("/people", requireRoles("OWNER", "ADMIN", "RECEPTION"), async (re
         take: 200,
         select: { id: true, name: true, studentCode: true, photoUrl: true, photoPublicId: true },
       });
-      return void res.json(rows.map((r) => ({ id: r.id, name: r.name, code: r.studentCode, photoUrl: signedPhotoUrl(r.photoUrl, r.photoPublicId), templates: countBy.get(r.id) ?? 0, pending: pending.has(r.id), stale: stale.has(r.id) && !countBy.has(r.id) })));
+      return void res.json(
+        rows.map((r) => ({
+          id: r.id,
+          name: r.name,
+          code: r.studentCode,
+          photoUrl: signedPhotoUrl(r.photoUrl, r.photoPublicId),
+          templates: countBy.get(r.id) ?? 0,
+          pending: pendingMap.has(r.id),
+          pendingEnrollmentId: pendingMap.get(r.id) ?? null,
+          stale: stale.has(r.id) && !countBy.has(r.id),
+        }))
+      );
     }
     const rows = await prisma.user.findMany({
       where: { instituteId, role: "FACULTY", isActive: true, ...(enrolledWhere ? { id: enrolledWhere } : {}), ...(q ? { fullName: { contains: q, mode: "insensitive" } } : {}) },
@@ -493,7 +511,18 @@ faceRouter.get("/people", requireRoles("OWNER", "ADMIN", "RECEPTION"), async (re
       take: 200,
       select: { id: true, fullName: true, email: true, photoUrl: true, photoPublicId: true },
     });
-    res.json(rows.map((r) => ({ id: r.id, name: r.fullName, code: r.email, photoUrl: signedPhotoUrl(r.photoUrl, r.photoPublicId), templates: countBy.get(r.id) ?? 0, pending: pending.has(r.id), stale: stale.has(r.id) && !countBy.has(r.id) })));
+    res.json(
+      rows.map((r) => ({
+        id: r.id,
+        name: r.fullName,
+        code: r.email,
+        photoUrl: signedPhotoUrl(r.photoUrl, r.photoPublicId),
+        templates: countBy.get(r.id) ?? 0,
+        pending: pendingMap.has(r.id),
+        pendingEnrollmentId: pendingMap.get(r.id) ?? null,
+        stale: stale.has(r.id) && !countBy.has(r.id),
+      }))
+    );
   } catch (err) {
     next(err);
   }

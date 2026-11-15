@@ -18,7 +18,7 @@ import {
   DocumentStamp,
 } from "@/components/documents/DocumentSheet";
 import { amountInWords } from "@/lib/amountInWords";
-import { brandFromProfile, brandFromPublic } from "@/lib/instituteBrand";
+import { brandFromProfile } from "@/lib/instituteBrand";
 import type { PayrollLedger, PayrollPeriodGroup } from "@/lib/types";
 
 /**

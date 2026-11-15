@@ -17,7 +17,7 @@ import {
   DocumentStamp,
 } from "@/components/documents/DocumentSheet";
 import { amountInWords } from "@/lib/amountInWords";
-import { brandFromProfile, brandFromPublic } from "@/lib/instituteBrand";
+import { brandFromPublic } from "@/lib/instituteBrand";
 import { PAYMENT_MODE_LABELS, type PublicReceipt } from "@/lib/types";
 
 /** No app-shell on purpose — same reasoning as /admission-form: this

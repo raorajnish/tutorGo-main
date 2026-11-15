@@ -42,7 +42,7 @@ export function TeamTab() {
       .then((rows) => setFacultyInfo(Object.fromEntries(rows.map((r) => [r.id, r]))))
       .catch(() => {});
   }
-  useEffect(loadFaceInfo, [faceOn]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(loadFaceInfo, [faceOn]);
 
   const teamList = team ?? [];
   const { paginatedItems: paginatedTeam, paginationProps: teamPaginationProps } = useClientPagination(teamList, 10);

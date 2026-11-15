@@ -16,6 +16,19 @@ test("blink: closed frame between open ones", () => {
   assert.equal(detectBlink([30, 30, 12, 12, 12, 12, 12, 12, 12, 12]), false); // eyes kept shut
 });
 
+test("realistic webcam blink with moderate contrast drop", () => {
+  // Baseline ~25, dip down to ~18-19, returning to ~25
+  const o = [25, 25, 26, 25, 25, 18, 17, 24, 25, 26, 25, 25];
+  assert.equal(detectBlink(o), true);
+});
+
+test("blink occurring early or late in burst passes", () => {
+  const early = [25, 18, 17, 25, 25, 25, 26, 25, 25, 25];
+  assert.equal(detectBlink(early), true);
+  const late = [25, 25, 25, 26, 25, 25, 18, 17, 25, 25];
+  assert.equal(detectBlink(late), true);
+});
+
 test("turn: direction matters (negative yaw = subject's right)", () => {
   const left = [0, 0.02, 0.05, 0.15, 0.3, 0.32, 0.3, 0.1, 0.02, 0];
   assert.equal(detectTurn(left, "LEFT"), true);
