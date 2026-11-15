@@ -1,0 +1,303 @@
+@import "tailwindcss";
+@import "../styles/theme.css";
+
+@theme inline {
+  --font-sans: var(--font-manrope);
+  --font-display: var(--font-plus-jakarta);
+
+  /* Indirection so `.dark` can swap these at runtime — `@theme inline` bakes
+     literal values into the utility, but a var() reference still resolves
+     against the cascade. */
+  --shadow-card: var(--tg-shadow-card);
+  --shadow-card-hover: var(--tg-shadow-card-hover);
+  --shadow-overlay: var(--tg-shadow-overlay);
+}
+
+:root {
+  --tg-shadow-card: 0 1px 2px rgba(19, 34, 56, 0.04);
+  --tg-shadow-card-hover: 0 8px 20px rgba(19, 34, 56, 0.08);
+  --tg-shadow-overlay: 0 24px 60px rgba(19, 34, 56, 0.24);
+}
+
+html {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+/* The shadow tokens above are tuned for a light ground; on dark they land
+   near-invisible. Dark mode gets deeper, more opaque shadows plus a faint
+   top highlight ring so cards still separate from the background. */
+.dark {
+  --tg-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.03);
+  --tg-shadow-card-hover: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --tg-shadow-overlay: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+* {
+  border-color: var(--border);
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+/* Hide the browser's own native password reveal/clear icons everywhere —
+   every password field in the app already has a custom show/hide toggle, so
+   the built-in one (Edge/IE in particular) would otherwise double up on it. */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
+}
+
+input[type="password"]::-webkit-credentials-auto-fill-button,
+input[type="password"]::-webkit-strong-password-auto-fill-button {
+  display: none !important;
+}
+
+/* Full-bleed app shell: fixed viewport frame, only .content-scroll scrolls. */
+.app-shell {
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.content-scroll {
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  /* Reserves the scrollbar's gutter even when nothing needs to scroll (or the
+     scrollbar happens to be invisible via scrollbar-color below), so content
+     never shifts sideways depending on whether a scrollbar is currently
+     rendered — e.g. a modal's backdrop briefly changing what's scrollable
+     underneath it. Without this, that transition visibly nudges the whole
+     page left/right by the scrollbar's width. */
+  scrollbar-gutter: stable;
+}
+
+/* App-wide scrollbar: thinner than the browser default, and the thumb is
+   fully transparent until the element is actually hovered — the "gone when
+   not in use" look of a modern overlay scrollbar, done in CSS alone since a
+   real overlay scrollbar isn't available cross-browser. Applied globally
+   (every scrollable element, not just ones that opt in) so drawers,
+   dropdowns, tables and the sidebar all get it without hunting down every
+   overflow-y-auto in the app. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+*:hover,
+*:active {
+  scrollbar-color: var(--border) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: transparent;
+  border-radius: 9999px;
+}
+
+*:hover::-webkit-scrollbar-thumb,
+*:active::-webkit-scrollbar-thumb {
+  background-color: var(--border);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--muted-foreground);
+}
+
+.scrollbar-thin {
+  scrollbar-width: thin;
+}
+
+/* Fully hidden scrollbar — content still scrolls, no track/thumb rendered. */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Skeleton shimmer — a translucent band sweeps across a static muted fill.
+   Deliberately animates `transform` only (not background-position): the
+   compositor can run this without a repaint on every frame, which matters
+   once a page has many skeletons on screen at once (a stat row plus a table
+   of placeholder rows). Both colors are theme tokens, so it's correct in
+   dark mode with no separate override. */
+.tg-skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--muted);
+}
+
+.tg-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background-image: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--muted-foreground) 20%, transparent),
+    transparent
+  );
+  animation: tg-shimmer 1.6s ease-in-out infinite;
+}
+
+@keyframes tg-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tg-skeleton::after {
+    animation: none;
+  }
+
+  /* Content still appears — it just appears, rather than moving to get there. */
+  .tg-page-enter,
+  .tg-stagger > * {
+    animation: none;
+  }
+}
+
+@keyframes tg-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tg-page-enter {
+  animation: tg-fade-in 220ms ease-out;
+}
+
+/* Rise-in used by the portal's staggered lists and stat grids. The easing is
+ * a spring-ish overshoot curve rather than a real spring — for a one-shot
+ * reveal that nothing interrupts, the two are indistinguishable, and this
+ * costs no JavaScript at all. */
+@keyframes tg-rise {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Children reveal in sequence. Delays are fixed nth-child steps rather than a
+ * per-item inline style so the stagger needs no JS and no index plumbing —
+ * anything past the tenth row shares the last delay, which is below the fold
+ * on every screen size anyway. */
+.tg-stagger > * {
+  animation: tg-rise 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.tg-stagger > *:nth-child(1) { animation-delay: 0ms; }
+.tg-stagger > *:nth-child(2) { animation-delay: 35ms; }
+.tg-stagger > *:nth-child(3) { animation-delay: 70ms; }
+.tg-stagger > *:nth-child(4) { animation-delay: 105ms; }
+.tg-stagger > *:nth-child(5) { animation-delay: 140ms; }
+.tg-stagger > *:nth-child(6) { animation-delay: 175ms; }
+.tg-stagger > *:nth-child(7) { animation-delay: 210ms; }
+.tg-stagger > *:nth-child(8) { animation-delay: 245ms; }
+.tg-stagger > *:nth-child(n + 9) { animation-delay: 280ms; }
+
+/* Brand mesh-gradient panel — used on the login screen and marketing hero. */
+.tg-mesh {
+  position: relative;
+  background-color: var(--primary);
+  background-image:
+    radial-gradient(at 15% 15%, color-mix(in srgb, var(--accent) 85%, transparent) 0, transparent 55%),
+    radial-gradient(at 85% 10%, color-mix(in srgb, #4f7cc9 70%, transparent) 0, transparent 50%),
+    radial-gradient(at 10% 90%, color-mix(in srgb, #6f4fc9 65%, transparent) 0, transparent 55%),
+    radial-gradient(at 90% 95%, color-mix(in srgb, var(--primary) 90%, black) 0, transparent 60%);
+}
+
+.tg-mesh::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(180deg, transparent 40%, rgba(9, 16, 28, 0.55) 100%);
+  pointer-events: none;
+}
+
+/* Printing a report (e.g. a test result sheet) should produce just the sheet —
+   the sidebar, header and page chrome are screen-only furniture. Pages opt in
+   by marking their own non-printable parts with Tailwind's `print:hidden`. */
+@page {
+  size: A4;
+  margin: 14mm;
+}
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Hide standard page furniture when printing */
+  aside,
+  header,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+
+  /* When printing while a modal portal is open, hide the background app shell */
+  body:has(.tg-modal-portal) .app-shell {
+    display: none !important;
+  }
+
+  /* Flatten the portal wrapper during print so it fills the paper page */
+  .tg-modal-portal {
+    position: static !important;
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+  }
+
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+}

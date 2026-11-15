@@ -1,0 +1,14 @@
+import { MarketingIcon } from "./MarketingIcon";
+
+export function FeatureVisual({ kind }: { kind: "admissions" | "academics" | "attendance" | "fees" | "payroll" | "analytics" }) {
+  return (
+    <div className={`feature-visual visual-${kind}`} aria-hidden="true">
+      {kind === "admissions" && <><div className="mini-pipeline-labels"><span>Enquiry</span><span>Follow-up</span><span>Enrolled</span></div><div className="mini-pipeline"><div><span className="mini-avatar">AM</span><strong>Aarav Mehta</strong><small>JEE Advanced</small><i>New enquiry</i></div><MarketingIcon name="arrow" /><div><span className="mini-avatar enrolled"><MarketingIcon name="check" width="16" height="16" /></span><strong>Aarav Mehta</strong><small>Batch B2 · Assigned</small><i className="mini-success">Welcome aboard</i></div></div></>}
+      {kind === "academics" && <div className="mini-course"><div><span><MarketingIcon name="book" /></span><strong>JEE Advanced<small>Academic year 2026–27</small></strong><i>Active</i></div><div className="mini-subjects">{["Physics", "Chemistry", "Mathematics"].map((s, i) => <span key={s}><b>0{i + 1}</b>{s}<MarketingIcon name="check" width="12" height="12" /></span>)}</div></div>}
+      {kind === "attendance" && <div className="mini-attendance"><div><strong>Everyone accounted for.</strong><span>Batch B2 · Today</span></div><div className="attendance-dots">{Array.from({ length: 24 }, (_, i) => <span className={i === 7 || i === 19 ? "is-absent" : ""} key={i}><MarketingIcon name="check" width="11" height="11" /></span>)}</div><small><i />22 present<span>2 absent</span></small></div>}
+      {kind === "fees" && <div className="mini-receipt"><div><MarketingIcon name="wallet" /><span>Payment received<small>Receipt #TG-2609-042</small></span><span className="receipt-check"><MarketingIcon name="check" width="16" height="16" /></span></div><strong>₹18,000<span>INR</span></strong><div className="receipt-rule" /><p><span>Aarav Mehta · Installment 3</span><b>Paid</b></p></div>}
+      {kind === "payroll" && <div className="mini-payroll"><div><span>SEPTEMBER PAYROLL</span><i>Approved</i></div>{[{ name: "Rahul Verma", detail: "48 lectures", amount: "₹48,000" }, { name: "Sneha Iyer", detail: "Fixed salary", amount: "₹62,000" }].map(p => <p key={p.name}><span className="mini-avatar">{p.name[0]}</span><span><strong>{p.name}</strong><small>{p.detail}</small></span><b>{p.amount}</b><MarketingIcon name="check" width="14" height="14" /></p>)}</div>}
+      {kind === "analytics" && <div className="mini-analytics"><div><span>Enrollment overview</span><strong>See the bigger picture.</strong></div><div className="mini-bars">{[35, 48, 44, 65, 59, 77, 70, 94].map((h, i) => <span key={i} style={{ height: `${h}%` }} />)}</div><small>One clear view. Better decisions.</small></div>}
+    </div>
+  );
+}
