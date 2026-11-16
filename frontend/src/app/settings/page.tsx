@@ -90,10 +90,7 @@ export default function SettingsPage() {
         <p className="text-sm text-muted-foreground">{user.institute?.name}</p>
       </div>
 
-      {/* Full-width tabs: each tab fills equal space on desktop; scrollable on mobile */}
-      <div className="-mx-4 px-4 sm:mx-0 sm:px-0">
-        <Tabs tabs={TABS} activeId={tab} onChange={setTab} fullWidth />
-      </div>
+      <Tabs tabs={TABS} activeId={tab} onChange={setTab} />
 
       <div>
         {tab === "details" && <InstituteDetailsTab />}

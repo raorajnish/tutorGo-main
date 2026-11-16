@@ -10,62 +10,162 @@ import { FaceCamera, FaceGuide, BlinkPrompt, LowLightWarning, type FaceCameraHan
 const BURST_FRAMES = 28;
 const BURST_INTERVAL_MS = 75;
 
-// Messages shown one-by-one during the server "checking" phase.
-// They mirror the actual backend pipeline so the user understands what's happening.
+// SVG icons for verification steps
+function SearchIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="8" />
+      <path d="m21 21-4.3-4.3" />
+    </svg>
+  );
+}
+
+function EyeIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+
+function ScanIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+
+function UserCheckIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+      <circle cx="12" cy="7" r="4" />
+    </svg>
+  );
+}
+
+function CheckCircleIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+      <polyline points="22 4 12 14.01 9 11.01" />
+    </svg>
+  );
+}
+
+// Messages shown during the server "checking" phase with animated water filling.
 const CHECKING_STEPS = [
-  { ms: 0,    icon: "🔍", text: "Analysing your frames…" },
-  { ms: 900,  icon: "👁️", text: "Detecting face landmarks…" },
-  { ms: 1800, icon: "🧬", text: "Generating face signature…" },
-  { ms: 2700, icon: "🔐", text: "Matching against your profile…" },
-  { ms: 3600, icon: "✅", text: "Confirming identity…" },
+  { ms: 0,    percent: 24, icon: SearchIcon, text: "Analysing your frames…" },
+  { ms: 800,  percent: 48, icon: EyeIcon, text: "Detecting face landmarks…" },
+  { ms: 1600, percent: 72, icon: ScanIcon, text: "Generating face signature…" },
+  { ms: 2400, percent: 88, icon: UserCheckIcon, text: "Matching against your profile…" },
+  { ms: 3200, percent: 98, icon: CheckCircleIcon, text: "Confirming identity…" },
 ];
 
-/** Animated step-by-step loader shown while the server processes the frames. */
+/** Engaging water filling loader with single-line ticker for server processing. */
 function CheckingLoader() {
-  const [visibleCount, setVisibleCount] = useState(1);
+  const [stepIndex, setStepIndex] = useState(0);
+  const [percent, setPercent] = useState(CHECKING_STEPS[0].percent);
 
   useEffect(() => {
     const timers = CHECKING_STEPS.slice(1).map((step, i) =>
-      setTimeout(() => setVisibleCount(i + 2), step.ms)
+      setTimeout(() => {
+        setStepIndex(i + 1);
+        setPercent(step.percent);
+      }, step.ms)
     );
     return () => timers.forEach(clearTimeout);
   }, []);
 
+  const step = CHECKING_STEPS[stepIndex] ?? CHECKING_STEPS[0];
+  const StepIcon = step.icon;
+
   return (
-    <div className="rounded-2xl border border-border bg-card p-5">
-      <div className="space-y-3">
-        {CHECKING_STEPS.slice(0, visibleCount).map((step, i) => {
-          const isActive = i === visibleCount - 1;
-          return (
-            <div
-              key={i}
-              className="flex items-center gap-3"
-              style={{ animation: "tg-rise 0.35s ease both" }}
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-border bg-card p-6 shadow-xs">
+      {/* Water filling circular pod */}
+      <div className="relative mb-4 flex h-32 w-32 items-center justify-center rounded-full border-4 border-sky-500/25 bg-sky-500/5 p-1.5 shadow-[inset_0_2px_8px_rgba(0,0,0,0.06)] ring-4 ring-sky-500/10 dark:border-sky-400/30 dark:bg-sky-950/20">
+        <div className="relative h-full w-full overflow-hidden rounded-full">
+          {/* Animated rising liquid */}
+          <div
+            className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-sky-600 via-sky-500 to-cyan-400 transition-[height] duration-700 ease-out"
+            style={{ height: `${percent}%` }}
+          >
+            {/* Wave 1: Back wave (lighter/softer, drifting right) */}
+            <svg
+              className="pointer-events-none absolute -top-3.5 left-0 h-4 w-[200%] text-cyan-200/50"
+              viewBox="0 0 400 20"
+              preserveAspectRatio="none"
+              fill="currentColor"
+              style={{ animation: "tg-water-wave-slow 4.5s linear infinite" }}
             >
-              <span className="text-lg leading-none">{step.icon}</span>
+              <path d="M 0 10 Q 50 18 100 10 T 200 10 Q 250 18 300 10 T 400 10 V 20 H 0 Z" />
+            </svg>
+
+            {/* Wave 2: Front wave (solid, drifting left) */}
+            <svg
+              className="pointer-events-none absolute -top-2.5 left-0 h-3 w-[200%] text-cyan-400"
+              viewBox="0 0 400 20"
+              preserveAspectRatio="none"
+              fill="currentColor"
+              style={{ animation: "tg-water-wave 2.8s linear infinite" }}
+            >
+              <path d="M 0 10 Q 50 2 100 10 T 200 10 Q 250 2 300 10 T 400 10 V 20 H 0 Z" />
+            </svg>
+
+            {/* Rising bubbles */}
+            <span
+              className="pointer-events-none absolute bottom-1 left-[25%] h-1.5 w-1.5 rounded-full bg-white/50"
+              style={{ animation: "tg-water-bubble 2.2s 0.2s ease-in infinite" }}
+            />
+            <span
+              className="pointer-events-none absolute bottom-1 left-[65%] h-2 w-2 rounded-full bg-white/40"
+              style={{ animation: "tg-water-bubble 2.7s 0.8s ease-in infinite" }}
+            />
+            <span
+              className="pointer-events-none absolute bottom-1 left-[40%] h-1 w-1 rounded-full bg-white/60"
+              style={{ animation: "tg-water-bubble 1.8s 1.3s ease-in infinite" }}
+            />
+          </div>
+
+          {/* Centered percentage readout */}
+          <div className="relative z-10 flex h-full w-full items-center justify-center">
+            <span
+              className={`font-display text-xl font-bold tracking-tight transition-colors duration-300 ${
+                percent >= 55 ? "text-white drop-shadow-md" : "text-foreground drop-shadow-xs"
+              }`}
+            >
+              {percent}%
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Single animated line cleanly replacing the prior step */}
+      <div className="h-7 w-full flex items-center justify-center overflow-hidden">
+        <div
+          key={stepIndex}
+          className="flex items-center gap-2 text-sm font-medium text-foreground"
+          style={{ animation: "tg-step-enter 0.35s cubic-bezier(0.16, 1, 0.3, 1) both" }}
+        >
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sky-500/10 text-sky-500 dark:bg-sky-400/20 dark:text-sky-400">
+            <StepIcon className="h-3.5 w-3.5" />
+          </span>
+          <span>{step.text}</span>
+          <span className="ml-0.5 flex gap-1">
+            {[0, 1, 2].map((d) => (
               <span
-                className={`text-sm transition-colors duration-300 ${
-                  isActive ? "font-medium text-foreground" : "text-muted-foreground"
-                }`}
-              >
-                {step.text}
-              </span>
-              {isActive && (
-                <span className="ml-auto flex gap-0.5">
-                  {[0, 1, 2].map((d) => (
-                    <span
-                      key={d}
-                      className="inline-block h-1.5 w-1.5 rounded-full bg-primary"
-                      style={{
-                        animation: `tg-dot-bounce 1.1s ${d * 0.18}s ease-in-out infinite`,
-                      }}
-                    />
-                  ))}
-                </span>
-              )}
-            </div>
-          );
-        })}
+                key={d}
+                className="inline-block h-1 w-1 rounded-full bg-sky-500"
+                style={{
+                  animation: `tg-dot-bounce 1.1s ${d * 0.18}s ease-in-out infinite`,
+                }}
+              />
+            ))}
+          </span>
+        </div>
       </div>
     </div>
   );

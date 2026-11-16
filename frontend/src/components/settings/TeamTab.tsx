@@ -19,6 +19,7 @@ import { PhotoModal } from "@/components/face/PhotoModal";
 import { FaceEnrollModal } from "@/components/face/FaceEnrollModal";
 import { TEAM_ROLES, TEAM_ROLE_LABELS, type TeamMember, type TeamRole } from "@/lib/types";
 import { Pagination, useClientPagination } from "@/components/ui/Pagination";
+import { ActionMenu, type ActionMenuItem } from "@/components/ui/ActionMenu";
 
 export function TeamTab() {
   const { user: currentUser } = useAuth();
@@ -46,6 +47,29 @@ export function TeamTab() {
 
   const teamList = team ?? [];
   const { paginatedItems: paginatedTeam, paginationProps: teamPaginationProps } = useClientPagination(teamList, 10);
+
+  function getMemberMenuItems(m: TeamMember): ActionMenuItem[] {
+    const items: ActionMenuItem[] = [];
+    if (faceOn && m.role === "FACULTY") {
+      items.push({
+        label: facultyInfo[m.id]?.templates ? "Re-register face" : "Register face",
+        onClick: () => setFaceFor(m),
+      });
+      items.push({
+        label: "Photo",
+        onClick: () => setPhotoFor(m),
+      });
+    }
+    if (m.id !== currentUser?.id) {
+      items.push({
+        label: m.isActive ? "Deactivate" : "Activate",
+        tone: m.isActive ? "danger" : "default",
+        disabled: busyId === m.id,
+        onClick: () => setConfirmMember(m),
+      });
+    }
+    return items;
+  }
 
   function loadTeam() {
     setError(null);
@@ -155,26 +179,10 @@ export function TeamTab() {
                             Assign courses
                           </Button>
                         )}
-                        {faceOn && m.role === "FACULTY" && (
-                          <>
-                            <Button variant="secondary" onClick={() => setFaceFor(m)} className="whitespace-nowrap text-xs">
-                              {facultyInfo[m.id]?.templates ? "Re-register face" : "Register face"}
-                            </Button>
-                            <Button variant="secondary" onClick={() => setPhotoFor(m)} className="whitespace-nowrap text-xs">
-                              Photo
-                            </Button>
-                          </>
-                        )}
-                        {m.id !== currentUser?.id && (
-                          <Button
-                            variant={m.isActive ? "destructive" : "secondary"}
-                            disabled={busyId === m.id}
-                            onClick={() => setConfirmMember(m)}
-                            className="whitespace-nowrap text-xs"
-                          >
-                            {m.isActive ? "Deactivate" : "Activate"}
-                          </Button>
-                        )}
+                        {(() => {
+                          const items = getMemberMenuItems(m);
+                          return items.length > 0 ? <ActionMenu items={items} width={150} /> : null;
+                        })()}
                         {m.id === currentUser?.id && <span className="text-xs text-muted-foreground">You</span>}
                       </div>
                     </td>
@@ -235,26 +243,11 @@ export function TeamTab() {
                       Assign courses
                     </Button>
                   )}
-                  {faceOn && m.role === "FACULTY" && (
-                    <>
-                      <Button variant="secondary" onClick={() => setFaceFor(m)} className="whitespace-nowrap text-xs">
-                        {facultyInfo[m.id]?.templates ? "Re-register face" : "Register face"}
-                      </Button>
-                      <Button variant="secondary" onClick={() => setPhotoFor(m)} className="whitespace-nowrap text-xs">
-                        Photo
-                      </Button>
-                    </>
-                  )}
-                  {m.id !== currentUser?.id && (
-                    <Button
-                      variant={m.isActive ? "destructive" : "secondary"}
-                      disabled={busyId === m.id}
-                      onClick={() => setConfirmMember(m)}
-                      className="whitespace-nowrap text-xs"
-                    >
-                      {m.isActive ? "Deactivate" : "Activate"}
-                    </Button>
-                  )}
+                  {(() => {
+                    const items = getMemberMenuItems(m);
+                    return items.length > 0 ? <ActionMenu items={items} width={150} /> : null;
+                  })()}
+                  {m.id === currentUser?.id && <span className="text-xs text-muted-foreground">You</span>}
                 </div>
               )}
             </div>

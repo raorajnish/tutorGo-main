@@ -16,7 +16,7 @@ interface Position {
   bottom?: number;
 }
 
-export function ActionMenu({ items }: { items: ActionMenuItem[] }) {
+export function ActionMenu({ items, width = 148 }: { items: ActionMenuItem[]; width?: number }) {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [position, setPosition] = useState<Position | null>(null);
@@ -32,7 +32,7 @@ export function ActionMenu({ items }: { items: ActionMenuItem[] }) {
       const rect = triggerRef.current?.getBoundingClientRect();
       if (!rect) return;
       const GAP = 6;
-      const MENU_WIDTH = 136;
+      const MENU_WIDTH = width;
       const MENU_HEIGHT = items.length * 32 + 8;
       const spaceBelow = window.innerHeight - rect.bottom - GAP;
       const openUp = spaceBelow < MENU_HEIGHT && rect.top > spaceBelow;
@@ -55,7 +55,7 @@ export function ActionMenu({ items }: { items: ActionMenuItem[] }) {
       window.removeEventListener("resize", reposition);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  }, [open, width]);
 
   useEffect(() => {
     if (!open) return;
@@ -92,7 +92,7 @@ export function ActionMenu({ items }: { items: ActionMenuItem[] }) {
           <div
             ref={menuRef}
             role="menu"
-            style={{ position: "fixed", left: position.left, top: position.top, bottom: position.bottom, width: 136 }}
+            style={{ position: "fixed", left: position.left, top: position.top, bottom: position.bottom, width }}
             className="z-100 overflow-hidden rounded-lg border border-border bg-card p-1 shadow-(--shadow-overlay)"
           >
             {items.map((item) => (
@@ -105,7 +105,7 @@ export function ActionMenu({ items }: { items: ActionMenuItem[] }) {
                   setOpen(false);
                   item.onClick();
                 }}
-                className={`flex w-full items-center rounded-md px-2.5 py-1.5 text-left text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                className={`flex w-full items-center whitespace-nowrap rounded-md px-2.5 py-1.5 text-left text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                   item.tone === "danger" ? "text-danger hover:bg-danger-soft" : "text-foreground hover:bg-secondary"
                 }`}
               >

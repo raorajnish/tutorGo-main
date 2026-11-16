@@ -249,6 +249,46 @@ input[type="password"]::-webkit-strong-password-auto-fill-button {
   40%            { transform: translateY(-4px); opacity: 1; }
 }
 
+/* Water wave & bubble animation for checking loader */
+@keyframes tg-water-wave {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes tg-water-wave-slow {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
+
+@keyframes tg-water-bubble {
+  0% {
+    transform: translateY(100%) scale(0.6);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.6;
+  }
+  80% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translateY(-24px) scale(1.1);
+    opacity: 0;
+  }
+}
+
+/* Single line step replacement animation */
+@keyframes tg-step-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* Children reveal in sequence. Delays are fixed nth-child steps rather than a
  * per-item inline style so the stagger needs no JS and no index plumbing —
  * anything past the tenth row shares the last delay, which is below the fold
