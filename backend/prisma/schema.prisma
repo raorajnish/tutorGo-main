@@ -291,6 +291,8 @@ model Institute {
   kioskDevices       KioskDevice[]
   faceConsents       FaceConsent[]
   faceEnrollments    FaceEnrollment[]
+  geofences          InstituteGeofence[]
+  feedback           InstituteFeedback[]
 
   @@index([organizationId])
   @@map("institutes")
@@ -366,6 +368,8 @@ model User {
   mfaBackupCodes     String[]  @default([])
   photoUrl           String?
   photoPublicId      String?
+  /// bcrypt of the faculty attendance PIN (4–8 digits). Null = not set.
+  attendancePinHash  String?
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
 
@@ -1092,6 +1096,7 @@ model Student {
   paymentProofs        PaymentProof[]
   faceTemplates        FaceTemplate[]
   faceConsents         FaceConsent[]
+  feedback             InstituteFeedback[]
 
   @@index([instituteId, isActive])
   @@index([courseId])
@@ -1185,6 +1190,10 @@ model Lecture {
   /// Set once the lecture-end sweep has marked unscanned students ABSENT (face attendance).
   autoClosedAt DateTime?
   note         String?
+  /// Geofence: set when faculty marked attendance outside all configured zones.
+  /// Null = in-zone, geofence off, or not a faculty-marked lecture.
+  geoOutOfZone    Boolean?
+  geofenceReason  String?
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt
 
@@ -1214,6 +1223,13 @@ model Room {
   capacity    Int?
   building    String?
   isActive    Boolean  @default(true)
+  /// Optional room-specific geofence. When geoEnabled=true, this room's coordinates
+  /// override the institute-level zones for lectures held here.
+  geoEnabled  Boolean  @default(false)
+  geoLat      Float?
+  geoLng      Float?
+  /// Radius in metres. Default 200 m — typical classroom-to-entrance distance.
+  geoRadiusM  Int?     @default(200)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -2138,6 +2154,10 @@ model FaceAttendanceConfig {
   autoAbsentGraceMinutes Int      @default(10)
   checkRetentionDays     Int      @default(180)
   facultySelfEnroll      Boolean  @default(false)
+  /// Faculty must enter their personal PIN before saving attendance.
+  facultyPinEnabled      Boolean  @default(false)
+  /// Require faculty to be within a configured geofence zone when marking attendance.
+  geofenceEnabled        Boolean  @default(false)
   updatedAt              DateTime @updatedAt
 
   institute Institute @relation(fields: [instituteId], references: [id], onDelete: Cascade)
@@ -2300,4 +2320,51 @@ model FaceConsent {
   @@index([studentId])
   @@index([userId])
   @@map("face_consents")
+}
+
+/// Institute-level geofence zones for attendance marking.
+/// When FaceAttendanceConfig.geofenceEnabled is true, faculty outside all active zones
+/// must provide a written reason (stored on the Lecture row) before saving attendance.
+/// Room-level geo (Room.geoEnabled) overrides these for lectures held in that room.
+model InstituteGeofence {
+  id          String   @id @default(cuid())
+  instituteId String
+  /// Human-readable name for the zone, e.g. "Main campus", "Lab block".
+  label       String   @db.VarChar(100)
+  lat         Float
+  lng         Float
+  /// Radius in metres. Default 200 m — typical classroom-to-entrance distance.
+  /// Min 50 m (precise GPS), max 5000 m (large campus / multiple buildings).
+  radiusM     Int      @default(200)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  institute   Institute @relation(fields: [instituteId], references: [id], onDelete: Cascade)
+
+  @@index([instituteId])
+  @@map("institute_geofences")
+}
+
+/// Student feedback about their institute.
+/// isAnonymous = true: admin sees the message/rating but never the student's name or ID.
+model InstituteFeedback {
+  id           String    @id @default(cuid())
+  instituteId  String
+  studentId    String
+  isAnonymous  Boolean   @default(false)
+  /// 1–5 star rating. Optional — students may submit text-only feedback.
+  rating       Int?
+  /// "TEACHING" | "FACILITIES" | "ADMIN" | "OTHER"
+  category     String?
+  message      String    @db.VarChar(1000)
+  reviewedAt   DateTime?
+  reviewedById String?
+  createdAt    DateTime  @default(now())
+
+  institute    Institute @relation(fields: [instituteId], references: [id], onDelete: Cascade)
+  student      Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([instituteId])
+  @@index([studentId])
+  @@map("institute_feedback")
 }

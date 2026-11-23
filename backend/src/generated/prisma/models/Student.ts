@@ -406,6 +406,7 @@ export type StudentWhereInput = {
   paymentProofs?: Prisma.PaymentProofListRelationFilter
   faceTemplates?: Prisma.FaceTemplateListRelationFilter
   faceConsents?: Prisma.FaceConsentListRelationFilter
+  feedback?: Prisma.InstituteFeedbackListRelationFilter
 }
 
 export type StudentOrderByWithRelationInput = {
@@ -450,6 +451,7 @@ export type StudentOrderByWithRelationInput = {
   paymentProofs?: Prisma.PaymentProofOrderByRelationAggregateInput
   faceTemplates?: Prisma.FaceTemplateOrderByRelationAggregateInput
   faceConsents?: Prisma.FaceConsentOrderByRelationAggregateInput
+  feedback?: Prisma.InstituteFeedbackOrderByRelationAggregateInput
 }
 
 export type StudentWhereUniqueInput = Prisma.AtLeast<{
@@ -497,6 +499,7 @@ export type StudentWhereUniqueInput = Prisma.AtLeast<{
   paymentProofs?: Prisma.PaymentProofListRelationFilter
   faceTemplates?: Prisma.FaceTemplateListRelationFilter
   faceConsents?: Prisma.FaceConsentListRelationFilter
+  feedback?: Prisma.InstituteFeedbackListRelationFilter
 }, "id" | "studentCode" | "enquiryId" | "email" | "userId">
 
 export type StudentOrderByWithAggregationInput = {
@@ -605,6 +608,7 @@ export type StudentCreateInput = {
   paymentProofs?: Prisma.PaymentProofCreateNestedManyWithoutStudentInput
   faceTemplates?: Prisma.FaceTemplateCreateNestedManyWithoutStudentInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutStudentInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutStudentInput
 }
 
 export type StudentUncheckedCreateInput = {
@@ -645,6 +649,7 @@ export type StudentUncheckedCreateInput = {
   paymentProofs?: Prisma.PaymentProofUncheckedCreateNestedManyWithoutStudentInput
   faceTemplates?: Prisma.FaceTemplateUncheckedCreateNestedManyWithoutStudentInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutStudentInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutStudentInput
 }
 
 export type StudentUpdateInput = {
@@ -685,6 +690,7 @@ export type StudentUpdateInput = {
   paymentProofs?: Prisma.PaymentProofUpdateManyWithoutStudentNestedInput
   faceTemplates?: Prisma.FaceTemplateUpdateManyWithoutStudentNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutStudentNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutStudentNestedInput
 }
 
 export type StudentUncheckedUpdateInput = {
@@ -725,6 +731,7 @@ export type StudentUncheckedUpdateInput = {
   paymentProofs?: Prisma.PaymentProofUncheckedUpdateManyWithoutStudentNestedInput
   faceTemplates?: Prisma.FaceTemplateUncheckedUpdateManyWithoutStudentNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutStudentNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutStudentNestedInput
 }
 
 export type StudentCreateManyInput = {
@@ -1225,6 +1232,20 @@ export type StudentUpdateOneWithoutFaceConsentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.StudentUpdateToOneWithWhereWithoutFaceConsentsInput, Prisma.StudentUpdateWithoutFaceConsentsInput>, Prisma.StudentUncheckedUpdateWithoutFaceConsentsInput>
 }
 
+export type StudentCreateNestedOneWithoutFeedbackInput = {
+  create?: Prisma.XOR<Prisma.StudentCreateWithoutFeedbackInput, Prisma.StudentUncheckedCreateWithoutFeedbackInput>
+  connectOrCreate?: Prisma.StudentCreateOrConnectWithoutFeedbackInput
+  connect?: Prisma.StudentWhereUniqueInput
+}
+
+export type StudentUpdateOneRequiredWithoutFeedbackNestedInput = {
+  create?: Prisma.XOR<Prisma.StudentCreateWithoutFeedbackInput, Prisma.StudentUncheckedCreateWithoutFeedbackInput>
+  connectOrCreate?: Prisma.StudentCreateOrConnectWithoutFeedbackInput
+  upsert?: Prisma.StudentUpsertWithoutFeedbackInput
+  connect?: Prisma.StudentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.StudentUpdateToOneWithWhereWithoutFeedbackInput, Prisma.StudentUpdateWithoutFeedbackInput>, Prisma.StudentUncheckedUpdateWithoutFeedbackInput>
+}
+
 export type StudentCreateWithoutInstituteInput = {
   id?: string
   studentCode: string
@@ -1262,6 +1283,7 @@ export type StudentCreateWithoutInstituteInput = {
   paymentProofs?: Prisma.PaymentProofCreateNestedManyWithoutStudentInput
   faceTemplates?: Prisma.FaceTemplateCreateNestedManyWithoutStudentInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutStudentInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutStudentInput
 }
 
 export type StudentUncheckedCreateWithoutInstituteInput = {
@@ -1301,6 +1323,7 @@ export type StudentUncheckedCreateWithoutInstituteInput = {
   paymentProofs?: Prisma.PaymentProofUncheckedCreateNestedManyWithoutStudentInput
   faceTemplates?: Prisma.FaceTemplateUncheckedCreateNestedManyWithoutStudentInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutStudentInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutStudentInput
 }
 
 export type StudentCreateOrConnectWithoutInstituteInput = {
@@ -1399,6 +1422,7 @@ export type StudentCreateWithoutUserInput = {
   paymentProofs?: Prisma.PaymentProofCreateNestedManyWithoutStudentInput
   faceTemplates?: Prisma.FaceTemplateCreateNestedManyWithoutStudentInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutStudentInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutStudentInput
 }
 
 export type StudentUncheckedCreateWithoutUserInput = {
@@ -1438,6 +1462,7 @@ export type StudentUncheckedCreateWithoutUserInput = {
   paymentProofs?: Prisma.PaymentProofUncheckedCreateNestedManyWithoutStudentInput
   faceTemplates?: Prisma.FaceTemplateUncheckedCreateNestedManyWithoutStudentInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutStudentInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutStudentInput
 }
 
 export type StudentCreateOrConnectWithoutUserInput = {
@@ -1493,6 +1518,7 @@ export type StudentUpdateWithoutUserInput = {
   paymentProofs?: Prisma.PaymentProofUpdateManyWithoutStudentNestedInput
   faceTemplates?: Prisma.FaceTemplateUpdateManyWithoutStudentNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutStudentNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutStudentNestedInput
 }
 
 export type StudentUncheckedUpdateWithoutUserInput = {
@@ -1532,6 +1558,7 @@ export type StudentUncheckedUpdateWithoutUserInput = {
   paymentProofs?: Prisma.PaymentProofUncheckedUpdateManyWithoutStudentNestedInput
   faceTemplates?: Prisma.FaceTemplateUncheckedUpdateManyWithoutStudentNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutStudentNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutStudentNestedInput
 }
 
 export type StudentCreateWithoutOutboundMessagesInput = {
@@ -1571,6 +1598,7 @@ export type StudentCreateWithoutOutboundMessagesInput = {
   paymentProofs?: Prisma.PaymentProofCreateNestedManyWithoutStudentInput
   faceTemplates?: Prisma.FaceTemplateCreateNestedManyWithoutStudentInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutStudentInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutStudentInput
 }
 
 export type StudentUncheckedCreateWithoutOutboundMessagesInput = {
@@ -1610,6 +1638,7 @@ export type StudentUncheckedCreateWithoutOutboundMessagesInput = {
   paymentProofs?: Prisma.PaymentProofUncheckedCreateNestedManyWithoutStudentInput
   faceTemplates?: Prisma.FaceTemplateUncheckedCreateNestedManyWithoutStudentInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutStudentInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutStudentInput
 }
 
 export type StudentCreateOrConnectWithoutOutboundMessagesInput = {
@@ -1665,6 +1694,7 @@ export type StudentUpdateWithoutOutboundMessagesInput = {
   paymentProofs?: Prisma.PaymentProofUpdateManyWithoutStudentNestedInput
   faceTemplates?: Prisma.FaceTemplateUpdateManyWithoutStudentNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutStudentNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutStudentNestedInput
 }
 
 export type StudentUncheckedUpdateWithoutOutboundMessagesInput = {
@@ -1704,6 +1734,7 @@ export type StudentUncheckedUpdateWithoutOutboundMessagesInput = {
   paymentProofs?: Prisma.PaymentProofUncheckedUpdateManyWithoutStudentNestedInput
   faceTemplates?: Prisma.FaceTemplateUncheckedUpdateManyWithoutStudentNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutStudentNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutStudentNestedInput
 }
 
 export type StudentCreateWithoutCourseInput = {
@@ -1743,6 +1774,7 @@ export type StudentCreateWithoutCourseInput = {
   paymentProofs?: Prisma.PaymentProofCreateNestedManyWithoutStudentInput
   faceTemplates?: Prisma.FaceTemplateCreateNestedManyWithoutStudentInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutStudentInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutStudentInput
 }
 
 export type StudentUncheckedCreateWithoutCourseInput = {
@@ -1782,6 +1814,7 @@ export type StudentUncheckedCreateWithoutCourseInput = {
   paymentProofs?: Prisma.PaymentProofUncheckedCreateNestedManyWithoutStudentInput
   faceTemplates?: Prisma.FaceTemplateUncheckedCreateNestedManyWithoutStudentInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutStudentInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutStudentInput
 }
 
 export type StudentCreateOrConnectWithoutCourseInput = {
@@ -1847,6 +1880,7 @@ export type StudentCreateWithoutEnquiryInput = {
   paymentProofs?: Prisma.PaymentProofCreateNestedManyWithoutStudentInput
   faceTemplates?: Prisma.FaceTemplateCreateNestedManyWithoutStudentInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutStudentInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutStudentInput
 }
 
 export type StudentUncheckedCreateWithoutEnquiryInput = {
@@ -1886,6 +1920,7 @@ export type StudentUncheckedCreateWithoutEnquiryInput = {
   paymentProofs?: Prisma.PaymentProofUncheckedCreateNestedManyWithoutStudentInput
   faceTemplates?: Prisma.FaceTemplateUncheckedCreateNestedManyWithoutStudentInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutStudentInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutStudentInput
 }
 
 export type StudentCreateOrConnectWithoutEnquiryInput = {
@@ -1941,6 +1976,7 @@ export type StudentUpdateWithoutEnquiryInput = {
   paymentProofs?: Prisma.PaymentProofUpdateManyWithoutStudentNestedInput
   faceTemplates?: Prisma.FaceTemplateUpdateManyWithoutStudentNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutStudentNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutStudentNestedInput
 }
 
 export type StudentUncheckedUpdateWithoutEnquiryInput = {
@@ -1980,6 +2016,7 @@ export type StudentUncheckedUpdateWithoutEnquiryInput = {
   paymentProofs?: Prisma.PaymentProofUncheckedUpdateManyWithoutStudentNestedInput
   faceTemplates?: Prisma.FaceTemplateUncheckedUpdateManyWithoutStudentNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutStudentNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutStudentNestedInput
 }
 
 export type StudentCreateWithoutSubjectsInput = {
@@ -2019,6 +2056,7 @@ export type StudentCreateWithoutSubjectsInput = {
   paymentProofs?: Prisma.PaymentProofCreateNestedManyWithoutStudentInput
   faceTemplates?: Prisma.FaceTemplateCreateNestedManyWithoutStudentInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutStudentInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutStudentInput
 }
 
 export type StudentUncheckedCreateWithoutSubjectsInput = {
@@ -2058,6 +2096,7 @@ export type StudentUncheckedCreateWithoutSubjectsInput = {
   paymentProofs?: Prisma.PaymentProofUncheckedCreateNestedManyWithoutStudentInput
   faceTemplates?: Prisma.FaceTemplateUncheckedCreateNestedManyWithoutStudentInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutStudentInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutStudentInput
 }
 
 export type StudentCreateOrConnectWithoutSubjectsInput = {
@@ -2113,6 +2152,7 @@ export type StudentUpdateWithoutSubjectsInput = {
   paymentProofs?: Prisma.PaymentProofUpdateManyWithoutStudentNestedInput
   faceTemplates?: Prisma.FaceTemplateUpdateManyWithoutStudentNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutStudentNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutStudentNestedInput
 }
 
 export type StudentUncheckedUpdateWithoutSubjectsInput = {
@@ -2152,6 +2192,7 @@ export type StudentUncheckedUpdateWithoutSubjectsInput = {
   paymentProofs?: Prisma.PaymentProofUncheckedUpdateManyWithoutStudentNestedInput
   faceTemplates?: Prisma.FaceTemplateUncheckedUpdateManyWithoutStudentNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutStudentNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutStudentNestedInput
 }
 
 export type StudentCreateWithoutBatchesInput = {
@@ -2191,6 +2232,7 @@ export type StudentCreateWithoutBatchesInput = {
   paymentProofs?: Prisma.PaymentProofCreateNestedManyWithoutStudentInput
   faceTemplates?: Prisma.FaceTemplateCreateNestedManyWithoutStudentInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutStudentInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutStudentInput
 }
 
 export type StudentUncheckedCreateWithoutBatchesInput = {
@@ -2230,6 +2272,7 @@ export type StudentUncheckedCreateWithoutBatchesInput = {
   paymentProofs?: Prisma.PaymentProofUncheckedCreateNestedManyWithoutStudentInput
   faceTemplates?: Prisma.FaceTemplateUncheckedCreateNestedManyWithoutStudentInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutStudentInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutStudentInput
 }
 
 export type StudentCreateOrConnectWithoutBatchesInput = {
@@ -2285,6 +2328,7 @@ export type StudentUpdateWithoutBatchesInput = {
   paymentProofs?: Prisma.PaymentProofUpdateManyWithoutStudentNestedInput
   faceTemplates?: Prisma.FaceTemplateUpdateManyWithoutStudentNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutStudentNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutStudentNestedInput
 }
 
 export type StudentUncheckedUpdateWithoutBatchesInput = {
@@ -2324,6 +2368,7 @@ export type StudentUncheckedUpdateWithoutBatchesInput = {
   paymentProofs?: Prisma.PaymentProofUncheckedUpdateManyWithoutStudentNestedInput
   faceTemplates?: Prisma.FaceTemplateUncheckedUpdateManyWithoutStudentNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutStudentNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutStudentNestedInput
 }
 
 export type StudentCreateWithoutTestResultsInput = {
@@ -2363,6 +2408,7 @@ export type StudentCreateWithoutTestResultsInput = {
   paymentProofs?: Prisma.PaymentProofCreateNestedManyWithoutStudentInput
   faceTemplates?: Prisma.FaceTemplateCreateNestedManyWithoutStudentInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutStudentInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutStudentInput
 }
 
 export type StudentUncheckedCreateWithoutTestResultsInput = {
@@ -2402,6 +2448,7 @@ export type StudentUncheckedCreateWithoutTestResultsInput = {
   paymentProofs?: Prisma.PaymentProofUncheckedCreateNestedManyWithoutStudentInput
   faceTemplates?: Prisma.FaceTemplateUncheckedCreateNestedManyWithoutStudentInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutStudentInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutStudentInput
 }
 
 export type StudentCreateOrConnectWithoutTestResultsInput = {
@@ -2457,6 +2504,7 @@ export type StudentUpdateWithoutTestResultsInput = {
   paymentProofs?: Prisma.PaymentProofUpdateManyWithoutStudentNestedInput
   faceTemplates?: Prisma.FaceTemplateUpdateManyWithoutStudentNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutStudentNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutStudentNestedInput
 }
 
 export type StudentUncheckedUpdateWithoutTestResultsInput = {
@@ -2496,6 +2544,7 @@ export type StudentUncheckedUpdateWithoutTestResultsInput = {
   paymentProofs?: Prisma.PaymentProofUncheckedUpdateManyWithoutStudentNestedInput
   faceTemplates?: Prisma.FaceTemplateUncheckedUpdateManyWithoutStudentNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutStudentNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutStudentNestedInput
 }
 
 export type StudentCreateWithoutAttendanceInput = {
@@ -2535,6 +2584,7 @@ export type StudentCreateWithoutAttendanceInput = {
   paymentProofs?: Prisma.PaymentProofCreateNestedManyWithoutStudentInput
   faceTemplates?: Prisma.FaceTemplateCreateNestedManyWithoutStudentInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutStudentInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutStudentInput
 }
 
 export type StudentUncheckedCreateWithoutAttendanceInput = {
@@ -2574,6 +2624,7 @@ export type StudentUncheckedCreateWithoutAttendanceInput = {
   paymentProofs?: Prisma.PaymentProofUncheckedCreateNestedManyWithoutStudentInput
   faceTemplates?: Prisma.FaceTemplateUncheckedCreateNestedManyWithoutStudentInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutStudentInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutStudentInput
 }
 
 export type StudentCreateOrConnectWithoutAttendanceInput = {
@@ -2629,6 +2680,7 @@ export type StudentUpdateWithoutAttendanceInput = {
   paymentProofs?: Prisma.PaymentProofUpdateManyWithoutStudentNestedInput
   faceTemplates?: Prisma.FaceTemplateUpdateManyWithoutStudentNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutStudentNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutStudentNestedInput
 }
 
 export type StudentUncheckedUpdateWithoutAttendanceInput = {
@@ -2668,6 +2720,7 @@ export type StudentUncheckedUpdateWithoutAttendanceInput = {
   paymentProofs?: Prisma.PaymentProofUncheckedUpdateManyWithoutStudentNestedInput
   faceTemplates?: Prisma.FaceTemplateUncheckedUpdateManyWithoutStudentNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutStudentNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutStudentNestedInput
 }
 
 export type StudentCreateWithoutFeeAccountInput = {
@@ -2707,6 +2760,7 @@ export type StudentCreateWithoutFeeAccountInput = {
   paymentProofs?: Prisma.PaymentProofCreateNestedManyWithoutStudentInput
   faceTemplates?: Prisma.FaceTemplateCreateNestedManyWithoutStudentInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutStudentInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutStudentInput
 }
 
 export type StudentUncheckedCreateWithoutFeeAccountInput = {
@@ -2746,6 +2800,7 @@ export type StudentUncheckedCreateWithoutFeeAccountInput = {
   paymentProofs?: Prisma.PaymentProofUncheckedCreateNestedManyWithoutStudentInput
   faceTemplates?: Prisma.FaceTemplateUncheckedCreateNestedManyWithoutStudentInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutStudentInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutStudentInput
 }
 
 export type StudentCreateOrConnectWithoutFeeAccountInput = {
@@ -2801,6 +2856,7 @@ export type StudentUpdateWithoutFeeAccountInput = {
   paymentProofs?: Prisma.PaymentProofUpdateManyWithoutStudentNestedInput
   faceTemplates?: Prisma.FaceTemplateUpdateManyWithoutStudentNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutStudentNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutStudentNestedInput
 }
 
 export type StudentUncheckedUpdateWithoutFeeAccountInput = {
@@ -2840,6 +2896,7 @@ export type StudentUncheckedUpdateWithoutFeeAccountInput = {
   paymentProofs?: Prisma.PaymentProofUncheckedUpdateManyWithoutStudentNestedInput
   faceTemplates?: Prisma.FaceTemplateUncheckedUpdateManyWithoutStudentNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutStudentNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutStudentNestedInput
 }
 
 export type StudentCreateWithoutPaymentProofsInput = {
@@ -2879,6 +2936,7 @@ export type StudentCreateWithoutPaymentProofsInput = {
   outboundMessages?: Prisma.OutboundMessageCreateNestedManyWithoutStudentInput
   faceTemplates?: Prisma.FaceTemplateCreateNestedManyWithoutStudentInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutStudentInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutStudentInput
 }
 
 export type StudentUncheckedCreateWithoutPaymentProofsInput = {
@@ -2918,6 +2976,7 @@ export type StudentUncheckedCreateWithoutPaymentProofsInput = {
   outboundMessages?: Prisma.OutboundMessageUncheckedCreateNestedManyWithoutStudentInput
   faceTemplates?: Prisma.FaceTemplateUncheckedCreateNestedManyWithoutStudentInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutStudentInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutStudentInput
 }
 
 export type StudentCreateOrConnectWithoutPaymentProofsInput = {
@@ -2973,6 +3032,7 @@ export type StudentUpdateWithoutPaymentProofsInput = {
   outboundMessages?: Prisma.OutboundMessageUpdateManyWithoutStudentNestedInput
   faceTemplates?: Prisma.FaceTemplateUpdateManyWithoutStudentNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutStudentNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutStudentNestedInput
 }
 
 export type StudentUncheckedUpdateWithoutPaymentProofsInput = {
@@ -3012,6 +3072,7 @@ export type StudentUncheckedUpdateWithoutPaymentProofsInput = {
   outboundMessages?: Prisma.OutboundMessageUncheckedUpdateManyWithoutStudentNestedInput
   faceTemplates?: Prisma.FaceTemplateUncheckedUpdateManyWithoutStudentNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutStudentNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutStudentNestedInput
 }
 
 export type StudentCreateWithoutDistributionReceiptsInput = {
@@ -3051,6 +3112,7 @@ export type StudentCreateWithoutDistributionReceiptsInput = {
   paymentProofs?: Prisma.PaymentProofCreateNestedManyWithoutStudentInput
   faceTemplates?: Prisma.FaceTemplateCreateNestedManyWithoutStudentInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutStudentInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutStudentInput
 }
 
 export type StudentUncheckedCreateWithoutDistributionReceiptsInput = {
@@ -3090,6 +3152,7 @@ export type StudentUncheckedCreateWithoutDistributionReceiptsInput = {
   paymentProofs?: Prisma.PaymentProofUncheckedCreateNestedManyWithoutStudentInput
   faceTemplates?: Prisma.FaceTemplateUncheckedCreateNestedManyWithoutStudentInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutStudentInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutStudentInput
 }
 
 export type StudentCreateOrConnectWithoutDistributionReceiptsInput = {
@@ -3145,6 +3208,7 @@ export type StudentUpdateWithoutDistributionReceiptsInput = {
   paymentProofs?: Prisma.PaymentProofUpdateManyWithoutStudentNestedInput
   faceTemplates?: Prisma.FaceTemplateUpdateManyWithoutStudentNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutStudentNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutStudentNestedInput
 }
 
 export type StudentUncheckedUpdateWithoutDistributionReceiptsInput = {
@@ -3184,6 +3248,7 @@ export type StudentUncheckedUpdateWithoutDistributionReceiptsInput = {
   paymentProofs?: Prisma.PaymentProofUncheckedUpdateManyWithoutStudentNestedInput
   faceTemplates?: Prisma.FaceTemplateUncheckedUpdateManyWithoutStudentNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutStudentNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutStudentNestedInput
 }
 
 export type StudentCreateWithoutFaceTemplatesInput = {
@@ -3223,6 +3288,7 @@ export type StudentCreateWithoutFaceTemplatesInput = {
   outboundMessages?: Prisma.OutboundMessageCreateNestedManyWithoutStudentInput
   paymentProofs?: Prisma.PaymentProofCreateNestedManyWithoutStudentInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutStudentInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutStudentInput
 }
 
 export type StudentUncheckedCreateWithoutFaceTemplatesInput = {
@@ -3262,6 +3328,7 @@ export type StudentUncheckedCreateWithoutFaceTemplatesInput = {
   outboundMessages?: Prisma.OutboundMessageUncheckedCreateNestedManyWithoutStudentInput
   paymentProofs?: Prisma.PaymentProofUncheckedCreateNestedManyWithoutStudentInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutStudentInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutStudentInput
 }
 
 export type StudentCreateOrConnectWithoutFaceTemplatesInput = {
@@ -3317,6 +3384,7 @@ export type StudentUpdateWithoutFaceTemplatesInput = {
   outboundMessages?: Prisma.OutboundMessageUpdateManyWithoutStudentNestedInput
   paymentProofs?: Prisma.PaymentProofUpdateManyWithoutStudentNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutStudentNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutStudentNestedInput
 }
 
 export type StudentUncheckedUpdateWithoutFaceTemplatesInput = {
@@ -3356,6 +3424,7 @@ export type StudentUncheckedUpdateWithoutFaceTemplatesInput = {
   outboundMessages?: Prisma.OutboundMessageUncheckedUpdateManyWithoutStudentNestedInput
   paymentProofs?: Prisma.PaymentProofUncheckedUpdateManyWithoutStudentNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutStudentNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutStudentNestedInput
 }
 
 export type StudentCreateWithoutFaceConsentsInput = {
@@ -3395,6 +3464,7 @@ export type StudentCreateWithoutFaceConsentsInput = {
   outboundMessages?: Prisma.OutboundMessageCreateNestedManyWithoutStudentInput
   paymentProofs?: Prisma.PaymentProofCreateNestedManyWithoutStudentInput
   faceTemplates?: Prisma.FaceTemplateCreateNestedManyWithoutStudentInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutStudentInput
 }
 
 export type StudentUncheckedCreateWithoutFaceConsentsInput = {
@@ -3434,6 +3504,7 @@ export type StudentUncheckedCreateWithoutFaceConsentsInput = {
   outboundMessages?: Prisma.OutboundMessageUncheckedCreateNestedManyWithoutStudentInput
   paymentProofs?: Prisma.PaymentProofUncheckedCreateNestedManyWithoutStudentInput
   faceTemplates?: Prisma.FaceTemplateUncheckedCreateNestedManyWithoutStudentInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutStudentInput
 }
 
 export type StudentCreateOrConnectWithoutFaceConsentsInput = {
@@ -3489,6 +3560,7 @@ export type StudentUpdateWithoutFaceConsentsInput = {
   outboundMessages?: Prisma.OutboundMessageUpdateManyWithoutStudentNestedInput
   paymentProofs?: Prisma.PaymentProofUpdateManyWithoutStudentNestedInput
   faceTemplates?: Prisma.FaceTemplateUpdateManyWithoutStudentNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutStudentNestedInput
 }
 
 export type StudentUncheckedUpdateWithoutFaceConsentsInput = {
@@ -3528,6 +3600,183 @@ export type StudentUncheckedUpdateWithoutFaceConsentsInput = {
   outboundMessages?: Prisma.OutboundMessageUncheckedUpdateManyWithoutStudentNestedInput
   paymentProofs?: Prisma.PaymentProofUncheckedUpdateManyWithoutStudentNestedInput
   faceTemplates?: Prisma.FaceTemplateUncheckedUpdateManyWithoutStudentNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutStudentNestedInput
+}
+
+export type StudentCreateWithoutFeedbackInput = {
+  id?: string
+  studentCode: string
+  name: string
+  photoUrl?: string | null
+  photoPublicId?: string | null
+  email: string
+  phone?: string | null
+  parentPhone?: string | null
+  dob?: Date | string | null
+  fatherName?: string | null
+  motherName?: string | null
+  school?: string | null
+  admissionDate: Date | string
+  fingerprintId?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  selfFillEligible?: boolean
+  profileCompletedAt?: Date | string | null
+  selfFillPin?: string | null
+  selfFillAttempts?: number
+  selfFillLockedAt?: Date | string | null
+  portalIssuedForCourseId?: string | null
+  institute: Prisma.InstituteCreateNestedOneWithoutStudentsInput
+  user?: Prisma.UserCreateNestedOneWithoutPortalStudentInput
+  enquiry?: Prisma.EnquiryCreateNestedOneWithoutStudentInput
+  course: Prisma.CourseCreateNestedOneWithoutStudentsInput
+  batches?: Prisma.StudentBatchCreateNestedManyWithoutStudentInput
+  subjects?: Prisma.StudentSubjectCreateNestedManyWithoutStudentInput
+  attendance?: Prisma.AttendanceRecordCreateNestedManyWithoutStudentInput
+  testResults?: Prisma.TestResultCreateNestedManyWithoutStudentInput
+  feeAccount?: Prisma.FeeAccountCreateNestedOneWithoutStudentInput
+  distributionReceipts?: Prisma.DistributionReceiptCreateNestedManyWithoutStudentInput
+  outboundMessages?: Prisma.OutboundMessageCreateNestedManyWithoutStudentInput
+  paymentProofs?: Prisma.PaymentProofCreateNestedManyWithoutStudentInput
+  faceTemplates?: Prisma.FaceTemplateCreateNestedManyWithoutStudentInput
+  faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutStudentInput
+}
+
+export type StudentUncheckedCreateWithoutFeedbackInput = {
+  id?: string
+  instituteId: string
+  studentCode: string
+  enquiryId?: string | null
+  courseId: string
+  name: string
+  photoUrl?: string | null
+  photoPublicId?: string | null
+  email: string
+  phone?: string | null
+  parentPhone?: string | null
+  dob?: Date | string | null
+  fatherName?: string | null
+  motherName?: string | null
+  school?: string | null
+  admissionDate: Date | string
+  fingerprintId?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  selfFillEligible?: boolean
+  profileCompletedAt?: Date | string | null
+  selfFillPin?: string | null
+  selfFillAttempts?: number
+  selfFillLockedAt?: Date | string | null
+  userId?: string | null
+  portalIssuedForCourseId?: string | null
+  batches?: Prisma.StudentBatchUncheckedCreateNestedManyWithoutStudentInput
+  subjects?: Prisma.StudentSubjectUncheckedCreateNestedManyWithoutStudentInput
+  attendance?: Prisma.AttendanceRecordUncheckedCreateNestedManyWithoutStudentInput
+  testResults?: Prisma.TestResultUncheckedCreateNestedManyWithoutStudentInput
+  feeAccount?: Prisma.FeeAccountUncheckedCreateNestedOneWithoutStudentInput
+  distributionReceipts?: Prisma.DistributionReceiptUncheckedCreateNestedManyWithoutStudentInput
+  outboundMessages?: Prisma.OutboundMessageUncheckedCreateNestedManyWithoutStudentInput
+  paymentProofs?: Prisma.PaymentProofUncheckedCreateNestedManyWithoutStudentInput
+  faceTemplates?: Prisma.FaceTemplateUncheckedCreateNestedManyWithoutStudentInput
+  faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutStudentInput
+}
+
+export type StudentCreateOrConnectWithoutFeedbackInput = {
+  where: Prisma.StudentWhereUniqueInput
+  create: Prisma.XOR<Prisma.StudentCreateWithoutFeedbackInput, Prisma.StudentUncheckedCreateWithoutFeedbackInput>
+}
+
+export type StudentUpsertWithoutFeedbackInput = {
+  update: Prisma.XOR<Prisma.StudentUpdateWithoutFeedbackInput, Prisma.StudentUncheckedUpdateWithoutFeedbackInput>
+  create: Prisma.XOR<Prisma.StudentCreateWithoutFeedbackInput, Prisma.StudentUncheckedCreateWithoutFeedbackInput>
+  where?: Prisma.StudentWhereInput
+}
+
+export type StudentUpdateToOneWithWhereWithoutFeedbackInput = {
+  where?: Prisma.StudentWhereInput
+  data: Prisma.XOR<Prisma.StudentUpdateWithoutFeedbackInput, Prisma.StudentUncheckedUpdateWithoutFeedbackInput>
+}
+
+export type StudentUpdateWithoutFeedbackInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  studentCode?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  school?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  admissionDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fingerprintId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  selfFillEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  profileCompletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  selfFillPin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  selfFillAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  selfFillLockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  portalIssuedForCourseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  institute?: Prisma.InstituteUpdateOneRequiredWithoutStudentsNestedInput
+  user?: Prisma.UserUpdateOneWithoutPortalStudentNestedInput
+  enquiry?: Prisma.EnquiryUpdateOneWithoutStudentNestedInput
+  course?: Prisma.CourseUpdateOneRequiredWithoutStudentsNestedInput
+  batches?: Prisma.StudentBatchUpdateManyWithoutStudentNestedInput
+  subjects?: Prisma.StudentSubjectUpdateManyWithoutStudentNestedInput
+  attendance?: Prisma.AttendanceRecordUpdateManyWithoutStudentNestedInput
+  testResults?: Prisma.TestResultUpdateManyWithoutStudentNestedInput
+  feeAccount?: Prisma.FeeAccountUpdateOneWithoutStudentNestedInput
+  distributionReceipts?: Prisma.DistributionReceiptUpdateManyWithoutStudentNestedInput
+  outboundMessages?: Prisma.OutboundMessageUpdateManyWithoutStudentNestedInput
+  paymentProofs?: Prisma.PaymentProofUpdateManyWithoutStudentNestedInput
+  faceTemplates?: Prisma.FaceTemplateUpdateManyWithoutStudentNestedInput
+  faceConsents?: Prisma.FaceConsentUpdateManyWithoutStudentNestedInput
+}
+
+export type StudentUncheckedUpdateWithoutFeedbackInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  instituteId?: Prisma.StringFieldUpdateOperationsInput | string
+  studentCode?: Prisma.StringFieldUpdateOperationsInput | string
+  enquiryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  courseId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dob?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fatherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  motherName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  school?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  admissionDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  fingerprintId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  selfFillEligible?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  profileCompletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  selfFillPin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  selfFillAttempts?: Prisma.IntFieldUpdateOperationsInput | number
+  selfFillLockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  portalIssuedForCourseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  batches?: Prisma.StudentBatchUncheckedUpdateManyWithoutStudentNestedInput
+  subjects?: Prisma.StudentSubjectUncheckedUpdateManyWithoutStudentNestedInput
+  attendance?: Prisma.AttendanceRecordUncheckedUpdateManyWithoutStudentNestedInput
+  testResults?: Prisma.TestResultUncheckedUpdateManyWithoutStudentNestedInput
+  feeAccount?: Prisma.FeeAccountUncheckedUpdateOneWithoutStudentNestedInput
+  distributionReceipts?: Prisma.DistributionReceiptUncheckedUpdateManyWithoutStudentNestedInput
+  outboundMessages?: Prisma.OutboundMessageUncheckedUpdateManyWithoutStudentNestedInput
+  paymentProofs?: Prisma.PaymentProofUncheckedUpdateManyWithoutStudentNestedInput
+  faceTemplates?: Prisma.FaceTemplateUncheckedUpdateManyWithoutStudentNestedInput
+  faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutStudentNestedInput
 }
 
 export type StudentCreateManyInstituteInput = {
@@ -3596,6 +3845,7 @@ export type StudentUpdateWithoutInstituteInput = {
   paymentProofs?: Prisma.PaymentProofUpdateManyWithoutStudentNestedInput
   faceTemplates?: Prisma.FaceTemplateUpdateManyWithoutStudentNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutStudentNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutStudentNestedInput
 }
 
 export type StudentUncheckedUpdateWithoutInstituteInput = {
@@ -3635,6 +3885,7 @@ export type StudentUncheckedUpdateWithoutInstituteInput = {
   paymentProofs?: Prisma.PaymentProofUncheckedUpdateManyWithoutStudentNestedInput
   faceTemplates?: Prisma.FaceTemplateUncheckedUpdateManyWithoutStudentNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutStudentNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutStudentNestedInput
 }
 
 export type StudentUncheckedUpdateManyWithoutInstituteInput = {
@@ -3732,6 +3983,7 @@ export type StudentUpdateWithoutCourseInput = {
   paymentProofs?: Prisma.PaymentProofUpdateManyWithoutStudentNestedInput
   faceTemplates?: Prisma.FaceTemplateUpdateManyWithoutStudentNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutStudentNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutStudentNestedInput
 }
 
 export type StudentUncheckedUpdateWithoutCourseInput = {
@@ -3771,6 +4023,7 @@ export type StudentUncheckedUpdateWithoutCourseInput = {
   paymentProofs?: Prisma.PaymentProofUncheckedUpdateManyWithoutStudentNestedInput
   faceTemplates?: Prisma.FaceTemplateUncheckedUpdateManyWithoutStudentNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutStudentNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutStudentNestedInput
 }
 
 export type StudentUncheckedUpdateManyWithoutCourseInput = {
@@ -3817,6 +4070,7 @@ export type StudentCountOutputType = {
   paymentProofs: number
   faceTemplates: number
   faceConsents: number
+  feedback: number
 }
 
 export type StudentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3829,6 +4083,7 @@ export type StudentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extension
   paymentProofs?: boolean | StudentCountOutputTypeCountPaymentProofsArgs
   faceTemplates?: boolean | StudentCountOutputTypeCountFaceTemplatesArgs
   faceConsents?: boolean | StudentCountOutputTypeCountFaceConsentsArgs
+  feedback?: boolean | StudentCountOutputTypeCountFeedbackArgs
 }
 
 /**
@@ -3904,6 +4159,13 @@ export type StudentCountOutputTypeCountFaceConsentsArgs<ExtArgs extends runtime.
   where?: Prisma.FaceConsentWhereInput
 }
 
+/**
+ * StudentCountOutputType without action
+ */
+export type StudentCountOutputTypeCountFeedbackArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InstituteFeedbackWhereInput
+}
+
 
 export type StudentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -3947,6 +4209,7 @@ export type StudentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   paymentProofs?: boolean | Prisma.Student$paymentProofsArgs<ExtArgs>
   faceTemplates?: boolean | Prisma.Student$faceTemplatesArgs<ExtArgs>
   faceConsents?: boolean | Prisma.Student$faceConsentsArgs<ExtArgs>
+  feedback?: boolean | Prisma.Student$feedbackArgs<ExtArgs>
   _count?: boolean | Prisma.StudentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["student"]>
 
@@ -4064,6 +4327,7 @@ export type StudentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   paymentProofs?: boolean | Prisma.Student$paymentProofsArgs<ExtArgs>
   faceTemplates?: boolean | Prisma.Student$faceTemplatesArgs<ExtArgs>
   faceConsents?: boolean | Prisma.Student$faceConsentsArgs<ExtArgs>
+  feedback?: boolean | Prisma.Student$feedbackArgs<ExtArgs>
   _count?: boolean | Prisma.StudentCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type StudentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4099,6 +4363,7 @@ export type $StudentPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     paymentProofs: Prisma.$PaymentProofPayload<ExtArgs>[]
     faceTemplates: Prisma.$FaceTemplatePayload<ExtArgs>[]
     faceConsents: Prisma.$FaceConsentPayload<ExtArgs>[]
+    feedback: Prisma.$InstituteFeedbackPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -4573,6 +4838,7 @@ export interface Prisma__StudentClient<T, Null = never, ExtArgs extends runtime.
   paymentProofs<T extends Prisma.Student$paymentProofsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Student$paymentProofsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentProofPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   faceTemplates<T extends Prisma.Student$faceTemplatesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Student$faceTemplatesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FaceTemplatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   faceConsents<T extends Prisma.Student$faceConsentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Student$faceConsentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FaceConsentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  feedback<T extends Prisma.Student$feedbackArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Student$feedbackArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InstituteFeedbackPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -5300,6 +5566,30 @@ export type Student$faceConsentsArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.FaceConsentScalarFieldEnum | Prisma.FaceConsentScalarFieldEnum[]
+}
+
+/**
+ * Student.feedback
+ */
+export type Student$feedbackArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InstituteFeedback
+   */
+  select?: Prisma.InstituteFeedbackSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InstituteFeedback
+   */
+  omit?: Prisma.InstituteFeedbackOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InstituteFeedbackInclude<ExtArgs> | null
+  where?: Prisma.InstituteFeedbackWhereInput
+  orderBy?: Prisma.InstituteFeedbackOrderByWithRelationInput | Prisma.InstituteFeedbackOrderByWithRelationInput[]
+  cursor?: Prisma.InstituteFeedbackWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InstituteFeedbackScalarFieldEnum | Prisma.InstituteFeedbackScalarFieldEnum[]
 }
 
 /**

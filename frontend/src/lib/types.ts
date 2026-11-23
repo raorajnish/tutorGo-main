@@ -835,6 +835,10 @@ export interface Room {
   capacity: number | null;
   building: string | null;
   isActive: boolean;
+  geoEnabled?: boolean;
+  geoLat?: number | null;
+  geoLng?: number | null;
+  geoRadiusM?: number | null;
 }
 
 export interface CreateRoomPayload {
@@ -843,6 +847,39 @@ export interface CreateRoomPayload {
   capacity?: number;
   building?: string;
   isActive?: boolean;
+  geoEnabled?: boolean;
+  geoLat?: number | null;
+  geoLng?: number | null;
+  geoRadiusM?: number | null;
+}
+
+export interface InstituteGeofence {
+  id: string;
+  instituteId: string;
+  label: string;
+  lat: number;
+  lng: number;
+  radiusM: number;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface InstituteFeedback {
+  id: string;
+  instituteId: string;
+  studentId?: string;
+  student?: {
+    id: string;
+    name: string;
+    studentCode: string;
+  } | null;
+  isAnonymous: boolean;
+  rating: number | null;
+  category: "TEACHING" | "FACILITIES" | "ADMIN" | "OTHER" | null;
+  message: string;
+  reviewedAt: string | null;
+  reviewedById: string | null;
+  createdAt: string;
 }
 
 export const DAYS_OF_WEEK = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"] as const;
@@ -907,6 +944,8 @@ export interface Lecture {
   faculty: FacultyRef;
   room: Room | null;
   markedCount: number;
+  geoOutOfZone?: boolean;
+  geofenceReason?: string | null;
   /// Only present for institutes with the Face Attendance module on.
   faceVerification?: { result: "PASSED" | "OVERRIDE"; score: number | null; at: string } | null;
   kioskMarked?: number;

@@ -465,7 +465,9 @@ export const ModelName = {
   FaceChallenge: 'FaceChallenge',
   KioskDevice: 'KioskDevice',
   FaceCheck: 'FaceCheck',
-  FaceConsent: 'FaceConsent'
+  FaceConsent: 'FaceConsent',
+  InstituteGeofence: 'InstituteGeofence',
+  InstituteFeedback: 'InstituteFeedback'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -481,7 +483,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "plan" | "organization" | "institute" | "module" | "instituteModule" | "user" | "supportTicket" | "supportTicketMessage" | "pushSubscription" | "passwordResetOtp" | "emailConfig" | "instituteEmailConfig" | "instituteWhatsAppConfig" | "whatsAppTemplate" | "outboundMessage" | "messageLog" | "auditLog" | "notification" | "scheduledReminder" | "course" | "subject" | "courseSubject" | "batch" | "parentMeeting" | "enquiry" | "enquiryActivity" | "studentCodeCounter" | "student" | "studentSubject" | "studentBatch" | "lecture" | "room" | "timetableSlot" | "test" | "testResult" | "attendanceRecord" | "facultyAssignment" | "messageTemplate" | "feeStructure" | "feeStructureSubjectLine" | "feeAccount" | "feeInstallment" | "payment" | "paymentAllocation" | "institutePaymentConfig" | "paymentProof" | "receiptCounter" | "salaryProfile" | "payrollLineItem" | "payrollPayment" | "payrollPaymentAllocation" | "payrollRun" | "expenseCategory" | "event" | "expense" | "financeEntry" | "distributionItem" | "distributionReceipt" | "leaveRequest" | "instituteSuspension" | "maintenanceWindow" | "studyResource" | "faceAttendanceConfig" | "faceTemplate" | "faceEnrollment" | "faceChallenge" | "kioskDevice" | "faceCheck" | "faceConsent"
+    modelProps: "plan" | "organization" | "institute" | "module" | "instituteModule" | "user" | "supportTicket" | "supportTicketMessage" | "pushSubscription" | "passwordResetOtp" | "emailConfig" | "instituteEmailConfig" | "instituteWhatsAppConfig" | "whatsAppTemplate" | "outboundMessage" | "messageLog" | "auditLog" | "notification" | "scheduledReminder" | "course" | "subject" | "courseSubject" | "batch" | "parentMeeting" | "enquiry" | "enquiryActivity" | "studentCodeCounter" | "student" | "studentSubject" | "studentBatch" | "lecture" | "room" | "timetableSlot" | "test" | "testResult" | "attendanceRecord" | "facultyAssignment" | "messageTemplate" | "feeStructure" | "feeStructureSubjectLine" | "feeAccount" | "feeInstallment" | "payment" | "paymentAllocation" | "institutePaymentConfig" | "paymentProof" | "receiptCounter" | "salaryProfile" | "payrollLineItem" | "payrollPayment" | "payrollPaymentAllocation" | "payrollRun" | "expenseCategory" | "event" | "expense" | "financeEntry" | "distributionItem" | "distributionReceipt" | "leaveRequest" | "instituteSuspension" | "maintenanceWindow" | "studyResource" | "faceAttendanceConfig" | "faceTemplate" | "faceEnrollment" | "faceChallenge" | "kioskDevice" | "faceCheck" | "faceConsent" | "instituteGeofence" | "instituteFeedback"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -5591,6 +5593,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    InstituteGeofence: {
+      payload: Prisma.$InstituteGeofencePayload<ExtArgs>
+      fields: Prisma.InstituteGeofenceFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.InstituteGeofenceFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InstituteGeofencePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.InstituteGeofenceFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InstituteGeofencePayload>
+        }
+        findFirst: {
+          args: Prisma.InstituteGeofenceFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InstituteGeofencePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.InstituteGeofenceFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InstituteGeofencePayload>
+        }
+        findMany: {
+          args: Prisma.InstituteGeofenceFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InstituteGeofencePayload>[]
+        }
+        create: {
+          args: Prisma.InstituteGeofenceCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InstituteGeofencePayload>
+        }
+        createMany: {
+          args: Prisma.InstituteGeofenceCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.InstituteGeofenceCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InstituteGeofencePayload>[]
+        }
+        delete: {
+          args: Prisma.InstituteGeofenceDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InstituteGeofencePayload>
+        }
+        update: {
+          args: Prisma.InstituteGeofenceUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InstituteGeofencePayload>
+        }
+        deleteMany: {
+          args: Prisma.InstituteGeofenceDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.InstituteGeofenceUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.InstituteGeofenceUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InstituteGeofencePayload>[]
+        }
+        upsert: {
+          args: Prisma.InstituteGeofenceUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InstituteGeofencePayload>
+        }
+        aggregate: {
+          args: Prisma.InstituteGeofenceAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateInstituteGeofence>
+        }
+        groupBy: {
+          args: Prisma.InstituteGeofenceGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InstituteGeofenceGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.InstituteGeofenceCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InstituteGeofenceCountAggregateOutputType> | number
+        }
+      }
+    }
+    InstituteFeedback: {
+      payload: Prisma.$InstituteFeedbackPayload<ExtArgs>
+      fields: Prisma.InstituteFeedbackFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.InstituteFeedbackFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InstituteFeedbackPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.InstituteFeedbackFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InstituteFeedbackPayload>
+        }
+        findFirst: {
+          args: Prisma.InstituteFeedbackFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InstituteFeedbackPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.InstituteFeedbackFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InstituteFeedbackPayload>
+        }
+        findMany: {
+          args: Prisma.InstituteFeedbackFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InstituteFeedbackPayload>[]
+        }
+        create: {
+          args: Prisma.InstituteFeedbackCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InstituteFeedbackPayload>
+        }
+        createMany: {
+          args: Prisma.InstituteFeedbackCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.InstituteFeedbackCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InstituteFeedbackPayload>[]
+        }
+        delete: {
+          args: Prisma.InstituteFeedbackDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InstituteFeedbackPayload>
+        }
+        update: {
+          args: Prisma.InstituteFeedbackUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InstituteFeedbackPayload>
+        }
+        deleteMany: {
+          args: Prisma.InstituteFeedbackDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.InstituteFeedbackUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.InstituteFeedbackUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InstituteFeedbackPayload>[]
+        }
+        upsert: {
+          args: Prisma.InstituteFeedbackUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InstituteFeedbackPayload>
+        }
+        aggregate: {
+          args: Prisma.InstituteFeedbackAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateInstituteFeedback>
+        }
+        groupBy: {
+          args: Prisma.InstituteFeedbackGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InstituteFeedbackGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.InstituteFeedbackCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InstituteFeedbackCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -5740,6 +5890,7 @@ export const UserScalarFieldEnum = {
   mfaBackupCodes: 'mfaBackupCodes',
   photoUrl: 'photoUrl',
   photoPublicId: 'photoPublicId',
+  attendancePinHash: 'attendancePinHash',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -6143,6 +6294,8 @@ export const LectureScalarFieldEnum = {
   cancelReason: 'cancelReason',
   autoClosedAt: 'autoClosedAt',
   note: 'note',
+  geoOutOfZone: 'geoOutOfZone',
+  geofenceReason: 'geofenceReason',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -6158,6 +6311,10 @@ export const RoomScalarFieldEnum = {
   capacity: 'capacity',
   building: 'building',
   isActive: 'isActive',
+  geoEnabled: 'geoEnabled',
+  geoLat: 'geoLat',
+  geoLng: 'geoLng',
+  geoRadiusM: 'geoRadiusM',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -6645,6 +6802,8 @@ export const FaceAttendanceConfigScalarFieldEnum = {
   autoAbsentGraceMinutes: 'autoAbsentGraceMinutes',
   checkRetentionDays: 'checkRetentionDays',
   facultySelfEnroll: 'facultySelfEnroll',
+  facultyPinEnabled: 'facultyPinEnabled',
+  geofenceEnabled: 'geofenceEnabled',
   updatedAt: 'updatedAt'
 } as const
 
@@ -6753,6 +6912,36 @@ export const FaceConsentScalarFieldEnum = {
 } as const
 
 export type FaceConsentScalarFieldEnum = (typeof FaceConsentScalarFieldEnum)[keyof typeof FaceConsentScalarFieldEnum]
+
+
+export const InstituteGeofenceScalarFieldEnum = {
+  id: 'id',
+  instituteId: 'instituteId',
+  label: 'label',
+  lat: 'lat',
+  lng: 'lng',
+  radiusM: 'radiusM',
+  isActive: 'isActive',
+  createdAt: 'createdAt'
+} as const
+
+export type InstituteGeofenceScalarFieldEnum = (typeof InstituteGeofenceScalarFieldEnum)[keyof typeof InstituteGeofenceScalarFieldEnum]
+
+
+export const InstituteFeedbackScalarFieldEnum = {
+  id: 'id',
+  instituteId: 'instituteId',
+  studentId: 'studentId',
+  isAnonymous: 'isAnonymous',
+  rating: 'rating',
+  category: 'category',
+  message: 'message',
+  reviewedAt: 'reviewedAt',
+  reviewedById: 'reviewedById',
+  createdAt: 'createdAt'
+} as const
+
+export type InstituteFeedbackScalarFieldEnum = (typeof InstituteFeedbackScalarFieldEnum)[keyof typeof InstituteFeedbackScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -7111,6 +7300,20 @@ export type ListEnumLectureKindFieldRefInput<$PrismaModel> = FieldRefInputType<$
 
 
 /**
+ * Reference to a field of type 'Float'
+ */
+export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
+    
+
+
+/**
+ * Reference to a field of type 'Float[]'
+ */
+export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
+    
+
+
+/**
  * Reference to a field of type 'DayOfWeek'
  */
 export type EnumDayOfWeekFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DayOfWeek'>
@@ -7149,20 +7352,6 @@ export type EnumAttendanceMethodFieldRefInput<$PrismaModel> = FieldRefInputType<
  * Reference to a field of type 'AttendanceMethod[]'
  */
 export type ListEnumAttendanceMethodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AttendanceMethod[]'>
-    
-
-
-/**
- * Reference to a field of type 'Float'
- */
-export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
-    
-
-
-/**
- * Reference to a field of type 'Float[]'
- */
-export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
     
 
 
@@ -7581,6 +7770,8 @@ export type GlobalOmitConfig = {
   kioskDevice?: Prisma.KioskDeviceOmit
   faceCheck?: Prisma.FaceCheckOmit
   faceConsent?: Prisma.FaceConsentOmit
+  instituteGeofence?: Prisma.InstituteGeofenceOmit
+  instituteFeedback?: Prisma.InstituteFeedbackOmit
 }
 
 /* Types for Logging */

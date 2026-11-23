@@ -119,7 +119,9 @@ export const ModelName = {
   FaceChallenge: 'FaceChallenge',
   KioskDevice: 'KioskDevice',
   FaceCheck: 'FaceCheck',
-  FaceConsent: 'FaceConsent'
+  FaceConsent: 'FaceConsent',
+  InstituteGeofence: 'InstituteGeofence',
+  InstituteFeedback: 'InstituteFeedback'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -248,6 +250,7 @@ export const UserScalarFieldEnum = {
   mfaBackupCodes: 'mfaBackupCodes',
   photoUrl: 'photoUrl',
   photoPublicId: 'photoPublicId',
+  attendancePinHash: 'attendancePinHash',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -651,6 +654,8 @@ export const LectureScalarFieldEnum = {
   cancelReason: 'cancelReason',
   autoClosedAt: 'autoClosedAt',
   note: 'note',
+  geoOutOfZone: 'geoOutOfZone',
+  geofenceReason: 'geofenceReason',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -666,6 +671,10 @@ export const RoomScalarFieldEnum = {
   capacity: 'capacity',
   building: 'building',
   isActive: 'isActive',
+  geoEnabled: 'geoEnabled',
+  geoLat: 'geoLat',
+  geoLng: 'geoLng',
+  geoRadiusM: 'geoRadiusM',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -1153,6 +1162,8 @@ export const FaceAttendanceConfigScalarFieldEnum = {
   autoAbsentGraceMinutes: 'autoAbsentGraceMinutes',
   checkRetentionDays: 'checkRetentionDays',
   facultySelfEnroll: 'facultySelfEnroll',
+  facultyPinEnabled: 'facultyPinEnabled',
+  geofenceEnabled: 'geofenceEnabled',
   updatedAt: 'updatedAt'
 } as const
 
@@ -1261,6 +1272,36 @@ export const FaceConsentScalarFieldEnum = {
 } as const
 
 export type FaceConsentScalarFieldEnum = (typeof FaceConsentScalarFieldEnum)[keyof typeof FaceConsentScalarFieldEnum]
+
+
+export const InstituteGeofenceScalarFieldEnum = {
+  id: 'id',
+  instituteId: 'instituteId',
+  label: 'label',
+  lat: 'lat',
+  lng: 'lng',
+  radiusM: 'radiusM',
+  isActive: 'isActive',
+  createdAt: 'createdAt'
+} as const
+
+export type InstituteGeofenceScalarFieldEnum = (typeof InstituteGeofenceScalarFieldEnum)[keyof typeof InstituteGeofenceScalarFieldEnum]
+
+
+export const InstituteFeedbackScalarFieldEnum = {
+  id: 'id',
+  instituteId: 'instituteId',
+  studentId: 'studentId',
+  isAnonymous: 'isAnonymous',
+  rating: 'rating',
+  category: 'category',
+  message: 'message',
+  reviewedAt: 'reviewedAt',
+  reviewedById: 'reviewedById',
+  createdAt: 'createdAt'
+} as const
+
+export type InstituteFeedbackScalarFieldEnum = (typeof InstituteFeedbackScalarFieldEnum)[keyof typeof InstituteFeedbackScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -17,7 +17,7 @@ import {
 import { todayDateOnly } from "../lib/dateOnly.js";
 import { toCsv } from "../lib/csv.js";
 import { notifyBatch } from "../services/studentNotify.js";
-import { faceGate, isFaceModuleActive } from "../face/service.js";
+import { faceGate, isFaceModuleActive, getFaceConfig } from "../face/service.js";
 
 export const attendanceRouter = Router();
 
@@ -621,6 +621,8 @@ const markSchema = z.object({
   records: z
     .array(z.object({ studentId: z.string().min(1), status: STATUS_ENUM }))
     .min(1, "At least one record is required"),
+  geoOutOfZone: z.boolean().optional(),
+  geofenceReason: z.string().trim().max(300).optional(),
 });
 
 attendanceRouter.post("/lectures/:id/mark", requireRoles(...SCHEDULE_ROLES), validateBody(markSchema), async (req, res, next) => {
@@ -632,6 +634,19 @@ attendanceRouter.post("/lectures/:id/mark", requireRoles(...SCHEDULE_ROLES), val
     assertCanMarkAttendance(req, lecture.date);
     if (lecture.cancelledAt) throw ApiError.badRequest("This lecture was cancelled — attendance can't be marked");
     const gate = await faceGate(req, lecture.id);
+
+    if (req.user!.role === "FACULTY" && (await isFaceModuleActive(instituteId))) {
+      const faceCfg = await getFaceConfig(instituteId);
+      if ((faceCfg as typeof faceCfg & { geofenceEnabled?: boolean }).geofenceEnabled && body.geoOutOfZone) {
+        if (!body.geofenceReason || body.geofenceReason.trim() === "") {
+          throw ApiError.badRequest("Please provide a reason for marking attendance outside the permitted zone.", "GEO_REASON_REQUIRED");
+        }
+        await prisma.lecture.update({
+          where: { id: lecture.id },
+          data: { geoOutOfZone: true, geofenceReason: body.geofenceReason.trim() },
+        });
+      }
+    }
 
     const roster = await deriveRoster(lecture.batchId, lecture.date, lecture.subjectId);
     const rosterIds = new Set(roster.map((s) => s.id));
@@ -666,14 +681,33 @@ attendanceRouter.post("/lectures/:id/mark", requireRoles(...SCHEDULE_ROLES), val
   }
 });
 
-attendanceRouter.post("/lectures/:id/mark-all-present", requireRoles(...SCHEDULE_ROLES), async (req, res, next) => {
+const markAllPresentSchema = z.object({
+  geoOutOfZone: z.boolean().optional(),
+  geofenceReason: z.string().trim().max(300).optional(),
+}).optional();
+
+attendanceRouter.post("/lectures/:id/mark-all-present", requireRoles(...SCHEDULE_ROLES), validateBody(markAllPresentSchema), async (req, res, next) => {
   try {
     const instituteId = req.tenantId!;
+    const body = (req.body ?? {}) as z.infer<typeof markAllPresentSchema>;
     const lecture = await loadLecture(req.params.id as string, instituteId);
     assertCanActOnLecture(req, lecture.facultyId);
     assertCanMarkAttendance(req, lecture.date);
     if (lecture.cancelledAt) throw ApiError.badRequest("This lecture was cancelled — attendance can't be marked");
     const gate = await faceGate(req, lecture.id);
+
+    if (req.user!.role === "FACULTY" && (await isFaceModuleActive(instituteId))) {
+      const faceCfg = await getFaceConfig(instituteId);
+      if ((faceCfg as typeof faceCfg & { geofenceEnabled?: boolean }).geofenceEnabled && body?.geoOutOfZone) {
+        if (!body.geofenceReason || body.geofenceReason.trim() === "") {
+          throw ApiError.badRequest("Please provide a reason for marking attendance outside the permitted zone.", "GEO_REASON_REQUIRED");
+        }
+        await prisma.lecture.update({
+          where: { id: lecture.id },
+          data: { geoOutOfZone: true, geofenceReason: body.geofenceReason.trim() },
+        });
+      }
+    }
 
     const roster = await deriveRoster(lecture.batchId, lecture.date, lecture.subjectId);
     const existing = await prisma.attendanceRecord.findMany({ where: { lectureId: lecture.id } });
@@ -814,6 +848,92 @@ attendanceRouter.get("/stats", async (req, res, next) => {
     ]);
 
     res.json({ total, today: todayCount, upcoming: upcomingCount });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Geofences
+// ---------------------------------------------------------------------------
+
+const geofenceSchema = z.object({
+  label: z.string().min(1, "Label is required").max(100),
+  lat: z.number().min(-90).max(90),
+  lng: z.number().min(-180).max(180),
+  radiusM: z.number().int().min(50).max(5000).default(200),
+  isActive: z.boolean().optional(),
+});
+
+const updateGeofenceSchema = geofenceSchema.partial();
+
+attendanceRouter.get("/geofences", requireRoles("OWNER", "ADMIN", "FACULTY", "RECEPTION"), async (req, res, next) => {
+  try {
+    const instituteId = req.tenantId!;
+    const includeInactive = req.query.includeInactive === "true";
+    const geofences = await prisma.instituteGeofence.findMany({
+      where: { instituteId, ...(includeInactive ? {} : { isActive: true }) },
+      orderBy: { createdAt: "desc" },
+    });
+    res.json(geofences);
+  } catch (err) {
+    next(err);
+  }
+});
+
+attendanceRouter.post("/geofences", requireRoles("OWNER", "ADMIN"), validateBody(geofenceSchema), async (req, res, next) => {
+  try {
+    const instituteId = req.tenantId!;
+    const body = req.body as z.infer<typeof geofenceSchema>;
+    const geofence = await prisma.instituteGeofence.create({
+      data: {
+        instituteId,
+        label: body.label.trim(),
+        lat: body.lat,
+        lng: body.lng,
+        radiusM: body.radiusM ?? 200,
+        isActive: body.isActive ?? true,
+      },
+    });
+    res.status(201).json(geofence);
+  } catch (err) {
+    next(err);
+  }
+});
+
+attendanceRouter.patch("/geofences/:id", requireRoles("OWNER", "ADMIN"), validateBody(updateGeofenceSchema), async (req, res, next) => {
+  try {
+    const instituteId = req.tenantId!;
+    const id = req.params.id as string;
+    const body = req.body as z.infer<typeof updateGeofenceSchema>;
+    const row = await prisma.instituteGeofence.findUnique({ where: { id } });
+    if (!row || row.instituteId !== instituteId) throw ApiError.notFound("Geofence not found");
+
+    const updated = await prisma.instituteGeofence.update({
+      where: { id },
+      data: {
+        label: body.label ? body.label.trim() : undefined,
+        lat: body.lat !== undefined ? body.lat : undefined,
+        lng: body.lng !== undefined ? body.lng : undefined,
+        radiusM: body.radiusM !== undefined ? body.radiusM : undefined,
+        isActive: body.isActive !== undefined ? body.isActive : undefined,
+      },
+    });
+    res.json(updated);
+  } catch (err) {
+    next(err);
+  }
+});
+
+attendanceRouter.delete("/geofences/:id", requireRoles("OWNER", "ADMIN"), async (req, res, next) => {
+  try {
+    const instituteId = req.tenantId!;
+    const id = req.params.id as string;
+    const row = await prisma.instituteGeofence.findUnique({ where: { id } });
+    if (!row || row.instituteId !== instituteId) throw ApiError.notFound("Geofence not found");
+
+    await prisma.instituteGeofence.delete({ where: { id } });
+    res.status(204).send();
   } catch (err) {
     next(err);
   }

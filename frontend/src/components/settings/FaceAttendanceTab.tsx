@@ -12,6 +12,7 @@ import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { SkeletonRow } from "@/components/ui/Skeleton";
 import { FaceEnrollModal } from "@/components/face/FaceEnrollModal";
 import { PendingApprovals } from "@/components/face/PendingApprovals";
+import type { InstituteGeofence } from "@/lib/types";
 
 interface FaceConfig {
   facultyVerifyEnabled: boolean;
@@ -24,6 +25,8 @@ interface FaceConfig {
   autoAbsentGraceMinutes: number;
   checkRetentionDays: number;
   facultySelfEnroll: boolean;
+  facultyPinEnabled: boolean;
+  geofenceEnabled: boolean;
 }
 interface Person {
   id: string;
@@ -119,6 +122,12 @@ export function FaceAttendanceTab() {
           <Row title="Verify faculty before marking attendance" hint="Faculty scan their face (and blink) before they can save a lecture's attendance. Admins and reception are not affected.">
             <Toggle checked={config.facultyVerifyEnabled} onChange={(v) => patch({ facultyVerifyEnabled: v })} disabled={saving} label="Faculty verification" />
           </Row>
+          <Row title="Verify faculty with personal PIN" hint="Faculty must enter their personal 4–8 digit PIN before saving attendance. Works independently or alongside face verification.">
+            <Toggle checked={config.facultyPinEnabled} onChange={(v) => patch({ facultyPinEnabled: v })} disabled={saving} label="Faculty PIN verification" />
+          </Row>
+          <Row title="Require location geofencing" hint="Faculty marking attendance outside configured classroom zones must submit a reason before saving.">
+            <Toggle checked={config.geofenceEnabled} onChange={(v) => patch({ geofenceEnabled: v })} disabled={saving} label="Geofencing" />
+          </Row>
           <Row title="Student face attendance" hint="Students can be marked present by scanning their face at a kiosk device.">
             <Toggle checked={config.studentFaceEnabled} onChange={(v) => patch({ studentFaceEnabled: v })} disabled={saving} label="Student face attendance" />
           </Row>
@@ -167,6 +176,7 @@ export function FaceAttendanceTab() {
       <Reports />
       <PendingApprovals />
       <Enrollment />
+      <Geofences />
       <Kiosks />
       <Checks />
     </div>
@@ -186,6 +196,10 @@ function Enrollment() {
   const [erasing, setErasing] = useState(false);
   const [approvingId, setApprovingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [pinFor, setPinFor] = useState<Person | null>(null);
+  const [pinValue, setPinValue] = useState("");
+  const [savingPin, setSavingPin] = useState(false);
+  const [pinSuccess, setPinSuccess] = useState<string | null>(null);
 
   const load = useCallback(() => {
     const params = new URLSearchParams({ subject, enrolled: filter });
@@ -204,6 +218,31 @@ function Enrollment() {
       setError(errMsg(e, "Could not approve registration."));
     } finally {
       setApprovingId(null);
+    }
+  }
+
+  async function handleSavePin() {
+    if (!pinFor) return;
+    if (!/^\d{4,8}$/.test(pinValue)) {
+      setError("PIN must be 4 to 8 digits.");
+      return;
+    }
+    setSavingPin(true);
+    setError(null);
+    try {
+      await apiFetch("/face/attendance-pin", {
+        method: "POST",
+        body: JSON.stringify({ facultyId: pinFor.id, pin: pinValue }),
+      });
+      setPinSuccess(`PIN updated for ${pinFor.name}`);
+      setTimeout(() => {
+        setPinFor(null);
+        setPinSuccess(null);
+      }, 1200);
+    } catch (e) {
+      setError(errMsg(e, "Could not set PIN."));
+    } finally {
+      setSavingPin(false);
     }
   }
 
@@ -255,6 +294,11 @@ function Enrollment() {
             <Button variant="secondary" onClick={() => setEnrolling(p)}>
               {p.templates > 0 ? "Re-register" : "Register"}
             </Button>
+            {subject === "FACULTY" && (
+              <Button variant="secondary" onClick={() => { setPinFor(p); setPinValue(""); setError(null); }}>
+                PIN
+              </Button>
+            )}
             {(p.templates > 0 || p.pending) && (
               <Button variant="ghost" onClick={() => setRemoving(p)}>
                 Reset
@@ -327,6 +371,285 @@ function Enrollment() {
           load();
         }}
       />
+      <Modal
+        open={!!pinFor}
+        onClose={() => setPinFor(null)}
+        title={`Set Attendance PIN — ${pinFor?.name ?? ""}`}
+        description="Configure a 4–8 digit verification PIN for this faculty member."
+        footer={
+          <div className="flex items-center justify-end gap-2">
+            <Button variant="ghost" onClick={() => setPinFor(null)} disabled={savingPin}>
+              Cancel
+            </Button>
+            <Button variant="primary" onClick={handleSavePin} disabled={savingPin || !/^\d{4,8}$/.test(pinValue)}>
+              {savingPin ? "Saving…" : "Save PIN"}
+            </Button>
+          </div>
+        }
+      >
+        <div className="space-y-3">
+          {pinSuccess && <p className="rounded-lg bg-success-soft p-3 text-sm text-success">{pinSuccess}</p>}
+          <label className="block text-xs font-medium text-foreground">
+            Attendance PIN (4–8 digits)
+          </label>
+          <Input
+            type="password"
+            maxLength={8}
+            placeholder="e.g. 1234"
+            value={pinValue}
+            onChange={(e) => setPinValue(e.target.value.replace(/\D/g, ""))}
+            autoFocus
+          />
+          <p className="text-xs text-muted-foreground">
+            Faculty will be asked to enter this PIN to verify their identity before saving attendance.
+          </p>
+        </div>
+      </Modal>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------
+
+function Geofences() {
+  const [geofences, setGeofences] = useState<InstituteGeofence[] | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [label, setLabel] = useState("");
+  const [lat, setLat] = useState("");
+  const [lng, setLng] = useState("");
+  const [radiusM, setRadiusM] = useState(200);
+  const [locating, setLocating] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  const load = useCallback(() => {
+    apiFetch<InstituteGeofence[]>("/attendance/geofences?includeInactive=true")
+      .then(setGeofences)
+      .catch((e) => setError(errMsg(e, "Could not load geofence zones.")));
+  }, []);
+
+  useEffect(load, [load]);
+
+  const getCurrentLocation = () => {
+    if (!navigator.geolocation) {
+      setError("Geolocation is not supported by your browser.");
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLat(pos.coords.latitude.toFixed(6));
+        setLng(pos.coords.longitude.toFixed(6));
+        setLocating(false);
+      },
+      (err) => {
+        setError(`Could not get location: ${err.message}`);
+        setLocating(false);
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
+
+  const handleCreate = async () => {
+    const latNum = parseFloat(lat);
+    const lngNum = parseFloat(lng);
+    if (!label.trim()) {
+      setError("Please enter a zone label.");
+      return;
+    }
+    if (isNaN(latNum) || isNaN(lngNum)) {
+      setError("Please provide valid latitude and longitude coordinates.");
+      return;
+    }
+    if (radiusM < 50 || radiusM > 5000) {
+      setError("Radius must be between 50 and 5000 metres.");
+      return;
+    }
+
+    setSaving(true);
+    setError(null);
+    try {
+      await apiFetch("/attendance/geofences", {
+        method: "POST",
+        body: JSON.stringify({
+          label: label.trim(),
+          lat: latNum,
+          lng: lngNum,
+          radiusM,
+        }),
+      });
+      setAdding(false);
+      setLabel("");
+      setLat("");
+      setLng("");
+      setRadiusM(200);
+      load();
+    } catch (e) {
+      setError(errMsg(e, "Could not create geofence zone."));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    setDeletingId(id);
+    try {
+      await apiFetch(`/attendance/geofences/${id}`, { method: "DELETE" });
+      load();
+    } catch (e) {
+      setError(errMsg(e, "Could not delete geofence."));
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  const handleToggle = async (geo: InstituteGeofence) => {
+    try {
+      await apiFetch(`/attendance/geofences/${geo.id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ isActive: !geo.isActive }),
+      });
+      load();
+    } catch (e) {
+      setError(errMsg(e, "Could not toggle geofence."));
+    }
+  };
+
+  return (
+    <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="font-display text-lg font-semibold text-foreground">Attendance Geofencing</h2>
+          <p className="text-sm text-muted-foreground">
+            Define authorized geographic zones for attendance. When enabled, faculty outside these boundaries must enter a reason.
+          </p>
+        </div>
+        <Button variant="primary" onClick={() => { setAdding(true); setError(null); }}>
+          Add Zone
+        </Button>
+      </div>
+
+      {error && <p className="mt-3 rounded-lg bg-danger-soft p-3 text-sm text-danger">{error}</p>}
+
+      <div className="mt-4 divide-y divide-border rounded-xl border border-border">
+        {geofences === null && <div className="p-4"><SkeletonRow lines={3} /></div>}
+        {geofences?.length === 0 && (
+          <p className="p-6 text-center text-sm text-muted-foreground">
+            No geofence zones added yet. Click &quot;Add Zone&quot; to configure your institute campus location.
+          </p>
+        )}
+        {geofences?.map((g) => (
+          <div key={g.id} className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-3">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2">
+                <p className="font-medium text-foreground text-sm">{g.label}</p>
+                <Badge tone={g.isActive ? "success" : "neutral"}>
+                  {g.isActive ? "Active" : "Inactive"}
+                </Badge>
+              </div>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                📍 {g.lat.toFixed(5)}, {g.lng.toFixed(5)} · <span className="font-medium text-foreground">{g.radiusM} m</span> radius
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button variant="ghost" className="px-2.5 py-1 text-xs" onClick={() => handleToggle(g)}>
+                {g.isActive ? "Deactivate" : "Activate"}
+              </Button>
+              <Button
+                variant="ghost"
+                className="px-2.5 py-1 text-xs text-danger hover:bg-danger-soft hover:text-danger"
+                disabled={deletingId === g.id}
+                onClick={() => handleDelete(g.id)}
+              >
+                {deletingId === g.id ? "Deleting…" : "Delete"}
+              </Button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <Modal
+        open={adding}
+        onClose={() => setAdding(false)}
+        title="Add Geofence Zone"
+        description="Set the coordinates and boundary radius for attendance verification."
+        footer={
+          <div className="flex items-center justify-end gap-2">
+            <Button variant="ghost" onClick={() => setAdding(false)} disabled={saving}>
+              Cancel
+            </Button>
+            <Button variant="primary" onClick={handleCreate} disabled={saving || !label.trim() || !lat || !lng}>
+              {saving ? "Creating…" : "Save Zone"}
+            </Button>
+          </div>
+        }
+      >
+        <div className="space-y-4">
+          <div>
+            <label className="block text-xs font-medium text-foreground">Zone Label</label>
+            <Input
+              placeholder="e.g. Main Campus, Physics Lab Block"
+              value={label}
+              onChange={(e) => setLabel(e.target.value)}
+              className="mt-1"
+            />
+          </div>
+
+          <div className="rounded-xl border border-border bg-secondary/30 p-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs font-semibold text-foreground">Coordinates</p>
+                <p className="text-xs text-muted-foreground">Latitude and Longitude of this location</p>
+              </div>
+              <Button variant="secondary" className="px-2.5 py-1 text-xs" onClick={getCurrentLocation} disabled={locating}>
+                {locating ? "Locating…" : "📍 Use My Location"}
+              </Button>
+            </div>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <div>
+                <label className="block text-[11px] text-muted-foreground">Latitude</label>
+                <Input
+                  type="number"
+                  step="any"
+                  placeholder="e.g. 19.0760"
+                  value={lat}
+                  onChange={(e) => setLat(e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] text-muted-foreground">Longitude</label>
+                <Input
+                  type="number"
+                  step="any"
+                  placeholder="e.g. 72.8777"
+                  value={lng}
+                  onChange={(e) => setLng(e.target.value)}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div className="flex items-center justify-between">
+              <label className="block text-xs font-medium text-foreground">Radius (metres)</label>
+              <span className="text-xs font-semibold text-primary">{radiusM} metres</span>
+            </div>
+            <Input
+              type="number"
+              min={50}
+              max={5000}
+              step={10}
+              value={radiusM}
+              onChange={(e) => setRadiusM(Math.max(50, Math.min(5000, Number(e.target.value) || 200)))}
+              className="mt-1"
+            />
+            <p className="mt-1 text-xs text-muted-foreground">
+              Allowed distance in metres from the center point (default 200m, min 50m, max 5000m).
+            </p>
+          </div>
+        </div>
+      </Modal>
     </section>
   );
 }

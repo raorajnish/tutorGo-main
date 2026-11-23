@@ -71,7 +71,6 @@ const ITEMS: NavItem[] = [
   { href: "/portal/timetable", label: "Classes", icon: ICON.calendar },
   { href: "/portal/tests", label: "Tests", icon: ICON.medal },
   { href: "/portal/attendance", label: "Attendance", icon: ICON.check },
-  { href: "/portal/fees", label: "Fees", icon: ICON.rupee },
   { href: "/portal/notifications", label: "Updates", icon: ICON.bell, badge: true },
 ];
 

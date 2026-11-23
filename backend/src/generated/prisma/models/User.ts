@@ -51,6 +51,7 @@ export type UserMinAggregateOutputType = {
   mfaEnabledAt: Date | null
   photoUrl: string | null
   photoPublicId: string | null
+  attendancePinHash: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -72,6 +73,7 @@ export type UserMaxAggregateOutputType = {
   mfaEnabledAt: Date | null
   photoUrl: string | null
   photoPublicId: string | null
+  attendancePinHash: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -94,6 +96,7 @@ export type UserCountAggregateOutputType = {
   mfaBackupCodes: number
   photoUrl: number
   photoPublicId: number
+  attendancePinHash: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -125,6 +128,7 @@ export type UserMinAggregateInputType = {
   mfaEnabledAt?: true
   photoUrl?: true
   photoPublicId?: true
+  attendancePinHash?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -146,6 +150,7 @@ export type UserMaxAggregateInputType = {
   mfaEnabledAt?: true
   photoUrl?: true
   photoPublicId?: true
+  attendancePinHash?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -168,6 +173,7 @@ export type UserCountAggregateInputType = {
   mfaBackupCodes?: true
   photoUrl?: true
   photoPublicId?: true
+  attendancePinHash?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -277,6 +283,7 @@ export type UserGroupByOutputType = {
   mfaBackupCodes: string[]
   photoUrl: string | null
   photoPublicId: string | null
+  attendancePinHash: string | null
   createdAt: Date
   updatedAt: Date
   _count: UserCountAggregateOutputType | null
@@ -322,6 +329,7 @@ export type UserWhereInput = {
   mfaBackupCodes?: Prisma.StringNullableListFilter<"User">
   photoUrl?: Prisma.StringNullableFilter<"User"> | string | null
   photoPublicId?: Prisma.StringNullableFilter<"User"> | string | null
+  attendancePinHash?: Prisma.StringNullableFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   institute?: Prisma.XOR<Prisma.InstituteNullableScalarRelationFilter, Prisma.InstituteWhereInput> | null
@@ -370,6 +378,7 @@ export type UserOrderByWithRelationInput = {
   mfaBackupCodes?: Prisma.SortOrder
   photoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   photoPublicId?: Prisma.SortOrderInput | Prisma.SortOrder
+  attendancePinHash?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   institute?: Prisma.InstituteOrderByWithRelationInput
@@ -421,6 +430,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   mfaBackupCodes?: Prisma.StringNullableListFilter<"User">
   photoUrl?: Prisma.StringNullableFilter<"User"> | string | null
   photoPublicId?: Prisma.StringNullableFilter<"User"> | string | null
+  attendancePinHash?: Prisma.StringNullableFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   institute?: Prisma.XOR<Prisma.InstituteNullableScalarRelationFilter, Prisma.InstituteWhereInput> | null
@@ -469,6 +479,7 @@ export type UserOrderByWithAggregationInput = {
   mfaBackupCodes?: Prisma.SortOrder
   photoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   photoPublicId?: Prisma.SortOrderInput | Prisma.SortOrder
+  attendancePinHash?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
@@ -499,6 +510,7 @@ export type UserScalarWhereWithAggregatesInput = {
   mfaBackupCodes?: Prisma.StringNullableListFilter<"User">
   photoUrl?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   photoPublicId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  attendancePinHash?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
 }
@@ -520,6 +532,7 @@ export type UserCreateInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   institute?: Prisma.InstituteCreateNestedOneWithoutUsersInput
@@ -568,6 +581,7 @@ export type UserUncheckedCreateInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedCreateNestedOneWithoutOwnerInput
@@ -614,6 +628,7 @@ export type UserUpdateInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   institute?: Prisma.InstituteUpdateOneWithoutUsersNestedInput
@@ -662,6 +677,7 @@ export type UserUncheckedUpdateInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedUpdateOneWithoutOwnerNestedInput
@@ -709,6 +725,7 @@ export type UserCreateManyInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -730,6 +747,7 @@ export type UserUpdateManyMutationInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -752,6 +770,7 @@ export type UserUncheckedUpdateManyInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -797,6 +816,7 @@ export type UserCountOrderByAggregateInput = {
   mfaBackupCodes?: Prisma.SortOrder
   photoUrl?: Prisma.SortOrder
   photoPublicId?: Prisma.SortOrder
+  attendancePinHash?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -822,6 +842,7 @@ export type UserMaxOrderByAggregateInput = {
   mfaEnabledAt?: Prisma.SortOrder
   photoUrl?: Prisma.SortOrder
   photoPublicId?: Prisma.SortOrder
+  attendancePinHash?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -843,6 +864,7 @@ export type UserMinOrderByAggregateInput = {
   mfaEnabledAt?: Prisma.SortOrder
   photoUrl?: Prisma.SortOrder
   photoPublicId?: Prisma.SortOrder
+  attendancePinHash?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -1296,6 +1318,7 @@ export type UserCreateWithoutOwnedOrganizationInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   institute?: Prisma.InstituteCreateNestedOneWithoutUsersInput
@@ -1343,6 +1366,7 @@ export type UserUncheckedCreateWithoutOwnedOrganizationInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   lecturesTaught?: Prisma.LectureUncheckedCreateNestedManyWithoutFacultyInput
@@ -1404,6 +1428,7 @@ export type UserUpdateWithoutOwnedOrganizationInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   institute?: Prisma.InstituteUpdateOneWithoutUsersNestedInput
@@ -1451,6 +1476,7 @@ export type UserUncheckedUpdateWithoutOwnedOrganizationInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lecturesTaught?: Prisma.LectureUncheckedUpdateManyWithoutFacultyNestedInput
@@ -1496,6 +1522,7 @@ export type UserCreateWithoutInstituteInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   ownedOrganization?: Prisma.OrganizationCreateNestedOneWithoutOwnerInput
@@ -1542,6 +1569,7 @@ export type UserUncheckedCreateWithoutInstituteInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedCreateNestedOneWithoutOwnerInput
@@ -1618,6 +1646,7 @@ export type UserScalarWhereInput = {
   mfaBackupCodes?: Prisma.StringNullableListFilter<"User">
   photoUrl?: Prisma.StringNullableFilter<"User"> | string | null
   photoPublicId?: Prisma.StringNullableFilter<"User"> | string | null
+  attendancePinHash?: Prisma.StringNullableFilter<"User"> | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
 }
@@ -1639,6 +1668,7 @@ export type UserCreateWithoutSupportTicketsCreatedInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   institute?: Prisma.InstituteCreateNestedOneWithoutUsersInput
@@ -1686,6 +1716,7 @@ export type UserUncheckedCreateWithoutSupportTicketsCreatedInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedCreateNestedOneWithoutOwnerInput
@@ -1747,6 +1778,7 @@ export type UserUpdateWithoutSupportTicketsCreatedInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   institute?: Prisma.InstituteUpdateOneWithoutUsersNestedInput
@@ -1794,6 +1826,7 @@ export type UserUncheckedUpdateWithoutSupportTicketsCreatedInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedUpdateOneWithoutOwnerNestedInput
@@ -1839,6 +1872,7 @@ export type UserCreateWithoutSupportTicketMessagesInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   institute?: Prisma.InstituteCreateNestedOneWithoutUsersInput
@@ -1886,6 +1920,7 @@ export type UserUncheckedCreateWithoutSupportTicketMessagesInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedCreateNestedOneWithoutOwnerInput
@@ -1947,6 +1982,7 @@ export type UserUpdateWithoutSupportTicketMessagesInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   institute?: Prisma.InstituteUpdateOneWithoutUsersNestedInput
@@ -1994,6 +2030,7 @@ export type UserUncheckedUpdateWithoutSupportTicketMessagesInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedUpdateOneWithoutOwnerNestedInput
@@ -2039,6 +2076,7 @@ export type UserCreateWithoutPushSubscriptionsInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   institute?: Prisma.InstituteCreateNestedOneWithoutUsersInput
@@ -2086,6 +2124,7 @@ export type UserUncheckedCreateWithoutPushSubscriptionsInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedCreateNestedOneWithoutOwnerInput
@@ -2147,6 +2186,7 @@ export type UserUpdateWithoutPushSubscriptionsInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   institute?: Prisma.InstituteUpdateOneWithoutUsersNestedInput
@@ -2194,6 +2234,7 @@ export type UserUncheckedUpdateWithoutPushSubscriptionsInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedUpdateOneWithoutOwnerNestedInput
@@ -2239,6 +2280,7 @@ export type UserCreateWithoutPasswordResetOtpsInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   institute?: Prisma.InstituteCreateNestedOneWithoutUsersInput
@@ -2286,6 +2328,7 @@ export type UserUncheckedCreateWithoutPasswordResetOtpsInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedCreateNestedOneWithoutOwnerInput
@@ -2347,6 +2390,7 @@ export type UserUpdateWithoutPasswordResetOtpsInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   institute?: Prisma.InstituteUpdateOneWithoutUsersNestedInput
@@ -2394,6 +2438,7 @@ export type UserUncheckedUpdateWithoutPasswordResetOtpsInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedUpdateOneWithoutOwnerNestedInput
@@ -2439,6 +2484,7 @@ export type UserCreateWithoutNotificationsInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   institute?: Prisma.InstituteCreateNestedOneWithoutUsersInput
@@ -2486,6 +2532,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedCreateNestedOneWithoutOwnerInput
@@ -2547,6 +2594,7 @@ export type UserUpdateWithoutNotificationsInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   institute?: Prisma.InstituteUpdateOneWithoutUsersNestedInput
@@ -2594,6 +2642,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedUpdateOneWithoutOwnerNestedInput
@@ -2639,6 +2688,7 @@ export type UserCreateWithoutParentMeetingsCreatedInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   institute?: Prisma.InstituteCreateNestedOneWithoutUsersInput
@@ -2686,6 +2736,7 @@ export type UserUncheckedCreateWithoutParentMeetingsCreatedInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedCreateNestedOneWithoutOwnerInput
@@ -2747,6 +2798,7 @@ export type UserUpdateWithoutParentMeetingsCreatedInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   institute?: Prisma.InstituteUpdateOneWithoutUsersNestedInput
@@ -2794,6 +2846,7 @@ export type UserUncheckedUpdateWithoutParentMeetingsCreatedInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedUpdateOneWithoutOwnerNestedInput
@@ -2839,6 +2892,7 @@ export type UserCreateWithoutPortalStudentInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   institute?: Prisma.InstituteCreateNestedOneWithoutUsersInput
@@ -2886,6 +2940,7 @@ export type UserUncheckedCreateWithoutPortalStudentInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedCreateNestedOneWithoutOwnerInput
@@ -2947,6 +3002,7 @@ export type UserUpdateWithoutPortalStudentInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   institute?: Prisma.InstituteUpdateOneWithoutUsersNestedInput
@@ -2994,6 +3050,7 @@ export type UserUncheckedUpdateWithoutPortalStudentInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedUpdateOneWithoutOwnerNestedInput
@@ -3039,6 +3096,7 @@ export type UserCreateWithoutLecturesTaughtInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   institute?: Prisma.InstituteCreateNestedOneWithoutUsersInput
@@ -3086,6 +3144,7 @@ export type UserUncheckedCreateWithoutLecturesTaughtInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedCreateNestedOneWithoutOwnerInput
@@ -3147,6 +3206,7 @@ export type UserUpdateWithoutLecturesTaughtInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   institute?: Prisma.InstituteUpdateOneWithoutUsersNestedInput
@@ -3194,6 +3254,7 @@ export type UserUncheckedUpdateWithoutLecturesTaughtInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedUpdateOneWithoutOwnerNestedInput
@@ -3239,6 +3300,7 @@ export type UserCreateWithoutTimetableSlotsInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   institute?: Prisma.InstituteCreateNestedOneWithoutUsersInput
@@ -3286,6 +3348,7 @@ export type UserUncheckedCreateWithoutTimetableSlotsInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedCreateNestedOneWithoutOwnerInput
@@ -3347,6 +3410,7 @@ export type UserUpdateWithoutTimetableSlotsInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   institute?: Prisma.InstituteUpdateOneWithoutUsersNestedInput
@@ -3394,6 +3458,7 @@ export type UserUncheckedUpdateWithoutTimetableSlotsInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedUpdateOneWithoutOwnerNestedInput
@@ -3439,6 +3504,7 @@ export type UserCreateWithoutTestsAuthoredInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   institute?: Prisma.InstituteCreateNestedOneWithoutUsersInput
@@ -3486,6 +3552,7 @@ export type UserUncheckedCreateWithoutTestsAuthoredInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedCreateNestedOneWithoutOwnerInput
@@ -3547,6 +3614,7 @@ export type UserUpdateWithoutTestsAuthoredInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   institute?: Prisma.InstituteUpdateOneWithoutUsersNestedInput
@@ -3594,6 +3662,7 @@ export type UserUncheckedUpdateWithoutTestsAuthoredInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedUpdateOneWithoutOwnerNestedInput
@@ -3639,6 +3708,7 @@ export type UserCreateWithoutTestResultsEnteredInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   institute?: Prisma.InstituteCreateNestedOneWithoutUsersInput
@@ -3686,6 +3756,7 @@ export type UserUncheckedCreateWithoutTestResultsEnteredInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedCreateNestedOneWithoutOwnerInput
@@ -3747,6 +3818,7 @@ export type UserUpdateWithoutTestResultsEnteredInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   institute?: Prisma.InstituteUpdateOneWithoutUsersNestedInput
@@ -3794,6 +3866,7 @@ export type UserUncheckedUpdateWithoutTestResultsEnteredInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedUpdateOneWithoutOwnerNestedInput
@@ -3839,6 +3912,7 @@ export type UserCreateWithoutTeachingAssignmentsInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   institute?: Prisma.InstituteCreateNestedOneWithoutUsersInput
@@ -3886,6 +3960,7 @@ export type UserUncheckedCreateWithoutTeachingAssignmentsInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedCreateNestedOneWithoutOwnerInput
@@ -3947,6 +4022,7 @@ export type UserUpdateWithoutTeachingAssignmentsInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   institute?: Prisma.InstituteUpdateOneWithoutUsersNestedInput
@@ -3994,6 +4070,7 @@ export type UserUncheckedUpdateWithoutTeachingAssignmentsInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedUpdateOneWithoutOwnerNestedInput
@@ -4039,6 +4116,7 @@ export type UserCreateWithoutSalaryProfileInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   institute?: Prisma.InstituteCreateNestedOneWithoutUsersInput
@@ -4086,6 +4164,7 @@ export type UserUncheckedCreateWithoutSalaryProfileInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedCreateNestedOneWithoutOwnerInput
@@ -4147,6 +4226,7 @@ export type UserUpdateWithoutSalaryProfileInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   institute?: Prisma.InstituteUpdateOneWithoutUsersNestedInput
@@ -4194,6 +4274,7 @@ export type UserUncheckedUpdateWithoutSalaryProfileInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedUpdateOneWithoutOwnerNestedInput
@@ -4239,6 +4320,7 @@ export type UserCreateWithoutExpensesRecordedInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   institute?: Prisma.InstituteCreateNestedOneWithoutUsersInput
@@ -4286,6 +4368,7 @@ export type UserUncheckedCreateWithoutExpensesRecordedInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedCreateNestedOneWithoutOwnerInput
@@ -4347,6 +4430,7 @@ export type UserUpdateWithoutExpensesRecordedInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   institute?: Prisma.InstituteUpdateOneWithoutUsersNestedInput
@@ -4394,6 +4478,7 @@ export type UserUncheckedUpdateWithoutExpensesRecordedInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedUpdateOneWithoutOwnerNestedInput
@@ -4439,6 +4524,7 @@ export type UserCreateWithoutLeaveRequestsInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   institute?: Prisma.InstituteCreateNestedOneWithoutUsersInput
@@ -4486,6 +4572,7 @@ export type UserUncheckedCreateWithoutLeaveRequestsInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedCreateNestedOneWithoutOwnerInput
@@ -4536,6 +4623,7 @@ export type UserCreateWithoutLeaveReviewsInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   institute?: Prisma.InstituteCreateNestedOneWithoutUsersInput
@@ -4583,6 +4671,7 @@ export type UserUncheckedCreateWithoutLeaveReviewsInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedCreateNestedOneWithoutOwnerInput
@@ -4644,6 +4733,7 @@ export type UserUpdateWithoutLeaveRequestsInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   institute?: Prisma.InstituteUpdateOneWithoutUsersNestedInput
@@ -4691,6 +4781,7 @@ export type UserUncheckedUpdateWithoutLeaveRequestsInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedUpdateOneWithoutOwnerNestedInput
@@ -4747,6 +4838,7 @@ export type UserUpdateWithoutLeaveReviewsInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   institute?: Prisma.InstituteUpdateOneWithoutUsersNestedInput
@@ -4794,6 +4886,7 @@ export type UserUncheckedUpdateWithoutLeaveReviewsInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedUpdateOneWithoutOwnerNestedInput
@@ -4839,6 +4932,7 @@ export type UserCreateWithoutSuspensionsMadeInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   institute?: Prisma.InstituteCreateNestedOneWithoutUsersInput
@@ -4886,6 +4980,7 @@ export type UserUncheckedCreateWithoutSuspensionsMadeInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedCreateNestedOneWithoutOwnerInput
@@ -4936,6 +5031,7 @@ export type UserCreateWithoutSuspensionsLiftedInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   institute?: Prisma.InstituteCreateNestedOneWithoutUsersInput
@@ -4983,6 +5079,7 @@ export type UserUncheckedCreateWithoutSuspensionsLiftedInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedCreateNestedOneWithoutOwnerInput
@@ -5044,6 +5141,7 @@ export type UserUpdateWithoutSuspensionsMadeInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   institute?: Prisma.InstituteUpdateOneWithoutUsersNestedInput
@@ -5091,6 +5189,7 @@ export type UserUncheckedUpdateWithoutSuspensionsMadeInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedUpdateOneWithoutOwnerNestedInput
@@ -5147,6 +5246,7 @@ export type UserUpdateWithoutSuspensionsLiftedInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   institute?: Prisma.InstituteUpdateOneWithoutUsersNestedInput
@@ -5194,6 +5294,7 @@ export type UserUncheckedUpdateWithoutSuspensionsLiftedInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedUpdateOneWithoutOwnerNestedInput
@@ -5239,6 +5340,7 @@ export type UserCreateWithoutMaintenanceWindowsCreatedInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   institute?: Prisma.InstituteCreateNestedOneWithoutUsersInput
@@ -5286,6 +5388,7 @@ export type UserUncheckedCreateWithoutMaintenanceWindowsCreatedInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedCreateNestedOneWithoutOwnerInput
@@ -5336,6 +5439,7 @@ export type UserCreateWithoutMaintenanceWindowsCancelledInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   institute?: Prisma.InstituteCreateNestedOneWithoutUsersInput
@@ -5383,6 +5487,7 @@ export type UserUncheckedCreateWithoutMaintenanceWindowsCancelledInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedCreateNestedOneWithoutOwnerInput
@@ -5444,6 +5549,7 @@ export type UserUpdateWithoutMaintenanceWindowsCreatedInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   institute?: Prisma.InstituteUpdateOneWithoutUsersNestedInput
@@ -5491,6 +5597,7 @@ export type UserUncheckedUpdateWithoutMaintenanceWindowsCreatedInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedUpdateOneWithoutOwnerNestedInput
@@ -5547,6 +5654,7 @@ export type UserUpdateWithoutMaintenanceWindowsCancelledInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   institute?: Prisma.InstituteUpdateOneWithoutUsersNestedInput
@@ -5594,6 +5702,7 @@ export type UserUncheckedUpdateWithoutMaintenanceWindowsCancelledInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedUpdateOneWithoutOwnerNestedInput
@@ -5639,6 +5748,7 @@ export type UserCreateWithoutStudyResourcesAddedInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   institute?: Prisma.InstituteCreateNestedOneWithoutUsersInput
@@ -5686,6 +5796,7 @@ export type UserUncheckedCreateWithoutStudyResourcesAddedInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedCreateNestedOneWithoutOwnerInput
@@ -5747,6 +5858,7 @@ export type UserUpdateWithoutStudyResourcesAddedInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   institute?: Prisma.InstituteUpdateOneWithoutUsersNestedInput
@@ -5794,6 +5906,7 @@ export type UserUncheckedUpdateWithoutStudyResourcesAddedInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedUpdateOneWithoutOwnerNestedInput
@@ -5839,6 +5952,7 @@ export type UserCreateWithoutFaceTemplatesInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   institute?: Prisma.InstituteCreateNestedOneWithoutUsersInput
@@ -5886,6 +6000,7 @@ export type UserUncheckedCreateWithoutFaceTemplatesInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedCreateNestedOneWithoutOwnerInput
@@ -5947,6 +6062,7 @@ export type UserUpdateWithoutFaceTemplatesInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   institute?: Prisma.InstituteUpdateOneWithoutUsersNestedInput
@@ -5994,6 +6110,7 @@ export type UserUncheckedUpdateWithoutFaceTemplatesInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedUpdateOneWithoutOwnerNestedInput
@@ -6039,6 +6156,7 @@ export type UserCreateWithoutFaceChecksInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   institute?: Prisma.InstituteCreateNestedOneWithoutUsersInput
@@ -6086,6 +6204,7 @@ export type UserUncheckedCreateWithoutFaceChecksInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedCreateNestedOneWithoutOwnerInput
@@ -6147,6 +6266,7 @@ export type UserUpdateWithoutFaceChecksInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   institute?: Prisma.InstituteUpdateOneWithoutUsersNestedInput
@@ -6194,6 +6314,7 @@ export type UserUncheckedUpdateWithoutFaceChecksInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedUpdateOneWithoutOwnerNestedInput
@@ -6239,6 +6360,7 @@ export type UserCreateWithoutFaceConsentsInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   institute?: Prisma.InstituteCreateNestedOneWithoutUsersInput
@@ -6286,6 +6408,7 @@ export type UserUncheckedCreateWithoutFaceConsentsInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedCreateNestedOneWithoutOwnerInput
@@ -6347,6 +6470,7 @@ export type UserUpdateWithoutFaceConsentsInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   institute?: Prisma.InstituteUpdateOneWithoutUsersNestedInput
@@ -6394,6 +6518,7 @@ export type UserUncheckedUpdateWithoutFaceConsentsInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedUpdateOneWithoutOwnerNestedInput
@@ -6439,6 +6564,7 @@ export type UserCreateManyInstituteInput = {
   mfaBackupCodes?: Prisma.UserCreatemfaBackupCodesInput | string[]
   photoUrl?: string | null
   photoPublicId?: string | null
+  attendancePinHash?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -6460,6 +6586,7 @@ export type UserUpdateWithoutInstituteInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ownedOrganization?: Prisma.OrganizationUpdateOneWithoutOwnerNestedInput
@@ -6506,6 +6633,7 @@ export type UserUncheckedUpdateWithoutInstituteInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ownedOrganization?: Prisma.OrganizationUncheckedUpdateOneWithoutOwnerNestedInput
@@ -6552,6 +6680,7 @@ export type UserUncheckedUpdateManyWithoutInstituteInput = {
   mfaBackupCodes?: Prisma.UserUpdatemfaBackupCodesInput | string[]
   photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   photoPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attendancePinHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -6794,6 +6923,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   mfaBackupCodes?: boolean
   photoUrl?: boolean
   photoPublicId?: boolean
+  attendancePinHash?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   institute?: boolean | Prisma.User$instituteArgs<ExtArgs>
@@ -6843,6 +6973,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   mfaBackupCodes?: boolean
   photoUrl?: boolean
   photoPublicId?: boolean
+  attendancePinHash?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   institute?: boolean | Prisma.User$instituteArgs<ExtArgs>
@@ -6866,6 +6997,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   mfaBackupCodes?: boolean
   photoUrl?: boolean
   photoPublicId?: boolean
+  attendancePinHash?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   institute?: boolean | Prisma.User$instituteArgs<ExtArgs>
@@ -6889,11 +7021,12 @@ export type UserSelectScalar = {
   mfaBackupCodes?: boolean
   photoUrl?: boolean
   photoPublicId?: boolean
+  attendancePinHash?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "instituteId" | "email" | "passwordHash" | "fullName" | "phone" | "role" | "isActive" | "mustChangePassword" | "termsAcceptedAt" | "lastLoginAt" | "tokenVersion" | "mfaSecret" | "mfaEnabledAt" | "mfaBackupCodes" | "photoUrl" | "photoPublicId" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "instituteId" | "email" | "passwordHash" | "fullName" | "phone" | "role" | "isActive" | "mustChangePassword" | "termsAcceptedAt" | "lastLoginAt" | "tokenVersion" | "mfaSecret" | "mfaEnabledAt" | "mfaBackupCodes" | "photoUrl" | "photoPublicId" | "attendancePinHash" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   institute?: boolean | Prisma.User$instituteArgs<ExtArgs>
   ownedOrganization?: boolean | Prisma.User$ownedOrganizationArgs<ExtArgs>
@@ -7012,6 +7145,10 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     mfaBackupCodes: string[]
     photoUrl: string | null
     photoPublicId: string | null
+    /**
+     * bcrypt of the faculty attendance PIN (4–8 digits). Null = not set.
+     */
+    attendancePinHash: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["user"]>
@@ -7480,6 +7617,7 @@ export interface UserFieldRefs {
   readonly mfaBackupCodes: Prisma.FieldRef<"User", 'String[]'>
   readonly photoUrl: Prisma.FieldRef<"User", 'String'>
   readonly photoPublicId: Prisma.FieldRef<"User", 'String'>
+  readonly attendancePinHash: Prisma.FieldRef<"User", 'String'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"User", 'DateTime'>
 }

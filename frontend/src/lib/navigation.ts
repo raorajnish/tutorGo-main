@@ -151,6 +151,12 @@ export const NAV_SECTIONS: NavSection[] = [
         // Not module-gated — same reasoning as Distribution.
         roles: ["OWNER", "ADMIN", "RECEPTION"],
       },
+      {
+        label: "Feedback",
+        href: "/feedback",
+        icon: "support",
+        roles: ["OWNER", "ADMIN"],
+      },
     ],
   },
   {
@@ -171,7 +177,6 @@ export const NAV_SECTIONS: NavSection[] = [
         requiresStudyResources: true,
       },
       { label: "Attendance", href: "/portal/attendance", icon: "attendance", roles: ["STUDENT"] },
-      { label: "Fees", href: "/portal/fees", icon: "fees", roles: ["STUDENT"] },
       { label: "Updates", href: "/portal/notifications", icon: "notifications", roles: ["STUDENT"] },
     ],
   },

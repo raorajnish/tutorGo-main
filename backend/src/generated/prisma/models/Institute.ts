@@ -451,6 +451,8 @@ export type InstituteWhereInput = {
   kioskDevices?: Prisma.KioskDeviceListRelationFilter
   faceConsents?: Prisma.FaceConsentListRelationFilter
   faceEnrollments?: Prisma.FaceEnrollmentListRelationFilter
+  geofences?: Prisma.InstituteGeofenceListRelationFilter
+  feedback?: Prisma.InstituteFeedbackListRelationFilter
 }
 
 export type InstituteOrderByWithRelationInput = {
@@ -525,6 +527,8 @@ export type InstituteOrderByWithRelationInput = {
   kioskDevices?: Prisma.KioskDeviceOrderByRelationAggregateInput
   faceConsents?: Prisma.FaceConsentOrderByRelationAggregateInput
   faceEnrollments?: Prisma.FaceEnrollmentOrderByRelationAggregateInput
+  geofences?: Prisma.InstituteGeofenceOrderByRelationAggregateInput
+  feedback?: Prisma.InstituteFeedbackOrderByRelationAggregateInput
 }
 
 export type InstituteWhereUniqueInput = Prisma.AtLeast<{
@@ -602,6 +606,8 @@ export type InstituteWhereUniqueInput = Prisma.AtLeast<{
   kioskDevices?: Prisma.KioskDeviceListRelationFilter
   faceConsents?: Prisma.FaceConsentListRelationFilter
   faceEnrollments?: Prisma.FaceEnrollmentListRelationFilter
+  geofences?: Prisma.InstituteGeofenceListRelationFilter
+  feedback?: Prisma.InstituteFeedbackListRelationFilter
 }, "id" | "code">
 
 export type InstituteOrderByWithAggregationInput = {
@@ -740,6 +746,8 @@ export type InstituteCreateInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateInput = {
@@ -812,6 +820,8 @@ export type InstituteUncheckedCreateInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUpdateInput = {
@@ -884,6 +894,8 @@ export type InstituteUpdateInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateInput = {
@@ -956,6 +968,8 @@ export type InstituteUncheckedUpdateInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateManyInput = {
@@ -1872,6 +1886,34 @@ export type InstituteUpdateOneRequiredWithoutFaceConsentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.InstituteUpdateToOneWithWhereWithoutFaceConsentsInput, Prisma.InstituteUpdateWithoutFaceConsentsInput>, Prisma.InstituteUncheckedUpdateWithoutFaceConsentsInput>
 }
 
+export type InstituteCreateNestedOneWithoutGeofencesInput = {
+  create?: Prisma.XOR<Prisma.InstituteCreateWithoutGeofencesInput, Prisma.InstituteUncheckedCreateWithoutGeofencesInput>
+  connectOrCreate?: Prisma.InstituteCreateOrConnectWithoutGeofencesInput
+  connect?: Prisma.InstituteWhereUniqueInput
+}
+
+export type InstituteUpdateOneRequiredWithoutGeofencesNestedInput = {
+  create?: Prisma.XOR<Prisma.InstituteCreateWithoutGeofencesInput, Prisma.InstituteUncheckedCreateWithoutGeofencesInput>
+  connectOrCreate?: Prisma.InstituteCreateOrConnectWithoutGeofencesInput
+  upsert?: Prisma.InstituteUpsertWithoutGeofencesInput
+  connect?: Prisma.InstituteWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.InstituteUpdateToOneWithWhereWithoutGeofencesInput, Prisma.InstituteUpdateWithoutGeofencesInput>, Prisma.InstituteUncheckedUpdateWithoutGeofencesInput>
+}
+
+export type InstituteCreateNestedOneWithoutFeedbackInput = {
+  create?: Prisma.XOR<Prisma.InstituteCreateWithoutFeedbackInput, Prisma.InstituteUncheckedCreateWithoutFeedbackInput>
+  connectOrCreate?: Prisma.InstituteCreateOrConnectWithoutFeedbackInput
+  connect?: Prisma.InstituteWhereUniqueInput
+}
+
+export type InstituteUpdateOneRequiredWithoutFeedbackNestedInput = {
+  create?: Prisma.XOR<Prisma.InstituteCreateWithoutFeedbackInput, Prisma.InstituteUncheckedCreateWithoutFeedbackInput>
+  connectOrCreate?: Prisma.InstituteCreateOrConnectWithoutFeedbackInput
+  upsert?: Prisma.InstituteUpsertWithoutFeedbackInput
+  connect?: Prisma.InstituteWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.InstituteUpdateToOneWithWhereWithoutFeedbackInput, Prisma.InstituteUpdateWithoutFeedbackInput>, Prisma.InstituteUncheckedUpdateWithoutFeedbackInput>
+}
+
 export type InstituteCreateWithoutPlanInput = {
   id?: string
   code: string
@@ -1941,6 +1983,8 @@ export type InstituteCreateWithoutPlanInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutPlanInput = {
@@ -2012,6 +2056,8 @@ export type InstituteUncheckedCreateWithoutPlanInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutPlanInput = {
@@ -2141,6 +2187,8 @@ export type InstituteCreateWithoutOrganizationInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutOrganizationInput = {
@@ -2212,6 +2260,8 @@ export type InstituteUncheckedCreateWithoutOrganizationInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutOrganizationInput = {
@@ -2309,6 +2359,8 @@ export type InstituteCreateWithoutModulesInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutModulesInput = {
@@ -2380,6 +2432,8 @@ export type InstituteUncheckedCreateWithoutModulesInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutModulesInput = {
@@ -2467,6 +2521,8 @@ export type InstituteUpdateWithoutModulesInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutModulesInput = {
@@ -2538,6 +2594,8 @@ export type InstituteUncheckedUpdateWithoutModulesInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutUsersInput = {
@@ -2609,6 +2667,8 @@ export type InstituteCreateWithoutUsersInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutUsersInput = {
@@ -2680,6 +2740,8 @@ export type InstituteUncheckedCreateWithoutUsersInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutUsersInput = {
@@ -2767,6 +2829,8 @@ export type InstituteUpdateWithoutUsersInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutUsersInput = {
@@ -2838,6 +2902,8 @@ export type InstituteUncheckedUpdateWithoutUsersInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutSupportTicketsInput = {
@@ -2909,6 +2975,8 @@ export type InstituteCreateWithoutSupportTicketsInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutSupportTicketsInput = {
@@ -2980,6 +3048,8 @@ export type InstituteUncheckedCreateWithoutSupportTicketsInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutSupportTicketsInput = {
@@ -3067,6 +3137,8 @@ export type InstituteUpdateWithoutSupportTicketsInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutSupportTicketsInput = {
@@ -3138,6 +3210,8 @@ export type InstituteUncheckedUpdateWithoutSupportTicketsInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutEmailConfigInput = {
@@ -3209,6 +3283,8 @@ export type InstituteCreateWithoutEmailConfigInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutEmailConfigInput = {
@@ -3280,6 +3356,8 @@ export type InstituteUncheckedCreateWithoutEmailConfigInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutEmailConfigInput = {
@@ -3367,6 +3445,8 @@ export type InstituteUpdateWithoutEmailConfigInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutEmailConfigInput = {
@@ -3438,6 +3518,8 @@ export type InstituteUncheckedUpdateWithoutEmailConfigInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutWhatsAppConfigInput = {
@@ -3509,6 +3591,8 @@ export type InstituteCreateWithoutWhatsAppConfigInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutWhatsAppConfigInput = {
@@ -3580,6 +3664,8 @@ export type InstituteUncheckedCreateWithoutWhatsAppConfigInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutWhatsAppConfigInput = {
@@ -3667,6 +3753,8 @@ export type InstituteUpdateWithoutWhatsAppConfigInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutWhatsAppConfigInput = {
@@ -3738,6 +3826,8 @@ export type InstituteUncheckedUpdateWithoutWhatsAppConfigInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutWhatsAppTemplatesInput = {
@@ -3809,6 +3899,8 @@ export type InstituteCreateWithoutWhatsAppTemplatesInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutWhatsAppTemplatesInput = {
@@ -3880,6 +3972,8 @@ export type InstituteUncheckedCreateWithoutWhatsAppTemplatesInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutWhatsAppTemplatesInput = {
@@ -3967,6 +4061,8 @@ export type InstituteUpdateWithoutWhatsAppTemplatesInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutWhatsAppTemplatesInput = {
@@ -4038,6 +4134,8 @@ export type InstituteUncheckedUpdateWithoutWhatsAppTemplatesInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutOutboundMessagesInput = {
@@ -4109,6 +4207,8 @@ export type InstituteCreateWithoutOutboundMessagesInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutOutboundMessagesInput = {
@@ -4180,6 +4280,8 @@ export type InstituteUncheckedCreateWithoutOutboundMessagesInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutOutboundMessagesInput = {
@@ -4267,6 +4369,8 @@ export type InstituteUpdateWithoutOutboundMessagesInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutOutboundMessagesInput = {
@@ -4338,6 +4442,8 @@ export type InstituteUncheckedUpdateWithoutOutboundMessagesInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutNotificationsInput = {
@@ -4409,6 +4515,8 @@ export type InstituteCreateWithoutNotificationsInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutNotificationsInput = {
@@ -4480,6 +4588,8 @@ export type InstituteUncheckedCreateWithoutNotificationsInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutNotificationsInput = {
@@ -4567,6 +4677,8 @@ export type InstituteUpdateWithoutNotificationsInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutNotificationsInput = {
@@ -4638,6 +4750,8 @@ export type InstituteUncheckedUpdateWithoutNotificationsInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutRemindersInput = {
@@ -4709,6 +4823,8 @@ export type InstituteCreateWithoutRemindersInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutRemindersInput = {
@@ -4780,6 +4896,8 @@ export type InstituteUncheckedCreateWithoutRemindersInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutRemindersInput = {
@@ -4867,6 +4985,8 @@ export type InstituteUpdateWithoutRemindersInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutRemindersInput = {
@@ -4938,6 +5058,8 @@ export type InstituteUncheckedUpdateWithoutRemindersInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutCoursesInput = {
@@ -5009,6 +5131,8 @@ export type InstituteCreateWithoutCoursesInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutCoursesInput = {
@@ -5080,6 +5204,8 @@ export type InstituteUncheckedCreateWithoutCoursesInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutCoursesInput = {
@@ -5167,6 +5293,8 @@ export type InstituteUpdateWithoutCoursesInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutCoursesInput = {
@@ -5238,6 +5366,8 @@ export type InstituteUncheckedUpdateWithoutCoursesInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutSubjectsInput = {
@@ -5309,6 +5439,8 @@ export type InstituteCreateWithoutSubjectsInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutSubjectsInput = {
@@ -5380,6 +5512,8 @@ export type InstituteUncheckedCreateWithoutSubjectsInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutSubjectsInput = {
@@ -5467,6 +5601,8 @@ export type InstituteUpdateWithoutSubjectsInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutSubjectsInput = {
@@ -5538,6 +5674,8 @@ export type InstituteUncheckedUpdateWithoutSubjectsInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutBatchesInput = {
@@ -5609,6 +5747,8 @@ export type InstituteCreateWithoutBatchesInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutBatchesInput = {
@@ -5680,6 +5820,8 @@ export type InstituteUncheckedCreateWithoutBatchesInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutBatchesInput = {
@@ -5767,6 +5909,8 @@ export type InstituteUpdateWithoutBatchesInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutBatchesInput = {
@@ -5838,6 +5982,8 @@ export type InstituteUncheckedUpdateWithoutBatchesInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutParentMeetingsInput = {
@@ -5909,6 +6055,8 @@ export type InstituteCreateWithoutParentMeetingsInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutParentMeetingsInput = {
@@ -5980,6 +6128,8 @@ export type InstituteUncheckedCreateWithoutParentMeetingsInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutParentMeetingsInput = {
@@ -6067,6 +6217,8 @@ export type InstituteUpdateWithoutParentMeetingsInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutParentMeetingsInput = {
@@ -6138,6 +6290,8 @@ export type InstituteUncheckedUpdateWithoutParentMeetingsInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutEnquiriesInput = {
@@ -6209,6 +6363,8 @@ export type InstituteCreateWithoutEnquiriesInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutEnquiriesInput = {
@@ -6280,6 +6436,8 @@ export type InstituteUncheckedCreateWithoutEnquiriesInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutEnquiriesInput = {
@@ -6367,6 +6525,8 @@ export type InstituteUpdateWithoutEnquiriesInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutEnquiriesInput = {
@@ -6438,6 +6598,8 @@ export type InstituteUncheckedUpdateWithoutEnquiriesInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutStudentsInput = {
@@ -6509,6 +6671,8 @@ export type InstituteCreateWithoutStudentsInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutStudentsInput = {
@@ -6580,6 +6744,8 @@ export type InstituteUncheckedCreateWithoutStudentsInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutStudentsInput = {
@@ -6667,6 +6833,8 @@ export type InstituteUpdateWithoutStudentsInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutStudentsInput = {
@@ -6738,6 +6906,8 @@ export type InstituteUncheckedUpdateWithoutStudentsInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutLecturesInput = {
@@ -6809,6 +6979,8 @@ export type InstituteCreateWithoutLecturesInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutLecturesInput = {
@@ -6880,6 +7052,8 @@ export type InstituteUncheckedCreateWithoutLecturesInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutLecturesInput = {
@@ -6967,6 +7141,8 @@ export type InstituteUpdateWithoutLecturesInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutLecturesInput = {
@@ -7038,6 +7214,8 @@ export type InstituteUncheckedUpdateWithoutLecturesInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutRoomsInput = {
@@ -7109,6 +7287,8 @@ export type InstituteCreateWithoutRoomsInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutRoomsInput = {
@@ -7180,6 +7360,8 @@ export type InstituteUncheckedCreateWithoutRoomsInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutRoomsInput = {
@@ -7267,6 +7449,8 @@ export type InstituteUpdateWithoutRoomsInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutRoomsInput = {
@@ -7338,6 +7522,8 @@ export type InstituteUncheckedUpdateWithoutRoomsInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutTimetableSlotsInput = {
@@ -7409,6 +7595,8 @@ export type InstituteCreateWithoutTimetableSlotsInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutTimetableSlotsInput = {
@@ -7480,6 +7668,8 @@ export type InstituteUncheckedCreateWithoutTimetableSlotsInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutTimetableSlotsInput = {
@@ -7567,6 +7757,8 @@ export type InstituteUpdateWithoutTimetableSlotsInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutTimetableSlotsInput = {
@@ -7638,6 +7830,8 @@ export type InstituteUncheckedUpdateWithoutTimetableSlotsInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutTestsInput = {
@@ -7709,6 +7903,8 @@ export type InstituteCreateWithoutTestsInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutTestsInput = {
@@ -7780,6 +7976,8 @@ export type InstituteUncheckedCreateWithoutTestsInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutTestsInput = {
@@ -7867,6 +8065,8 @@ export type InstituteUpdateWithoutTestsInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutTestsInput = {
@@ -7938,6 +8138,8 @@ export type InstituteUncheckedUpdateWithoutTestsInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutMessageTemplatesInput = {
@@ -8009,6 +8211,8 @@ export type InstituteCreateWithoutMessageTemplatesInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutMessageTemplatesInput = {
@@ -8080,6 +8284,8 @@ export type InstituteUncheckedCreateWithoutMessageTemplatesInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutMessageTemplatesInput = {
@@ -8167,6 +8373,8 @@ export type InstituteUpdateWithoutMessageTemplatesInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutMessageTemplatesInput = {
@@ -8238,6 +8446,8 @@ export type InstituteUncheckedUpdateWithoutMessageTemplatesInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutFeeStructuresInput = {
@@ -8309,6 +8519,8 @@ export type InstituteCreateWithoutFeeStructuresInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutFeeStructuresInput = {
@@ -8380,6 +8592,8 @@ export type InstituteUncheckedCreateWithoutFeeStructuresInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutFeeStructuresInput = {
@@ -8467,6 +8681,8 @@ export type InstituteUpdateWithoutFeeStructuresInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutFeeStructuresInput = {
@@ -8538,6 +8754,8 @@ export type InstituteUncheckedUpdateWithoutFeeStructuresInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutFeeAccountsInput = {
@@ -8609,6 +8827,8 @@ export type InstituteCreateWithoutFeeAccountsInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutFeeAccountsInput = {
@@ -8680,6 +8900,8 @@ export type InstituteUncheckedCreateWithoutFeeAccountsInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutFeeAccountsInput = {
@@ -8767,6 +8989,8 @@ export type InstituteUpdateWithoutFeeAccountsInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutFeeAccountsInput = {
@@ -8838,6 +9062,8 @@ export type InstituteUncheckedUpdateWithoutFeeAccountsInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutPaymentsInput = {
@@ -8909,6 +9135,8 @@ export type InstituteCreateWithoutPaymentsInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutPaymentsInput = {
@@ -8980,6 +9208,8 @@ export type InstituteUncheckedCreateWithoutPaymentsInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutPaymentsInput = {
@@ -9067,6 +9297,8 @@ export type InstituteUpdateWithoutPaymentsInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutPaymentsInput = {
@@ -9138,6 +9370,8 @@ export type InstituteUncheckedUpdateWithoutPaymentsInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutPaymentConfigInput = {
@@ -9209,6 +9443,8 @@ export type InstituteCreateWithoutPaymentConfigInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutPaymentConfigInput = {
@@ -9280,6 +9516,8 @@ export type InstituteUncheckedCreateWithoutPaymentConfigInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutPaymentConfigInput = {
@@ -9367,6 +9605,8 @@ export type InstituteUpdateWithoutPaymentConfigInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutPaymentConfigInput = {
@@ -9438,6 +9678,8 @@ export type InstituteUncheckedUpdateWithoutPaymentConfigInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutPaymentProofsInput = {
@@ -9509,6 +9751,8 @@ export type InstituteCreateWithoutPaymentProofsInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutPaymentProofsInput = {
@@ -9580,6 +9824,8 @@ export type InstituteUncheckedCreateWithoutPaymentProofsInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutPaymentProofsInput = {
@@ -9667,6 +9913,8 @@ export type InstituteUpdateWithoutPaymentProofsInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutPaymentProofsInput = {
@@ -9738,6 +9986,8 @@ export type InstituteUncheckedUpdateWithoutPaymentProofsInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutSalaryProfilesInput = {
@@ -9809,6 +10059,8 @@ export type InstituteCreateWithoutSalaryProfilesInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutSalaryProfilesInput = {
@@ -9880,6 +10132,8 @@ export type InstituteUncheckedCreateWithoutSalaryProfilesInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutSalaryProfilesInput = {
@@ -9967,6 +10221,8 @@ export type InstituteUpdateWithoutSalaryProfilesInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutSalaryProfilesInput = {
@@ -10038,6 +10294,8 @@ export type InstituteUncheckedUpdateWithoutSalaryProfilesInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutPayrollPaymentsInput = {
@@ -10109,6 +10367,8 @@ export type InstituteCreateWithoutPayrollPaymentsInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutPayrollPaymentsInput = {
@@ -10180,6 +10440,8 @@ export type InstituteUncheckedCreateWithoutPayrollPaymentsInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutPayrollPaymentsInput = {
@@ -10267,6 +10529,8 @@ export type InstituteUpdateWithoutPayrollPaymentsInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutPayrollPaymentsInput = {
@@ -10338,6 +10602,8 @@ export type InstituteUncheckedUpdateWithoutPayrollPaymentsInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutPayrollRunsInput = {
@@ -10409,6 +10675,8 @@ export type InstituteCreateWithoutPayrollRunsInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutPayrollRunsInput = {
@@ -10480,6 +10748,8 @@ export type InstituteUncheckedCreateWithoutPayrollRunsInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutPayrollRunsInput = {
@@ -10567,6 +10837,8 @@ export type InstituteUpdateWithoutPayrollRunsInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutPayrollRunsInput = {
@@ -10638,6 +10910,8 @@ export type InstituteUncheckedUpdateWithoutPayrollRunsInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutExpenseCategoriesInput = {
@@ -10709,6 +10983,8 @@ export type InstituteCreateWithoutExpenseCategoriesInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutExpenseCategoriesInput = {
@@ -10780,6 +11056,8 @@ export type InstituteUncheckedCreateWithoutExpenseCategoriesInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutExpenseCategoriesInput = {
@@ -10867,6 +11145,8 @@ export type InstituteUpdateWithoutExpenseCategoriesInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutExpenseCategoriesInput = {
@@ -10938,6 +11218,8 @@ export type InstituteUncheckedUpdateWithoutExpenseCategoriesInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutEventsInput = {
@@ -11009,6 +11291,8 @@ export type InstituteCreateWithoutEventsInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutEventsInput = {
@@ -11080,6 +11364,8 @@ export type InstituteUncheckedCreateWithoutEventsInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutEventsInput = {
@@ -11167,6 +11453,8 @@ export type InstituteUpdateWithoutEventsInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutEventsInput = {
@@ -11238,6 +11526,8 @@ export type InstituteUncheckedUpdateWithoutEventsInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutExpensesInput = {
@@ -11309,6 +11599,8 @@ export type InstituteCreateWithoutExpensesInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutExpensesInput = {
@@ -11380,6 +11672,8 @@ export type InstituteUncheckedCreateWithoutExpensesInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutExpensesInput = {
@@ -11467,6 +11761,8 @@ export type InstituteUpdateWithoutExpensesInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutExpensesInput = {
@@ -11538,6 +11834,8 @@ export type InstituteUncheckedUpdateWithoutExpensesInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutFinanceEntriesInput = {
@@ -11609,6 +11907,8 @@ export type InstituteCreateWithoutFinanceEntriesInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutFinanceEntriesInput = {
@@ -11680,6 +11980,8 @@ export type InstituteUncheckedCreateWithoutFinanceEntriesInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutFinanceEntriesInput = {
@@ -11767,6 +12069,8 @@ export type InstituteUpdateWithoutFinanceEntriesInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutFinanceEntriesInput = {
@@ -11838,6 +12142,8 @@ export type InstituteUncheckedUpdateWithoutFinanceEntriesInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutDistributionItemsInput = {
@@ -11909,6 +12215,8 @@ export type InstituteCreateWithoutDistributionItemsInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutDistributionItemsInput = {
@@ -11980,6 +12288,8 @@ export type InstituteUncheckedCreateWithoutDistributionItemsInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutDistributionItemsInput = {
@@ -12067,6 +12377,8 @@ export type InstituteUpdateWithoutDistributionItemsInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutDistributionItemsInput = {
@@ -12138,6 +12450,8 @@ export type InstituteUncheckedUpdateWithoutDistributionItemsInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutLeaveRequestsInput = {
@@ -12209,6 +12523,8 @@ export type InstituteCreateWithoutLeaveRequestsInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutLeaveRequestsInput = {
@@ -12280,6 +12596,8 @@ export type InstituteUncheckedCreateWithoutLeaveRequestsInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutLeaveRequestsInput = {
@@ -12367,6 +12685,8 @@ export type InstituteUpdateWithoutLeaveRequestsInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutLeaveRequestsInput = {
@@ -12438,6 +12758,8 @@ export type InstituteUncheckedUpdateWithoutLeaveRequestsInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutSuspensionsInput = {
@@ -12509,6 +12831,8 @@ export type InstituteCreateWithoutSuspensionsInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutSuspensionsInput = {
@@ -12580,6 +12904,8 @@ export type InstituteUncheckedCreateWithoutSuspensionsInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutSuspensionsInput = {
@@ -12667,6 +12993,8 @@ export type InstituteUpdateWithoutSuspensionsInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutSuspensionsInput = {
@@ -12738,6 +13066,8 @@ export type InstituteUncheckedUpdateWithoutSuspensionsInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutMaintenanceWindowsInput = {
@@ -12809,6 +13139,8 @@ export type InstituteCreateWithoutMaintenanceWindowsInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutMaintenanceWindowsInput = {
@@ -12880,6 +13212,8 @@ export type InstituteUncheckedCreateWithoutMaintenanceWindowsInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutMaintenanceWindowsInput = {
@@ -12967,6 +13301,8 @@ export type InstituteUpdateWithoutMaintenanceWindowsInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutMaintenanceWindowsInput = {
@@ -13038,6 +13374,8 @@ export type InstituteUncheckedUpdateWithoutMaintenanceWindowsInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutStudyResourcesInput = {
@@ -13109,6 +13447,8 @@ export type InstituteCreateWithoutStudyResourcesInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutStudyResourcesInput = {
@@ -13180,6 +13520,8 @@ export type InstituteUncheckedCreateWithoutStudyResourcesInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutStudyResourcesInput = {
@@ -13267,6 +13609,8 @@ export type InstituteUpdateWithoutStudyResourcesInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutStudyResourcesInput = {
@@ -13338,6 +13682,8 @@ export type InstituteUncheckedUpdateWithoutStudyResourcesInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutFaceConfigInput = {
@@ -13409,6 +13755,8 @@ export type InstituteCreateWithoutFaceConfigInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutFaceConfigInput = {
@@ -13480,6 +13828,8 @@ export type InstituteUncheckedCreateWithoutFaceConfigInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutFaceConfigInput = {
@@ -13567,6 +13917,8 @@ export type InstituteUpdateWithoutFaceConfigInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutFaceConfigInput = {
@@ -13638,6 +13990,8 @@ export type InstituteUncheckedUpdateWithoutFaceConfigInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutFaceTemplatesInput = {
@@ -13709,6 +14063,8 @@ export type InstituteCreateWithoutFaceTemplatesInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutFaceTemplatesInput = {
@@ -13780,6 +14136,8 @@ export type InstituteUncheckedCreateWithoutFaceTemplatesInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutFaceTemplatesInput = {
@@ -13867,6 +14225,8 @@ export type InstituteUpdateWithoutFaceTemplatesInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutFaceTemplatesInput = {
@@ -13938,6 +14298,8 @@ export type InstituteUncheckedUpdateWithoutFaceTemplatesInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutFaceEnrollmentsInput = {
@@ -14009,6 +14371,8 @@ export type InstituteCreateWithoutFaceEnrollmentsInput = {
   faceChecks?: Prisma.FaceCheckCreateNestedManyWithoutInstituteInput
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutFaceEnrollmentsInput = {
@@ -14080,6 +14444,8 @@ export type InstituteUncheckedCreateWithoutFaceEnrollmentsInput = {
   faceChecks?: Prisma.FaceCheckUncheckedCreateNestedManyWithoutInstituteInput
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutFaceEnrollmentsInput = {
@@ -14167,6 +14533,8 @@ export type InstituteUpdateWithoutFaceEnrollmentsInput = {
   faceChecks?: Prisma.FaceCheckUpdateManyWithoutInstituteNestedInput
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutFaceEnrollmentsInput = {
@@ -14238,6 +14606,8 @@ export type InstituteUncheckedUpdateWithoutFaceEnrollmentsInput = {
   faceChecks?: Prisma.FaceCheckUncheckedUpdateManyWithoutInstituteNestedInput
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutKioskDevicesInput = {
@@ -14309,6 +14679,8 @@ export type InstituteCreateWithoutKioskDevicesInput = {
   faceChecks?: Prisma.FaceCheckCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutKioskDevicesInput = {
@@ -14380,6 +14752,8 @@ export type InstituteUncheckedCreateWithoutKioskDevicesInput = {
   faceChecks?: Prisma.FaceCheckUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutKioskDevicesInput = {
@@ -14467,6 +14841,8 @@ export type InstituteUpdateWithoutKioskDevicesInput = {
   faceChecks?: Prisma.FaceCheckUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutKioskDevicesInput = {
@@ -14538,6 +14914,8 @@ export type InstituteUncheckedUpdateWithoutKioskDevicesInput = {
   faceChecks?: Prisma.FaceCheckUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutFaceChecksInput = {
@@ -14609,6 +14987,8 @@ export type InstituteCreateWithoutFaceChecksInput = {
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutFaceChecksInput = {
@@ -14680,6 +15060,8 @@ export type InstituteUncheckedCreateWithoutFaceChecksInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutFaceChecksInput = {
@@ -14767,6 +15149,8 @@ export type InstituteUpdateWithoutFaceChecksInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutFaceChecksInput = {
@@ -14838,6 +15222,8 @@ export type InstituteUncheckedUpdateWithoutFaceChecksInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateWithoutFaceConsentsInput = {
@@ -14909,6 +15295,8 @@ export type InstituteCreateWithoutFaceConsentsInput = {
   faceChecks?: Prisma.FaceCheckCreateNestedManyWithoutInstituteInput
   kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteUncheckedCreateWithoutFaceConsentsInput = {
@@ -14980,6 +15368,8 @@ export type InstituteUncheckedCreateWithoutFaceConsentsInput = {
   faceChecks?: Prisma.FaceCheckUncheckedCreateNestedManyWithoutInstituteInput
   kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
 }
 
 export type InstituteCreateOrConnectWithoutFaceConsentsInput = {
@@ -15067,6 +15457,8 @@ export type InstituteUpdateWithoutFaceConsentsInput = {
   faceChecks?: Prisma.FaceCheckUpdateManyWithoutInstituteNestedInput
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutFaceConsentsInput = {
@@ -15138,6 +15530,624 @@ export type InstituteUncheckedUpdateWithoutFaceConsentsInput = {
   faceChecks?: Prisma.FaceCheckUncheckedUpdateManyWithoutInstituteNestedInput
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
+}
+
+export type InstituteCreateWithoutGeofencesInput = {
+  id?: string
+  code: string
+  name: string
+  email?: string | null
+  phone?: string | null
+  address?: string | null
+  city?: string | null
+  state?: string | null
+  logoDataUrl?: string | null
+  website?: string | null
+  registrationNo?: string | null
+  receiptFooterNote?: string | null
+  isActive?: boolean
+  biometricEnabled?: boolean
+  onboardingStep?: number
+  onboardingDone?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  maxAdmins?: number | null
+  maxAccountants?: number | null
+  maxFaculty?: number | null
+  maxReception?: number | null
+  maxStudents?: number | null
+  planLimitsSetAt?: Date | string | null
+  organization: Prisma.OrganizationCreateNestedOneWithoutInstitutesInput
+  plan?: Prisma.PlanCreateNestedOneWithoutInstitutesInput
+  users?: Prisma.UserCreateNestedManyWithoutInstituteInput
+  modules?: Prisma.InstituteModuleCreateNestedManyWithoutInstituteInput
+  courses?: Prisma.CourseCreateNestedManyWithoutInstituteInput
+  subjects?: Prisma.SubjectCreateNestedManyWithoutInstituteInput
+  batches?: Prisma.BatchCreateNestedManyWithoutInstituteInput
+  enquiries?: Prisma.EnquiryCreateNestedManyWithoutInstituteInput
+  students?: Prisma.StudentCreateNestedManyWithoutInstituteInput
+  lectures?: Prisma.LectureCreateNestedManyWithoutInstituteInput
+  messageTemplates?: Prisma.MessageTemplateCreateNestedManyWithoutInstituteInput
+  feeStructures?: Prisma.FeeStructureCreateNestedManyWithoutInstituteInput
+  feeAccounts?: Prisma.FeeAccountCreateNestedManyWithoutInstituteInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutInstituteInput
+  salaryProfiles?: Prisma.SalaryProfileCreateNestedManyWithoutInstituteInput
+  payrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutInstituteInput
+  payrollRuns?: Prisma.PayrollRunCreateNestedManyWithoutInstituteInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutInstituteInput
+  emailConfig?: Prisma.InstituteEmailConfigCreateNestedOneWithoutInstituteInput
+  whatsAppConfig?: Prisma.InstituteWhatsAppConfigCreateNestedOneWithoutInstituteInput
+  whatsAppTemplates?: Prisma.WhatsAppTemplateCreateNestedManyWithoutInstituteInput
+  outboundMessages?: Prisma.OutboundMessageCreateNestedManyWithoutInstituteInput
+  expenseCategories?: Prisma.ExpenseCategoryCreateNestedManyWithoutInstituteInput
+  events?: Prisma.EventCreateNestedManyWithoutInstituteInput
+  expenses?: Prisma.ExpenseCreateNestedManyWithoutInstituteInput
+  financeEntries?: Prisma.FinanceEntryCreateNestedManyWithoutInstituteInput
+  tests?: Prisma.TestCreateNestedManyWithoutInstituteInput
+  reminders?: Prisma.ScheduledReminderCreateNestedManyWithoutInstituteInput
+  distributionItems?: Prisma.DistributionItemCreateNestedManyWithoutInstituteInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutInstituteInput
+  paymentConfig?: Prisma.InstitutePaymentConfigCreateNestedOneWithoutInstituteInput
+  paymentProofs?: Prisma.PaymentProofCreateNestedManyWithoutInstituteInput
+  parentMeetings?: Prisma.ParentMeetingCreateNestedManyWithoutInstituteInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutInstituteInput
+  rooms?: Prisma.RoomCreateNestedManyWithoutInstituteInput
+  timetableSlots?: Prisma.TimetableSlotCreateNestedManyWithoutInstituteInput
+  suspensions?: Prisma.InstituteSuspensionCreateNestedManyWithoutInstituteInput
+  studyResources?: Prisma.StudyResourceCreateNestedManyWithoutInstituteInput
+  maintenanceWindows?: Prisma.MaintenanceWindowCreateNestedManyWithoutInstituteInput
+  faceConfig?: Prisma.FaceAttendanceConfigCreateNestedOneWithoutInstituteInput
+  faceTemplates?: Prisma.FaceTemplateCreateNestedManyWithoutInstituteInput
+  faceChecks?: Prisma.FaceCheckCreateNestedManyWithoutInstituteInput
+  kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
+  faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
+  faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackCreateNestedManyWithoutInstituteInput
+}
+
+export type InstituteUncheckedCreateWithoutGeofencesInput = {
+  id?: string
+  organizationId: string
+  planId?: string | null
+  code: string
+  name: string
+  email?: string | null
+  phone?: string | null
+  address?: string | null
+  city?: string | null
+  state?: string | null
+  logoDataUrl?: string | null
+  website?: string | null
+  registrationNo?: string | null
+  receiptFooterNote?: string | null
+  isActive?: boolean
+  biometricEnabled?: boolean
+  onboardingStep?: number
+  onboardingDone?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  maxAdmins?: number | null
+  maxAccountants?: number | null
+  maxFaculty?: number | null
+  maxReception?: number | null
+  maxStudents?: number | null
+  planLimitsSetAt?: Date | string | null
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutInstituteInput
+  modules?: Prisma.InstituteModuleUncheckedCreateNestedManyWithoutInstituteInput
+  courses?: Prisma.CourseUncheckedCreateNestedManyWithoutInstituteInput
+  subjects?: Prisma.SubjectUncheckedCreateNestedManyWithoutInstituteInput
+  batches?: Prisma.BatchUncheckedCreateNestedManyWithoutInstituteInput
+  enquiries?: Prisma.EnquiryUncheckedCreateNestedManyWithoutInstituteInput
+  students?: Prisma.StudentUncheckedCreateNestedManyWithoutInstituteInput
+  lectures?: Prisma.LectureUncheckedCreateNestedManyWithoutInstituteInput
+  messageTemplates?: Prisma.MessageTemplateUncheckedCreateNestedManyWithoutInstituteInput
+  feeStructures?: Prisma.FeeStructureUncheckedCreateNestedManyWithoutInstituteInput
+  feeAccounts?: Prisma.FeeAccountUncheckedCreateNestedManyWithoutInstituteInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutInstituteInput
+  salaryProfiles?: Prisma.SalaryProfileUncheckedCreateNestedManyWithoutInstituteInput
+  payrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutInstituteInput
+  payrollRuns?: Prisma.PayrollRunUncheckedCreateNestedManyWithoutInstituteInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutInstituteInput
+  emailConfig?: Prisma.InstituteEmailConfigUncheckedCreateNestedOneWithoutInstituteInput
+  whatsAppConfig?: Prisma.InstituteWhatsAppConfigUncheckedCreateNestedOneWithoutInstituteInput
+  whatsAppTemplates?: Prisma.WhatsAppTemplateUncheckedCreateNestedManyWithoutInstituteInput
+  outboundMessages?: Prisma.OutboundMessageUncheckedCreateNestedManyWithoutInstituteInput
+  expenseCategories?: Prisma.ExpenseCategoryUncheckedCreateNestedManyWithoutInstituteInput
+  events?: Prisma.EventUncheckedCreateNestedManyWithoutInstituteInput
+  expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutInstituteInput
+  financeEntries?: Prisma.FinanceEntryUncheckedCreateNestedManyWithoutInstituteInput
+  tests?: Prisma.TestUncheckedCreateNestedManyWithoutInstituteInput
+  reminders?: Prisma.ScheduledReminderUncheckedCreateNestedManyWithoutInstituteInput
+  distributionItems?: Prisma.DistributionItemUncheckedCreateNestedManyWithoutInstituteInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutInstituteInput
+  paymentConfig?: Prisma.InstitutePaymentConfigUncheckedCreateNestedOneWithoutInstituteInput
+  paymentProofs?: Prisma.PaymentProofUncheckedCreateNestedManyWithoutInstituteInput
+  parentMeetings?: Prisma.ParentMeetingUncheckedCreateNestedManyWithoutInstituteInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutInstituteInput
+  rooms?: Prisma.RoomUncheckedCreateNestedManyWithoutInstituteInput
+  timetableSlots?: Prisma.TimetableSlotUncheckedCreateNestedManyWithoutInstituteInput
+  suspensions?: Prisma.InstituteSuspensionUncheckedCreateNestedManyWithoutInstituteInput
+  studyResources?: Prisma.StudyResourceUncheckedCreateNestedManyWithoutInstituteInput
+  maintenanceWindows?: Prisma.MaintenanceWindowUncheckedCreateNestedManyWithoutInstituteInput
+  faceConfig?: Prisma.FaceAttendanceConfigUncheckedCreateNestedOneWithoutInstituteInput
+  faceTemplates?: Prisma.FaceTemplateUncheckedCreateNestedManyWithoutInstituteInput
+  faceChecks?: Prisma.FaceCheckUncheckedCreateNestedManyWithoutInstituteInput
+  kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
+  faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
+  faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  feedback?: Prisma.InstituteFeedbackUncheckedCreateNestedManyWithoutInstituteInput
+}
+
+export type InstituteCreateOrConnectWithoutGeofencesInput = {
+  where: Prisma.InstituteWhereUniqueInput
+  create: Prisma.XOR<Prisma.InstituteCreateWithoutGeofencesInput, Prisma.InstituteUncheckedCreateWithoutGeofencesInput>
+}
+
+export type InstituteUpsertWithoutGeofencesInput = {
+  update: Prisma.XOR<Prisma.InstituteUpdateWithoutGeofencesInput, Prisma.InstituteUncheckedUpdateWithoutGeofencesInput>
+  create: Prisma.XOR<Prisma.InstituteCreateWithoutGeofencesInput, Prisma.InstituteUncheckedCreateWithoutGeofencesInput>
+  where?: Prisma.InstituteWhereInput
+}
+
+export type InstituteUpdateToOneWithWhereWithoutGeofencesInput = {
+  where?: Prisma.InstituteWhereInput
+  data: Prisma.XOR<Prisma.InstituteUpdateWithoutGeofencesInput, Prisma.InstituteUncheckedUpdateWithoutGeofencesInput>
+}
+
+export type InstituteUpdateWithoutGeofencesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoDataUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
+  onboardingDone?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  maxAdmins?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxAccountants?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxFaculty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxReception?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxStudents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  planLimitsSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutInstitutesNestedInput
+  plan?: Prisma.PlanUpdateOneWithoutInstitutesNestedInput
+  users?: Prisma.UserUpdateManyWithoutInstituteNestedInput
+  modules?: Prisma.InstituteModuleUpdateManyWithoutInstituteNestedInput
+  courses?: Prisma.CourseUpdateManyWithoutInstituteNestedInput
+  subjects?: Prisma.SubjectUpdateManyWithoutInstituteNestedInput
+  batches?: Prisma.BatchUpdateManyWithoutInstituteNestedInput
+  enquiries?: Prisma.EnquiryUpdateManyWithoutInstituteNestedInput
+  students?: Prisma.StudentUpdateManyWithoutInstituteNestedInput
+  lectures?: Prisma.LectureUpdateManyWithoutInstituteNestedInput
+  messageTemplates?: Prisma.MessageTemplateUpdateManyWithoutInstituteNestedInput
+  feeStructures?: Prisma.FeeStructureUpdateManyWithoutInstituteNestedInput
+  feeAccounts?: Prisma.FeeAccountUpdateManyWithoutInstituteNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutInstituteNestedInput
+  salaryProfiles?: Prisma.SalaryProfileUpdateManyWithoutInstituteNestedInput
+  payrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutInstituteNestedInput
+  payrollRuns?: Prisma.PayrollRunUpdateManyWithoutInstituteNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutInstituteNestedInput
+  emailConfig?: Prisma.InstituteEmailConfigUpdateOneWithoutInstituteNestedInput
+  whatsAppConfig?: Prisma.InstituteWhatsAppConfigUpdateOneWithoutInstituteNestedInput
+  whatsAppTemplates?: Prisma.WhatsAppTemplateUpdateManyWithoutInstituteNestedInput
+  outboundMessages?: Prisma.OutboundMessageUpdateManyWithoutInstituteNestedInput
+  expenseCategories?: Prisma.ExpenseCategoryUpdateManyWithoutInstituteNestedInput
+  events?: Prisma.EventUpdateManyWithoutInstituteNestedInput
+  expenses?: Prisma.ExpenseUpdateManyWithoutInstituteNestedInput
+  financeEntries?: Prisma.FinanceEntryUpdateManyWithoutInstituteNestedInput
+  tests?: Prisma.TestUpdateManyWithoutInstituteNestedInput
+  reminders?: Prisma.ScheduledReminderUpdateManyWithoutInstituteNestedInput
+  distributionItems?: Prisma.DistributionItemUpdateManyWithoutInstituteNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutInstituteNestedInput
+  paymentConfig?: Prisma.InstitutePaymentConfigUpdateOneWithoutInstituteNestedInput
+  paymentProofs?: Prisma.PaymentProofUpdateManyWithoutInstituteNestedInput
+  parentMeetings?: Prisma.ParentMeetingUpdateManyWithoutInstituteNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutInstituteNestedInput
+  rooms?: Prisma.RoomUpdateManyWithoutInstituteNestedInput
+  timetableSlots?: Prisma.TimetableSlotUpdateManyWithoutInstituteNestedInput
+  suspensions?: Prisma.InstituteSuspensionUpdateManyWithoutInstituteNestedInput
+  studyResources?: Prisma.StudyResourceUpdateManyWithoutInstituteNestedInput
+  maintenanceWindows?: Prisma.MaintenanceWindowUpdateManyWithoutInstituteNestedInput
+  faceConfig?: Prisma.FaceAttendanceConfigUpdateOneWithoutInstituteNestedInput
+  faceTemplates?: Prisma.FaceTemplateUpdateManyWithoutInstituteNestedInput
+  faceChecks?: Prisma.FaceCheckUpdateManyWithoutInstituteNestedInput
+  kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
+  faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
+  faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
+}
+
+export type InstituteUncheckedUpdateWithoutGeofencesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  planId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoDataUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
+  onboardingDone?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  maxAdmins?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxAccountants?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxFaculty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxReception?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxStudents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  planLimitsSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  users?: Prisma.UserUncheckedUpdateManyWithoutInstituteNestedInput
+  modules?: Prisma.InstituteModuleUncheckedUpdateManyWithoutInstituteNestedInput
+  courses?: Prisma.CourseUncheckedUpdateManyWithoutInstituteNestedInput
+  subjects?: Prisma.SubjectUncheckedUpdateManyWithoutInstituteNestedInput
+  batches?: Prisma.BatchUncheckedUpdateManyWithoutInstituteNestedInput
+  enquiries?: Prisma.EnquiryUncheckedUpdateManyWithoutInstituteNestedInput
+  students?: Prisma.StudentUncheckedUpdateManyWithoutInstituteNestedInput
+  lectures?: Prisma.LectureUncheckedUpdateManyWithoutInstituteNestedInput
+  messageTemplates?: Prisma.MessageTemplateUncheckedUpdateManyWithoutInstituteNestedInput
+  feeStructures?: Prisma.FeeStructureUncheckedUpdateManyWithoutInstituteNestedInput
+  feeAccounts?: Prisma.FeeAccountUncheckedUpdateManyWithoutInstituteNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutInstituteNestedInput
+  salaryProfiles?: Prisma.SalaryProfileUncheckedUpdateManyWithoutInstituteNestedInput
+  payrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutInstituteNestedInput
+  payrollRuns?: Prisma.PayrollRunUncheckedUpdateManyWithoutInstituteNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutInstituteNestedInput
+  emailConfig?: Prisma.InstituteEmailConfigUncheckedUpdateOneWithoutInstituteNestedInput
+  whatsAppConfig?: Prisma.InstituteWhatsAppConfigUncheckedUpdateOneWithoutInstituteNestedInput
+  whatsAppTemplates?: Prisma.WhatsAppTemplateUncheckedUpdateManyWithoutInstituteNestedInput
+  outboundMessages?: Prisma.OutboundMessageUncheckedUpdateManyWithoutInstituteNestedInput
+  expenseCategories?: Prisma.ExpenseCategoryUncheckedUpdateManyWithoutInstituteNestedInput
+  events?: Prisma.EventUncheckedUpdateManyWithoutInstituteNestedInput
+  expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutInstituteNestedInput
+  financeEntries?: Prisma.FinanceEntryUncheckedUpdateManyWithoutInstituteNestedInput
+  tests?: Prisma.TestUncheckedUpdateManyWithoutInstituteNestedInput
+  reminders?: Prisma.ScheduledReminderUncheckedUpdateManyWithoutInstituteNestedInput
+  distributionItems?: Prisma.DistributionItemUncheckedUpdateManyWithoutInstituteNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutInstituteNestedInput
+  paymentConfig?: Prisma.InstitutePaymentConfigUncheckedUpdateOneWithoutInstituteNestedInput
+  paymentProofs?: Prisma.PaymentProofUncheckedUpdateManyWithoutInstituteNestedInput
+  parentMeetings?: Prisma.ParentMeetingUncheckedUpdateManyWithoutInstituteNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutInstituteNestedInput
+  rooms?: Prisma.RoomUncheckedUpdateManyWithoutInstituteNestedInput
+  timetableSlots?: Prisma.TimetableSlotUncheckedUpdateManyWithoutInstituteNestedInput
+  suspensions?: Prisma.InstituteSuspensionUncheckedUpdateManyWithoutInstituteNestedInput
+  studyResources?: Prisma.StudyResourceUncheckedUpdateManyWithoutInstituteNestedInput
+  maintenanceWindows?: Prisma.MaintenanceWindowUncheckedUpdateManyWithoutInstituteNestedInput
+  faceConfig?: Prisma.FaceAttendanceConfigUncheckedUpdateOneWithoutInstituteNestedInput
+  faceTemplates?: Prisma.FaceTemplateUncheckedUpdateManyWithoutInstituteNestedInput
+  faceChecks?: Prisma.FaceCheckUncheckedUpdateManyWithoutInstituteNestedInput
+  kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
+  faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
+  faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
+}
+
+export type InstituteCreateWithoutFeedbackInput = {
+  id?: string
+  code: string
+  name: string
+  email?: string | null
+  phone?: string | null
+  address?: string | null
+  city?: string | null
+  state?: string | null
+  logoDataUrl?: string | null
+  website?: string | null
+  registrationNo?: string | null
+  receiptFooterNote?: string | null
+  isActive?: boolean
+  biometricEnabled?: boolean
+  onboardingStep?: number
+  onboardingDone?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  maxAdmins?: number | null
+  maxAccountants?: number | null
+  maxFaculty?: number | null
+  maxReception?: number | null
+  maxStudents?: number | null
+  planLimitsSetAt?: Date | string | null
+  organization: Prisma.OrganizationCreateNestedOneWithoutInstitutesInput
+  plan?: Prisma.PlanCreateNestedOneWithoutInstitutesInput
+  users?: Prisma.UserCreateNestedManyWithoutInstituteInput
+  modules?: Prisma.InstituteModuleCreateNestedManyWithoutInstituteInput
+  courses?: Prisma.CourseCreateNestedManyWithoutInstituteInput
+  subjects?: Prisma.SubjectCreateNestedManyWithoutInstituteInput
+  batches?: Prisma.BatchCreateNestedManyWithoutInstituteInput
+  enquiries?: Prisma.EnquiryCreateNestedManyWithoutInstituteInput
+  students?: Prisma.StudentCreateNestedManyWithoutInstituteInput
+  lectures?: Prisma.LectureCreateNestedManyWithoutInstituteInput
+  messageTemplates?: Prisma.MessageTemplateCreateNestedManyWithoutInstituteInput
+  feeStructures?: Prisma.FeeStructureCreateNestedManyWithoutInstituteInput
+  feeAccounts?: Prisma.FeeAccountCreateNestedManyWithoutInstituteInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutInstituteInput
+  salaryProfiles?: Prisma.SalaryProfileCreateNestedManyWithoutInstituteInput
+  payrollPayments?: Prisma.PayrollPaymentCreateNestedManyWithoutInstituteInput
+  payrollRuns?: Prisma.PayrollRunCreateNestedManyWithoutInstituteInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutInstituteInput
+  emailConfig?: Prisma.InstituteEmailConfigCreateNestedOneWithoutInstituteInput
+  whatsAppConfig?: Prisma.InstituteWhatsAppConfigCreateNestedOneWithoutInstituteInput
+  whatsAppTemplates?: Prisma.WhatsAppTemplateCreateNestedManyWithoutInstituteInput
+  outboundMessages?: Prisma.OutboundMessageCreateNestedManyWithoutInstituteInput
+  expenseCategories?: Prisma.ExpenseCategoryCreateNestedManyWithoutInstituteInput
+  events?: Prisma.EventCreateNestedManyWithoutInstituteInput
+  expenses?: Prisma.ExpenseCreateNestedManyWithoutInstituteInput
+  financeEntries?: Prisma.FinanceEntryCreateNestedManyWithoutInstituteInput
+  tests?: Prisma.TestCreateNestedManyWithoutInstituteInput
+  reminders?: Prisma.ScheduledReminderCreateNestedManyWithoutInstituteInput
+  distributionItems?: Prisma.DistributionItemCreateNestedManyWithoutInstituteInput
+  leaveRequests?: Prisma.LeaveRequestCreateNestedManyWithoutInstituteInput
+  paymentConfig?: Prisma.InstitutePaymentConfigCreateNestedOneWithoutInstituteInput
+  paymentProofs?: Prisma.PaymentProofCreateNestedManyWithoutInstituteInput
+  parentMeetings?: Prisma.ParentMeetingCreateNestedManyWithoutInstituteInput
+  supportTickets?: Prisma.SupportTicketCreateNestedManyWithoutInstituteInput
+  rooms?: Prisma.RoomCreateNestedManyWithoutInstituteInput
+  timetableSlots?: Prisma.TimetableSlotCreateNestedManyWithoutInstituteInput
+  suspensions?: Prisma.InstituteSuspensionCreateNestedManyWithoutInstituteInput
+  studyResources?: Prisma.StudyResourceCreateNestedManyWithoutInstituteInput
+  maintenanceWindows?: Prisma.MaintenanceWindowCreateNestedManyWithoutInstituteInput
+  faceConfig?: Prisma.FaceAttendanceConfigCreateNestedOneWithoutInstituteInput
+  faceTemplates?: Prisma.FaceTemplateCreateNestedManyWithoutInstituteInput
+  faceChecks?: Prisma.FaceCheckCreateNestedManyWithoutInstituteInput
+  kioskDevices?: Prisma.KioskDeviceCreateNestedManyWithoutInstituteInput
+  faceConsents?: Prisma.FaceConsentCreateNestedManyWithoutInstituteInput
+  faceEnrollments?: Prisma.FaceEnrollmentCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceCreateNestedManyWithoutInstituteInput
+}
+
+export type InstituteUncheckedCreateWithoutFeedbackInput = {
+  id?: string
+  organizationId: string
+  planId?: string | null
+  code: string
+  name: string
+  email?: string | null
+  phone?: string | null
+  address?: string | null
+  city?: string | null
+  state?: string | null
+  logoDataUrl?: string | null
+  website?: string | null
+  registrationNo?: string | null
+  receiptFooterNote?: string | null
+  isActive?: boolean
+  biometricEnabled?: boolean
+  onboardingStep?: number
+  onboardingDone?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  maxAdmins?: number | null
+  maxAccountants?: number | null
+  maxFaculty?: number | null
+  maxReception?: number | null
+  maxStudents?: number | null
+  planLimitsSetAt?: Date | string | null
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutInstituteInput
+  modules?: Prisma.InstituteModuleUncheckedCreateNestedManyWithoutInstituteInput
+  courses?: Prisma.CourseUncheckedCreateNestedManyWithoutInstituteInput
+  subjects?: Prisma.SubjectUncheckedCreateNestedManyWithoutInstituteInput
+  batches?: Prisma.BatchUncheckedCreateNestedManyWithoutInstituteInput
+  enquiries?: Prisma.EnquiryUncheckedCreateNestedManyWithoutInstituteInput
+  students?: Prisma.StudentUncheckedCreateNestedManyWithoutInstituteInput
+  lectures?: Prisma.LectureUncheckedCreateNestedManyWithoutInstituteInput
+  messageTemplates?: Prisma.MessageTemplateUncheckedCreateNestedManyWithoutInstituteInput
+  feeStructures?: Prisma.FeeStructureUncheckedCreateNestedManyWithoutInstituteInput
+  feeAccounts?: Prisma.FeeAccountUncheckedCreateNestedManyWithoutInstituteInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutInstituteInput
+  salaryProfiles?: Prisma.SalaryProfileUncheckedCreateNestedManyWithoutInstituteInput
+  payrollPayments?: Prisma.PayrollPaymentUncheckedCreateNestedManyWithoutInstituteInput
+  payrollRuns?: Prisma.PayrollRunUncheckedCreateNestedManyWithoutInstituteInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutInstituteInput
+  emailConfig?: Prisma.InstituteEmailConfigUncheckedCreateNestedOneWithoutInstituteInput
+  whatsAppConfig?: Prisma.InstituteWhatsAppConfigUncheckedCreateNestedOneWithoutInstituteInput
+  whatsAppTemplates?: Prisma.WhatsAppTemplateUncheckedCreateNestedManyWithoutInstituteInput
+  outboundMessages?: Prisma.OutboundMessageUncheckedCreateNestedManyWithoutInstituteInput
+  expenseCategories?: Prisma.ExpenseCategoryUncheckedCreateNestedManyWithoutInstituteInput
+  events?: Prisma.EventUncheckedCreateNestedManyWithoutInstituteInput
+  expenses?: Prisma.ExpenseUncheckedCreateNestedManyWithoutInstituteInput
+  financeEntries?: Prisma.FinanceEntryUncheckedCreateNestedManyWithoutInstituteInput
+  tests?: Prisma.TestUncheckedCreateNestedManyWithoutInstituteInput
+  reminders?: Prisma.ScheduledReminderUncheckedCreateNestedManyWithoutInstituteInput
+  distributionItems?: Prisma.DistributionItemUncheckedCreateNestedManyWithoutInstituteInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedCreateNestedManyWithoutInstituteInput
+  paymentConfig?: Prisma.InstitutePaymentConfigUncheckedCreateNestedOneWithoutInstituteInput
+  paymentProofs?: Prisma.PaymentProofUncheckedCreateNestedManyWithoutInstituteInput
+  parentMeetings?: Prisma.ParentMeetingUncheckedCreateNestedManyWithoutInstituteInput
+  supportTickets?: Prisma.SupportTicketUncheckedCreateNestedManyWithoutInstituteInput
+  rooms?: Prisma.RoomUncheckedCreateNestedManyWithoutInstituteInput
+  timetableSlots?: Prisma.TimetableSlotUncheckedCreateNestedManyWithoutInstituteInput
+  suspensions?: Prisma.InstituteSuspensionUncheckedCreateNestedManyWithoutInstituteInput
+  studyResources?: Prisma.StudyResourceUncheckedCreateNestedManyWithoutInstituteInput
+  maintenanceWindows?: Prisma.MaintenanceWindowUncheckedCreateNestedManyWithoutInstituteInput
+  faceConfig?: Prisma.FaceAttendanceConfigUncheckedCreateNestedOneWithoutInstituteInput
+  faceTemplates?: Prisma.FaceTemplateUncheckedCreateNestedManyWithoutInstituteInput
+  faceChecks?: Prisma.FaceCheckUncheckedCreateNestedManyWithoutInstituteInput
+  kioskDevices?: Prisma.KioskDeviceUncheckedCreateNestedManyWithoutInstituteInput
+  faceConsents?: Prisma.FaceConsentUncheckedCreateNestedManyWithoutInstituteInput
+  faceEnrollments?: Prisma.FaceEnrollmentUncheckedCreateNestedManyWithoutInstituteInput
+  geofences?: Prisma.InstituteGeofenceUncheckedCreateNestedManyWithoutInstituteInput
+}
+
+export type InstituteCreateOrConnectWithoutFeedbackInput = {
+  where: Prisma.InstituteWhereUniqueInput
+  create: Prisma.XOR<Prisma.InstituteCreateWithoutFeedbackInput, Prisma.InstituteUncheckedCreateWithoutFeedbackInput>
+}
+
+export type InstituteUpsertWithoutFeedbackInput = {
+  update: Prisma.XOR<Prisma.InstituteUpdateWithoutFeedbackInput, Prisma.InstituteUncheckedUpdateWithoutFeedbackInput>
+  create: Prisma.XOR<Prisma.InstituteCreateWithoutFeedbackInput, Prisma.InstituteUncheckedCreateWithoutFeedbackInput>
+  where?: Prisma.InstituteWhereInput
+}
+
+export type InstituteUpdateToOneWithWhereWithoutFeedbackInput = {
+  where?: Prisma.InstituteWhereInput
+  data: Prisma.XOR<Prisma.InstituteUpdateWithoutFeedbackInput, Prisma.InstituteUncheckedUpdateWithoutFeedbackInput>
+}
+
+export type InstituteUpdateWithoutFeedbackInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoDataUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
+  onboardingDone?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  maxAdmins?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxAccountants?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxFaculty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxReception?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxStudents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  planLimitsSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutInstitutesNestedInput
+  plan?: Prisma.PlanUpdateOneWithoutInstitutesNestedInput
+  users?: Prisma.UserUpdateManyWithoutInstituteNestedInput
+  modules?: Prisma.InstituteModuleUpdateManyWithoutInstituteNestedInput
+  courses?: Prisma.CourseUpdateManyWithoutInstituteNestedInput
+  subjects?: Prisma.SubjectUpdateManyWithoutInstituteNestedInput
+  batches?: Prisma.BatchUpdateManyWithoutInstituteNestedInput
+  enquiries?: Prisma.EnquiryUpdateManyWithoutInstituteNestedInput
+  students?: Prisma.StudentUpdateManyWithoutInstituteNestedInput
+  lectures?: Prisma.LectureUpdateManyWithoutInstituteNestedInput
+  messageTemplates?: Prisma.MessageTemplateUpdateManyWithoutInstituteNestedInput
+  feeStructures?: Prisma.FeeStructureUpdateManyWithoutInstituteNestedInput
+  feeAccounts?: Prisma.FeeAccountUpdateManyWithoutInstituteNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutInstituteNestedInput
+  salaryProfiles?: Prisma.SalaryProfileUpdateManyWithoutInstituteNestedInput
+  payrollPayments?: Prisma.PayrollPaymentUpdateManyWithoutInstituteNestedInput
+  payrollRuns?: Prisma.PayrollRunUpdateManyWithoutInstituteNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutInstituteNestedInput
+  emailConfig?: Prisma.InstituteEmailConfigUpdateOneWithoutInstituteNestedInput
+  whatsAppConfig?: Prisma.InstituteWhatsAppConfigUpdateOneWithoutInstituteNestedInput
+  whatsAppTemplates?: Prisma.WhatsAppTemplateUpdateManyWithoutInstituteNestedInput
+  outboundMessages?: Prisma.OutboundMessageUpdateManyWithoutInstituteNestedInput
+  expenseCategories?: Prisma.ExpenseCategoryUpdateManyWithoutInstituteNestedInput
+  events?: Prisma.EventUpdateManyWithoutInstituteNestedInput
+  expenses?: Prisma.ExpenseUpdateManyWithoutInstituteNestedInput
+  financeEntries?: Prisma.FinanceEntryUpdateManyWithoutInstituteNestedInput
+  tests?: Prisma.TestUpdateManyWithoutInstituteNestedInput
+  reminders?: Prisma.ScheduledReminderUpdateManyWithoutInstituteNestedInput
+  distributionItems?: Prisma.DistributionItemUpdateManyWithoutInstituteNestedInput
+  leaveRequests?: Prisma.LeaveRequestUpdateManyWithoutInstituteNestedInput
+  paymentConfig?: Prisma.InstitutePaymentConfigUpdateOneWithoutInstituteNestedInput
+  paymentProofs?: Prisma.PaymentProofUpdateManyWithoutInstituteNestedInput
+  parentMeetings?: Prisma.ParentMeetingUpdateManyWithoutInstituteNestedInput
+  supportTickets?: Prisma.SupportTicketUpdateManyWithoutInstituteNestedInput
+  rooms?: Prisma.RoomUpdateManyWithoutInstituteNestedInput
+  timetableSlots?: Prisma.TimetableSlotUpdateManyWithoutInstituteNestedInput
+  suspensions?: Prisma.InstituteSuspensionUpdateManyWithoutInstituteNestedInput
+  studyResources?: Prisma.StudyResourceUpdateManyWithoutInstituteNestedInput
+  maintenanceWindows?: Prisma.MaintenanceWindowUpdateManyWithoutInstituteNestedInput
+  faceConfig?: Prisma.FaceAttendanceConfigUpdateOneWithoutInstituteNestedInput
+  faceTemplates?: Prisma.FaceTemplateUpdateManyWithoutInstituteNestedInput
+  faceChecks?: Prisma.FaceCheckUpdateManyWithoutInstituteNestedInput
+  kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
+  faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
+  faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+}
+
+export type InstituteUncheckedUpdateWithoutFeedbackInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  planId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoDataUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
+  onboardingDone?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  maxAdmins?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxAccountants?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxFaculty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxReception?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  maxStudents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  planLimitsSetAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  users?: Prisma.UserUncheckedUpdateManyWithoutInstituteNestedInput
+  modules?: Prisma.InstituteModuleUncheckedUpdateManyWithoutInstituteNestedInput
+  courses?: Prisma.CourseUncheckedUpdateManyWithoutInstituteNestedInput
+  subjects?: Prisma.SubjectUncheckedUpdateManyWithoutInstituteNestedInput
+  batches?: Prisma.BatchUncheckedUpdateManyWithoutInstituteNestedInput
+  enquiries?: Prisma.EnquiryUncheckedUpdateManyWithoutInstituteNestedInput
+  students?: Prisma.StudentUncheckedUpdateManyWithoutInstituteNestedInput
+  lectures?: Prisma.LectureUncheckedUpdateManyWithoutInstituteNestedInput
+  messageTemplates?: Prisma.MessageTemplateUncheckedUpdateManyWithoutInstituteNestedInput
+  feeStructures?: Prisma.FeeStructureUncheckedUpdateManyWithoutInstituteNestedInput
+  feeAccounts?: Prisma.FeeAccountUncheckedUpdateManyWithoutInstituteNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutInstituteNestedInput
+  salaryProfiles?: Prisma.SalaryProfileUncheckedUpdateManyWithoutInstituteNestedInput
+  payrollPayments?: Prisma.PayrollPaymentUncheckedUpdateManyWithoutInstituteNestedInput
+  payrollRuns?: Prisma.PayrollRunUncheckedUpdateManyWithoutInstituteNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutInstituteNestedInput
+  emailConfig?: Prisma.InstituteEmailConfigUncheckedUpdateOneWithoutInstituteNestedInput
+  whatsAppConfig?: Prisma.InstituteWhatsAppConfigUncheckedUpdateOneWithoutInstituteNestedInput
+  whatsAppTemplates?: Prisma.WhatsAppTemplateUncheckedUpdateManyWithoutInstituteNestedInput
+  outboundMessages?: Prisma.OutboundMessageUncheckedUpdateManyWithoutInstituteNestedInput
+  expenseCategories?: Prisma.ExpenseCategoryUncheckedUpdateManyWithoutInstituteNestedInput
+  events?: Prisma.EventUncheckedUpdateManyWithoutInstituteNestedInput
+  expenses?: Prisma.ExpenseUncheckedUpdateManyWithoutInstituteNestedInput
+  financeEntries?: Prisma.FinanceEntryUncheckedUpdateManyWithoutInstituteNestedInput
+  tests?: Prisma.TestUncheckedUpdateManyWithoutInstituteNestedInput
+  reminders?: Prisma.ScheduledReminderUncheckedUpdateManyWithoutInstituteNestedInput
+  distributionItems?: Prisma.DistributionItemUncheckedUpdateManyWithoutInstituteNestedInput
+  leaveRequests?: Prisma.LeaveRequestUncheckedUpdateManyWithoutInstituteNestedInput
+  paymentConfig?: Prisma.InstitutePaymentConfigUncheckedUpdateOneWithoutInstituteNestedInput
+  paymentProofs?: Prisma.PaymentProofUncheckedUpdateManyWithoutInstituteNestedInput
+  parentMeetings?: Prisma.ParentMeetingUncheckedUpdateManyWithoutInstituteNestedInput
+  supportTickets?: Prisma.SupportTicketUncheckedUpdateManyWithoutInstituteNestedInput
+  rooms?: Prisma.RoomUncheckedUpdateManyWithoutInstituteNestedInput
+  timetableSlots?: Prisma.TimetableSlotUncheckedUpdateManyWithoutInstituteNestedInput
+  suspensions?: Prisma.InstituteSuspensionUncheckedUpdateManyWithoutInstituteNestedInput
+  studyResources?: Prisma.StudyResourceUncheckedUpdateManyWithoutInstituteNestedInput
+  maintenanceWindows?: Prisma.MaintenanceWindowUncheckedUpdateManyWithoutInstituteNestedInput
+  faceConfig?: Prisma.FaceAttendanceConfigUncheckedUpdateOneWithoutInstituteNestedInput
+  faceTemplates?: Prisma.FaceTemplateUncheckedUpdateManyWithoutInstituteNestedInput
+  faceChecks?: Prisma.FaceCheckUncheckedUpdateManyWithoutInstituteNestedInput
+  kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
+  faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
+  faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteCreateManyPlanInput = {
@@ -15237,6 +16247,8 @@ export type InstituteUpdateWithoutPlanInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutPlanInput = {
@@ -15308,6 +16320,8 @@ export type InstituteUncheckedUpdateWithoutPlanInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateManyWithoutPlanInput = {
@@ -15435,6 +16449,8 @@ export type InstituteUpdateWithoutOrganizationInput = {
   kioskDevices?: Prisma.KioskDeviceUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateWithoutOrganizationInput = {
@@ -15506,6 +16522,8 @@ export type InstituteUncheckedUpdateWithoutOrganizationInput = {
   kioskDevices?: Prisma.KioskDeviceUncheckedUpdateManyWithoutInstituteNestedInput
   faceConsents?: Prisma.FaceConsentUncheckedUpdateManyWithoutInstituteNestedInput
   faceEnrollments?: Prisma.FaceEnrollmentUncheckedUpdateManyWithoutInstituteNestedInput
+  geofences?: Prisma.InstituteGeofenceUncheckedUpdateManyWithoutInstituteNestedInput
+  feedback?: Prisma.InstituteFeedbackUncheckedUpdateManyWithoutInstituteNestedInput
 }
 
 export type InstituteUncheckedUpdateManyWithoutOrganizationInput = {
@@ -15581,6 +16599,8 @@ export type InstituteCountOutputType = {
   kioskDevices: number
   faceConsents: number
   faceEnrollments: number
+  geofences: number
+  feedback: number
 }
 
 export type InstituteCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -15623,6 +16643,8 @@ export type InstituteCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensi
   kioskDevices?: boolean | InstituteCountOutputTypeCountKioskDevicesArgs
   faceConsents?: boolean | InstituteCountOutputTypeCountFaceConsentsArgs
   faceEnrollments?: boolean | InstituteCountOutputTypeCountFaceEnrollmentsArgs
+  geofences?: boolean | InstituteCountOutputTypeCountGeofencesArgs
+  feedback?: boolean | InstituteCountOutputTypeCountFeedbackArgs
 }
 
 /**
@@ -15908,6 +16930,20 @@ export type InstituteCountOutputTypeCountFaceEnrollmentsArgs<ExtArgs extends run
   where?: Prisma.FaceEnrollmentWhereInput
 }
 
+/**
+ * InstituteCountOutputType without action
+ */
+export type InstituteCountOutputTypeCountGeofencesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InstituteGeofenceWhereInput
+}
+
+/**
+ * InstituteCountOutputType without action
+ */
+export type InstituteCountOutputTypeCountFeedbackArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InstituteFeedbackWhereInput
+}
+
 
 export type InstituteSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -15981,6 +17017,8 @@ export type InstituteSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   kioskDevices?: boolean | Prisma.Institute$kioskDevicesArgs<ExtArgs>
   faceConsents?: boolean | Prisma.Institute$faceConsentsArgs<ExtArgs>
   faceEnrollments?: boolean | Prisma.Institute$faceEnrollmentsArgs<ExtArgs>
+  geofences?: boolean | Prisma.Institute$geofencesArgs<ExtArgs>
+  feedback?: boolean | Prisma.Institute$feedbackArgs<ExtArgs>
   _count?: boolean | Prisma.InstituteCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["institute"]>
 
@@ -16122,6 +17160,8 @@ export type InstituteInclude<ExtArgs extends runtime.Types.Extensions.InternalAr
   kioskDevices?: boolean | Prisma.Institute$kioskDevicesArgs<ExtArgs>
   faceConsents?: boolean | Prisma.Institute$faceConsentsArgs<ExtArgs>
   faceEnrollments?: boolean | Prisma.Institute$faceEnrollmentsArgs<ExtArgs>
+  geofences?: boolean | Prisma.Institute$geofencesArgs<ExtArgs>
+  feedback?: boolean | Prisma.Institute$feedbackArgs<ExtArgs>
   _count?: boolean | Prisma.InstituteCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type InstituteIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -16181,6 +17221,8 @@ export type $InstitutePayload<ExtArgs extends runtime.Types.Extensions.InternalA
     kioskDevices: Prisma.$KioskDevicePayload<ExtArgs>[]
     faceConsents: Prisma.$FaceConsentPayload<ExtArgs>[]
     faceEnrollments: Prisma.$FaceEnrollmentPayload<ExtArgs>[]
+    geofences: Prisma.$InstituteGeofencePayload<ExtArgs>[]
+    feedback: Prisma.$InstituteFeedbackPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -16676,6 +17718,8 @@ export interface Prisma__InstituteClient<T, Null = never, ExtArgs extends runtim
   kioskDevices<T extends Prisma.Institute$kioskDevicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Institute$kioskDevicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$KioskDevicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   faceConsents<T extends Prisma.Institute$faceConsentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Institute$faceConsentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FaceConsentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   faceEnrollments<T extends Prisma.Institute$faceEnrollmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Institute$faceEnrollmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FaceEnrollmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  geofences<T extends Prisma.Institute$geofencesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Institute$geofencesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InstituteGeofencePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  feedback<T extends Prisma.Institute$feedbackArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Institute$feedbackArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InstituteFeedbackPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -18160,6 +19204,54 @@ export type Institute$faceEnrollmentsArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.FaceEnrollmentScalarFieldEnum | Prisma.FaceEnrollmentScalarFieldEnum[]
+}
+
+/**
+ * Institute.geofences
+ */
+export type Institute$geofencesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InstituteGeofence
+   */
+  select?: Prisma.InstituteGeofenceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InstituteGeofence
+   */
+  omit?: Prisma.InstituteGeofenceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InstituteGeofenceInclude<ExtArgs> | null
+  where?: Prisma.InstituteGeofenceWhereInput
+  orderBy?: Prisma.InstituteGeofenceOrderByWithRelationInput | Prisma.InstituteGeofenceOrderByWithRelationInput[]
+  cursor?: Prisma.InstituteGeofenceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InstituteGeofenceScalarFieldEnum | Prisma.InstituteGeofenceScalarFieldEnum[]
+}
+
+/**
+ * Institute.feedback
+ */
+export type Institute$feedbackArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InstituteFeedback
+   */
+  select?: Prisma.InstituteFeedbackSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InstituteFeedback
+   */
+  omit?: Prisma.InstituteFeedbackOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InstituteFeedbackInclude<ExtArgs> | null
+  where?: Prisma.InstituteFeedbackWhereInput
+  orderBy?: Prisma.InstituteFeedbackOrderByWithRelationInput | Prisma.InstituteFeedbackOrderByWithRelationInput[]
+  cursor?: Prisma.InstituteFeedbackWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InstituteFeedbackScalarFieldEnum | Prisma.InstituteFeedbackScalarFieldEnum[]
 }
 
 /**

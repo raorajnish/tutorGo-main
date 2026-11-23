@@ -28,10 +28,16 @@ export type AggregateRoom = {
 
 export type RoomAvgAggregateOutputType = {
   capacity: number | null
+  geoLat: number | null
+  geoLng: number | null
+  geoRadiusM: number | null
 }
 
 export type RoomSumAggregateOutputType = {
   capacity: number | null
+  geoLat: number | null
+  geoLng: number | null
+  geoRadiusM: number | null
 }
 
 export type RoomMinAggregateOutputType = {
@@ -42,6 +48,10 @@ export type RoomMinAggregateOutputType = {
   capacity: number | null
   building: string | null
   isActive: boolean | null
+  geoEnabled: boolean | null
+  geoLat: number | null
+  geoLng: number | null
+  geoRadiusM: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -54,6 +64,10 @@ export type RoomMaxAggregateOutputType = {
   capacity: number | null
   building: string | null
   isActive: boolean | null
+  geoEnabled: boolean | null
+  geoLat: number | null
+  geoLng: number | null
+  geoRadiusM: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -66,6 +80,10 @@ export type RoomCountAggregateOutputType = {
   capacity: number
   building: number
   isActive: number
+  geoEnabled: number
+  geoLat: number
+  geoLng: number
+  geoRadiusM: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -74,10 +92,16 @@ export type RoomCountAggregateOutputType = {
 
 export type RoomAvgAggregateInputType = {
   capacity?: true
+  geoLat?: true
+  geoLng?: true
+  geoRadiusM?: true
 }
 
 export type RoomSumAggregateInputType = {
   capacity?: true
+  geoLat?: true
+  geoLng?: true
+  geoRadiusM?: true
 }
 
 export type RoomMinAggregateInputType = {
@@ -88,6 +112,10 @@ export type RoomMinAggregateInputType = {
   capacity?: true
   building?: true
   isActive?: true
+  geoEnabled?: true
+  geoLat?: true
+  geoLng?: true
+  geoRadiusM?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -100,6 +128,10 @@ export type RoomMaxAggregateInputType = {
   capacity?: true
   building?: true
   isActive?: true
+  geoEnabled?: true
+  geoLat?: true
+  geoLng?: true
+  geoRadiusM?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -112,6 +144,10 @@ export type RoomCountAggregateInputType = {
   capacity?: true
   building?: true
   isActive?: true
+  geoEnabled?: true
+  geoLat?: true
+  geoLng?: true
+  geoRadiusM?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -211,6 +247,10 @@ export type RoomGroupByOutputType = {
   capacity: number | null
   building: string | null
   isActive: boolean
+  geoEnabled: boolean
+  geoLat: number | null
+  geoLng: number | null
+  geoRadiusM: number | null
   createdAt: Date
   updatedAt: Date
   _count: RoomCountAggregateOutputType | null
@@ -246,6 +286,10 @@ export type RoomWhereInput = {
   capacity?: Prisma.IntNullableFilter<"Room"> | number | null
   building?: Prisma.StringNullableFilter<"Room"> | string | null
   isActive?: Prisma.BoolFilter<"Room"> | boolean
+  geoEnabled?: Prisma.BoolFilter<"Room"> | boolean
+  geoLat?: Prisma.FloatNullableFilter<"Room"> | number | null
+  geoLng?: Prisma.FloatNullableFilter<"Room"> | number | null
+  geoRadiusM?: Prisma.IntNullableFilter<"Room"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Room"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Room"> | Date | string
   institute?: Prisma.XOR<Prisma.InstituteScalarRelationFilter, Prisma.InstituteWhereInput>
@@ -261,6 +305,10 @@ export type RoomOrderByWithRelationInput = {
   capacity?: Prisma.SortOrderInput | Prisma.SortOrder
   building?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  geoEnabled?: Prisma.SortOrder
+  geoLat?: Prisma.SortOrderInput | Prisma.SortOrder
+  geoLng?: Prisma.SortOrderInput | Prisma.SortOrder
+  geoRadiusM?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   institute?: Prisma.InstituteOrderByWithRelationInput
@@ -280,6 +328,10 @@ export type RoomWhereUniqueInput = Prisma.AtLeast<{
   capacity?: Prisma.IntNullableFilter<"Room"> | number | null
   building?: Prisma.StringNullableFilter<"Room"> | string | null
   isActive?: Prisma.BoolFilter<"Room"> | boolean
+  geoEnabled?: Prisma.BoolFilter<"Room"> | boolean
+  geoLat?: Prisma.FloatNullableFilter<"Room"> | number | null
+  geoLng?: Prisma.FloatNullableFilter<"Room"> | number | null
+  geoRadiusM?: Prisma.IntNullableFilter<"Room"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Room"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Room"> | Date | string
   institute?: Prisma.XOR<Prisma.InstituteScalarRelationFilter, Prisma.InstituteWhereInput>
@@ -295,6 +347,10 @@ export type RoomOrderByWithAggregationInput = {
   capacity?: Prisma.SortOrderInput | Prisma.SortOrder
   building?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  geoEnabled?: Prisma.SortOrder
+  geoLat?: Prisma.SortOrderInput | Prisma.SortOrder
+  geoLng?: Prisma.SortOrderInput | Prisma.SortOrder
+  geoRadiusM?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.RoomCountOrderByAggregateInput
@@ -315,6 +371,10 @@ export type RoomScalarWhereWithAggregatesInput = {
   capacity?: Prisma.IntNullableWithAggregatesFilter<"Room"> | number | null
   building?: Prisma.StringNullableWithAggregatesFilter<"Room"> | string | null
   isActive?: Prisma.BoolWithAggregatesFilter<"Room"> | boolean
+  geoEnabled?: Prisma.BoolWithAggregatesFilter<"Room"> | boolean
+  geoLat?: Prisma.FloatNullableWithAggregatesFilter<"Room"> | number | null
+  geoLng?: Prisma.FloatNullableWithAggregatesFilter<"Room"> | number | null
+  geoRadiusM?: Prisma.IntNullableWithAggregatesFilter<"Room"> | number | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Room"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Room"> | Date | string
 }
@@ -326,6 +386,10 @@ export type RoomCreateInput = {
   capacity?: number | null
   building?: string | null
   isActive?: boolean
+  geoEnabled?: boolean
+  geoLat?: number | null
+  geoLng?: number | null
+  geoRadiusM?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   institute: Prisma.InstituteCreateNestedOneWithoutRoomsInput
@@ -341,6 +405,10 @@ export type RoomUncheckedCreateInput = {
   capacity?: number | null
   building?: string | null
   isActive?: boolean
+  geoEnabled?: boolean
+  geoLat?: number | null
+  geoLng?: number | null
+  geoRadiusM?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   lectures?: Prisma.LectureUncheckedCreateNestedManyWithoutRoomInput
@@ -354,6 +422,10 @@ export type RoomUpdateInput = {
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   building?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  geoEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  geoLat?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  geoLng?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  geoRadiusM?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   institute?: Prisma.InstituteUpdateOneRequiredWithoutRoomsNestedInput
@@ -369,6 +441,10 @@ export type RoomUncheckedUpdateInput = {
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   building?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  geoEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  geoLat?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  geoLng?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  geoRadiusM?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lectures?: Prisma.LectureUncheckedUpdateManyWithoutRoomNestedInput
@@ -383,6 +459,10 @@ export type RoomCreateManyInput = {
   capacity?: number | null
   building?: string | null
   isActive?: boolean
+  geoEnabled?: boolean
+  geoLat?: number | null
+  geoLng?: number | null
+  geoRadiusM?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -394,6 +474,10 @@ export type RoomUpdateManyMutationInput = {
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   building?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  geoEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  geoLat?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  geoLng?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  geoRadiusM?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -406,6 +490,10 @@ export type RoomUncheckedUpdateManyInput = {
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   building?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  geoEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  geoLat?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  geoLng?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  geoRadiusM?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -438,12 +526,19 @@ export type RoomCountOrderByAggregateInput = {
   capacity?: Prisma.SortOrder
   building?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  geoEnabled?: Prisma.SortOrder
+  geoLat?: Prisma.SortOrder
+  geoLng?: Prisma.SortOrder
+  geoRadiusM?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type RoomAvgOrderByAggregateInput = {
   capacity?: Prisma.SortOrder
+  geoLat?: Prisma.SortOrder
+  geoLng?: Prisma.SortOrder
+  geoRadiusM?: Prisma.SortOrder
 }
 
 export type RoomMaxOrderByAggregateInput = {
@@ -454,6 +549,10 @@ export type RoomMaxOrderByAggregateInput = {
   capacity?: Prisma.SortOrder
   building?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  geoEnabled?: Prisma.SortOrder
+  geoLat?: Prisma.SortOrder
+  geoLng?: Prisma.SortOrder
+  geoRadiusM?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -466,12 +565,19 @@ export type RoomMinOrderByAggregateInput = {
   capacity?: Prisma.SortOrder
   building?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  geoEnabled?: Prisma.SortOrder
+  geoLat?: Prisma.SortOrder
+  geoLng?: Prisma.SortOrder
+  geoRadiusM?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type RoomSumOrderByAggregateInput = {
   capacity?: Prisma.SortOrder
+  geoLat?: Prisma.SortOrder
+  geoLng?: Prisma.SortOrder
+  geoRadiusM?: Prisma.SortOrder
 }
 
 export type RoomCreateNestedManyWithoutInstituteInput = {
@@ -532,6 +638,14 @@ export type RoomUpdateOneWithoutLecturesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.RoomUpdateToOneWithWhereWithoutLecturesInput, Prisma.RoomUpdateWithoutLecturesInput>, Prisma.RoomUncheckedUpdateWithoutLecturesInput>
 }
 
+export type NullableFloatFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
 export type RoomCreateNestedOneWithoutTimetableSlotsInput = {
   create?: Prisma.XOR<Prisma.RoomCreateWithoutTimetableSlotsInput, Prisma.RoomUncheckedCreateWithoutTimetableSlotsInput>
   connectOrCreate?: Prisma.RoomCreateOrConnectWithoutTimetableSlotsInput
@@ -555,6 +669,10 @@ export type RoomCreateWithoutInstituteInput = {
   capacity?: number | null
   building?: string | null
   isActive?: boolean
+  geoEnabled?: boolean
+  geoLat?: number | null
+  geoLng?: number | null
+  geoRadiusM?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   lectures?: Prisma.LectureCreateNestedManyWithoutRoomInput
@@ -568,6 +686,10 @@ export type RoomUncheckedCreateWithoutInstituteInput = {
   capacity?: number | null
   building?: string | null
   isActive?: boolean
+  geoEnabled?: boolean
+  geoLat?: number | null
+  geoLng?: number | null
+  geoRadiusM?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   lectures?: Prisma.LectureUncheckedCreateNestedManyWithoutRoomInput
@@ -611,6 +733,10 @@ export type RoomScalarWhereInput = {
   capacity?: Prisma.IntNullableFilter<"Room"> | number | null
   building?: Prisma.StringNullableFilter<"Room"> | string | null
   isActive?: Prisma.BoolFilter<"Room"> | boolean
+  geoEnabled?: Prisma.BoolFilter<"Room"> | boolean
+  geoLat?: Prisma.FloatNullableFilter<"Room"> | number | null
+  geoLng?: Prisma.FloatNullableFilter<"Room"> | number | null
+  geoRadiusM?: Prisma.IntNullableFilter<"Room"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Room"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Room"> | Date | string
 }
@@ -622,6 +748,10 @@ export type RoomCreateWithoutLecturesInput = {
   capacity?: number | null
   building?: string | null
   isActive?: boolean
+  geoEnabled?: boolean
+  geoLat?: number | null
+  geoLng?: number | null
+  geoRadiusM?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   institute: Prisma.InstituteCreateNestedOneWithoutRoomsInput
@@ -636,6 +766,10 @@ export type RoomUncheckedCreateWithoutLecturesInput = {
   capacity?: number | null
   building?: string | null
   isActive?: boolean
+  geoEnabled?: boolean
+  geoLat?: number | null
+  geoLng?: number | null
+  geoRadiusM?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   timetableSlots?: Prisma.TimetableSlotUncheckedCreateNestedManyWithoutRoomInput
@@ -664,6 +798,10 @@ export type RoomUpdateWithoutLecturesInput = {
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   building?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  geoEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  geoLat?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  geoLng?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  geoRadiusM?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   institute?: Prisma.InstituteUpdateOneRequiredWithoutRoomsNestedInput
@@ -678,6 +816,10 @@ export type RoomUncheckedUpdateWithoutLecturesInput = {
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   building?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  geoEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  geoLat?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  geoLng?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  geoRadiusM?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   timetableSlots?: Prisma.TimetableSlotUncheckedUpdateManyWithoutRoomNestedInput
@@ -690,6 +832,10 @@ export type RoomCreateWithoutTimetableSlotsInput = {
   capacity?: number | null
   building?: string | null
   isActive?: boolean
+  geoEnabled?: boolean
+  geoLat?: number | null
+  geoLng?: number | null
+  geoRadiusM?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   institute: Prisma.InstituteCreateNestedOneWithoutRoomsInput
@@ -704,6 +850,10 @@ export type RoomUncheckedCreateWithoutTimetableSlotsInput = {
   capacity?: number | null
   building?: string | null
   isActive?: boolean
+  geoEnabled?: boolean
+  geoLat?: number | null
+  geoLng?: number | null
+  geoRadiusM?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   lectures?: Prisma.LectureUncheckedCreateNestedManyWithoutRoomInput
@@ -732,6 +882,10 @@ export type RoomUpdateWithoutTimetableSlotsInput = {
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   building?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  geoEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  geoLat?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  geoLng?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  geoRadiusM?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   institute?: Prisma.InstituteUpdateOneRequiredWithoutRoomsNestedInput
@@ -746,6 +900,10 @@ export type RoomUncheckedUpdateWithoutTimetableSlotsInput = {
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   building?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  geoEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  geoLat?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  geoLng?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  geoRadiusM?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lectures?: Prisma.LectureUncheckedUpdateManyWithoutRoomNestedInput
@@ -758,6 +916,10 @@ export type RoomCreateManyInstituteInput = {
   capacity?: number | null
   building?: string | null
   isActive?: boolean
+  geoEnabled?: boolean
+  geoLat?: number | null
+  geoLng?: number | null
+  geoRadiusM?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -769,6 +931,10 @@ export type RoomUpdateWithoutInstituteInput = {
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   building?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  geoEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  geoLat?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  geoLng?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  geoRadiusM?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lectures?: Prisma.LectureUpdateManyWithoutRoomNestedInput
@@ -782,6 +948,10 @@ export type RoomUncheckedUpdateWithoutInstituteInput = {
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   building?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  geoEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  geoLat?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  geoLng?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  geoRadiusM?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   lectures?: Prisma.LectureUncheckedUpdateManyWithoutRoomNestedInput
@@ -795,6 +965,10 @@ export type RoomUncheckedUpdateManyWithoutInstituteInput = {
   capacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   building?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  geoEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  geoLat?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  geoLng?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  geoRadiusM?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -847,6 +1021,10 @@ export type RoomSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   capacity?: boolean
   building?: boolean
   isActive?: boolean
+  geoEnabled?: boolean
+  geoLat?: boolean
+  geoLng?: boolean
+  geoRadiusM?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   institute?: boolean | Prisma.InstituteDefaultArgs<ExtArgs>
@@ -863,6 +1041,10 @@ export type RoomSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   capacity?: boolean
   building?: boolean
   isActive?: boolean
+  geoEnabled?: boolean
+  geoLat?: boolean
+  geoLng?: boolean
+  geoRadiusM?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   institute?: boolean | Prisma.InstituteDefaultArgs<ExtArgs>
@@ -876,6 +1058,10 @@ export type RoomSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   capacity?: boolean
   building?: boolean
   isActive?: boolean
+  geoEnabled?: boolean
+  geoLat?: boolean
+  geoLng?: boolean
+  geoRadiusM?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   institute?: boolean | Prisma.InstituteDefaultArgs<ExtArgs>
@@ -889,11 +1075,15 @@ export type RoomSelectScalar = {
   capacity?: boolean
   building?: boolean
   isActive?: boolean
+  geoEnabled?: boolean
+  geoLat?: boolean
+  geoLng?: boolean
+  geoRadiusM?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type RoomOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "instituteId" | "name" | "code" | "capacity" | "building" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["room"]>
+export type RoomOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "instituteId" | "name" | "code" | "capacity" | "building" | "isActive" | "geoEnabled" | "geoLat" | "geoLng" | "geoRadiusM" | "createdAt" | "updatedAt", ExtArgs["result"]["room"]>
 export type RoomInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   institute?: boolean | Prisma.InstituteDefaultArgs<ExtArgs>
   lectures?: boolean | Prisma.Room$lecturesArgs<ExtArgs>
@@ -922,6 +1112,17 @@ export type $RoomPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     capacity: number | null
     building: string | null
     isActive: boolean
+    /**
+     * Optional room-specific geofence. When geoEnabled=true, this room's coordinates
+     * override the institute-level zones for lectures held here.
+     */
+    geoEnabled: boolean
+    geoLat: number | null
+    geoLng: number | null
+    /**
+     * Radius in metres. Default 200 m — typical classroom-to-entrance distance.
+     */
+    geoRadiusM: number | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["room"]>
@@ -1357,6 +1558,10 @@ export interface RoomFieldRefs {
   readonly capacity: Prisma.FieldRef<"Room", 'Int'>
   readonly building: Prisma.FieldRef<"Room", 'String'>
   readonly isActive: Prisma.FieldRef<"Room", 'Boolean'>
+  readonly geoEnabled: Prisma.FieldRef<"Room", 'Boolean'>
+  readonly geoLat: Prisma.FieldRef<"Room", 'Float'>
+  readonly geoLng: Prisma.FieldRef<"Room", 'Float'>
+  readonly geoRadiusM: Prisma.FieldRef<"Room", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Room", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Room", 'DateTime'>
 }

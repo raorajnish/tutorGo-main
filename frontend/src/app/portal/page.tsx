@@ -7,12 +7,14 @@ import { Badge } from "@/components/ui/Badge";
 import { SkeletonBlock } from "@/components/ui/Skeleton";
 import { ICONS, IconChip, StaggerGrid, StaggerItem, StaggerList, PortalEmpty, PortalHeader, PortalStat, SectionTitle } from "@/components/portal/PortalPieces";
 import { formatDate, fmtTime12 } from "@/lib/format";
-import { formatMoney } from "@/lib/money";
+import { FeedbackModal } from "@/components/portal/FeedbackModal";
+import { Button } from "@/components/ui/Button";
 import type { PortalDashboard } from "@/lib/types";
 
 export default function PortalOverviewPage() {
   const [data, setData] = useState<PortalDashboard | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
 
   useEffect(() => {
     apiFetch<PortalDashboard>("/portal/dashboard")
@@ -28,8 +30,8 @@ export default function PortalOverviewPage() {
     return (
       <div className="space-y-6">
         <SkeletonBlock className="h-16 w-64" />
-        <StaggerGrid className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {Array.from({ length: 4 }, (_, i) => (
+        <StaggerGrid className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+          {Array.from({ length: 3 }, (_, i) => (
             <SkeletonBlock key={i} className="h-28 w-full" />
           ))}
         </StaggerGrid>
@@ -39,20 +41,22 @@ export default function PortalOverviewPage() {
   }
 
   const next = data.upcoming[0];
-  const fees = data.fees;
 
   return (
     <div className="space-y-6">
-      <PortalHeader
-        eyebrow={data.student.instituteName}
-        title={`Hi, ${data.student.name.split(" ")[0]}`}
-        subtitle={`${data.student.course.name} (${data.student.course.code}) · ${data.student.studentCode}`}
-      />
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <PortalHeader
+          eyebrow={data.student.instituteName}
+          title={`Hi, ${data.student.name.split(" ")[0]}`}
+          subtitle={`${data.student.course.name} (${data.student.course.code}) · ${data.student.studentCode}`}
+        />
+        <Button variant="secondary" onClick={() => setFeedbackOpen(true)} className="shrink-0 gap-2">
+          <span>💬</span>
+          <span>Share Feedback</span>
+        </Button>
+      </div>
 
-      {/* One emphasis tile, three outline tiles — the reference layout, in our
-          own tokens. Attendance leads because it's the number a parent opens
-          this app to check. */}
-      <StaggerGrid className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <StaggerGrid className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         <PortalStat
           emphasis
           icon={ICONS.check}
@@ -75,20 +79,6 @@ export default function PortalOverviewPage() {
           label="Upcoming classes"
           value={data.upcoming.length}
           sub={next ? formatDate(next.date, { weekday: true, year: false }) : "Nothing scheduled"}
-        />
-        <PortalStat
-          icon={ICONS.rupee}
-          label="Fee balance"
-          value={fees ? formatMoney(fees.balance) : "—"}
-          sub={
-            !fees
-              ? "No fee account"
-              : fees.overdueCount > 0
-                ? `${fees.overdueCount} installment${fees.overdueCount === 1 ? "" : "s"} overdue`
-                : fees.nextDueDate
-                  ? `Next due ${formatDate(fees.nextDueDate, { year: false })}`
-                  : "Fully paid"
-          }
         />
       </StaggerGrid>
 
@@ -198,6 +188,11 @@ export default function PortalOverviewPage() {
           )}
         </section>
       </div>
+
+      <FeedbackModal
+        open={feedbackOpen}
+        onClose={() => setFeedbackOpen(false)}
+      />
     </div>
   );
 }

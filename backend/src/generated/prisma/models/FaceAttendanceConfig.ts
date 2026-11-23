@@ -56,6 +56,8 @@ export type FaceAttendanceConfigMinAggregateOutputType = {
   autoAbsentGraceMinutes: number | null
   checkRetentionDays: number | null
   facultySelfEnroll: boolean | null
+  facultyPinEnabled: boolean | null
+  geofenceEnabled: boolean | null
   updatedAt: Date | null
 }
 
@@ -73,6 +75,8 @@ export type FaceAttendanceConfigMaxAggregateOutputType = {
   autoAbsentGraceMinutes: number | null
   checkRetentionDays: number | null
   facultySelfEnroll: boolean | null
+  facultyPinEnabled: boolean | null
+  geofenceEnabled: boolean | null
   updatedAt: Date | null
 }
 
@@ -90,6 +94,8 @@ export type FaceAttendanceConfigCountAggregateOutputType = {
   autoAbsentGraceMinutes: number
   checkRetentionDays: number
   facultySelfEnroll: number
+  facultyPinEnabled: number
+  geofenceEnabled: number
   updatedAt: number
   _all: number
 }
@@ -125,6 +131,8 @@ export type FaceAttendanceConfigMinAggregateInputType = {
   autoAbsentGraceMinutes?: true
   checkRetentionDays?: true
   facultySelfEnroll?: true
+  facultyPinEnabled?: true
+  geofenceEnabled?: true
   updatedAt?: true
 }
 
@@ -142,6 +150,8 @@ export type FaceAttendanceConfigMaxAggregateInputType = {
   autoAbsentGraceMinutes?: true
   checkRetentionDays?: true
   facultySelfEnroll?: true
+  facultyPinEnabled?: true
+  geofenceEnabled?: true
   updatedAt?: true
 }
 
@@ -159,6 +169,8 @@ export type FaceAttendanceConfigCountAggregateInputType = {
   autoAbsentGraceMinutes?: true
   checkRetentionDays?: true
   facultySelfEnroll?: true
+  facultyPinEnabled?: true
+  geofenceEnabled?: true
   updatedAt?: true
   _all?: true
 }
@@ -263,6 +275,8 @@ export type FaceAttendanceConfigGroupByOutputType = {
   autoAbsentGraceMinutes: number
   checkRetentionDays: number
   facultySelfEnroll: boolean
+  facultyPinEnabled: boolean
+  geofenceEnabled: boolean
   updatedAt: Date
   _count: FaceAttendanceConfigCountAggregateOutputType | null
   _avg: FaceAttendanceConfigAvgAggregateOutputType | null
@@ -303,6 +317,8 @@ export type FaceAttendanceConfigWhereInput = {
   autoAbsentGraceMinutes?: Prisma.IntFilter<"FaceAttendanceConfig"> | number
   checkRetentionDays?: Prisma.IntFilter<"FaceAttendanceConfig"> | number
   facultySelfEnroll?: Prisma.BoolFilter<"FaceAttendanceConfig"> | boolean
+  facultyPinEnabled?: Prisma.BoolFilter<"FaceAttendanceConfig"> | boolean
+  geofenceEnabled?: Prisma.BoolFilter<"FaceAttendanceConfig"> | boolean
   updatedAt?: Prisma.DateTimeFilter<"FaceAttendanceConfig"> | Date | string
   institute?: Prisma.XOR<Prisma.InstituteScalarRelationFilter, Prisma.InstituteWhereInput>
 }
@@ -321,6 +337,8 @@ export type FaceAttendanceConfigOrderByWithRelationInput = {
   autoAbsentGraceMinutes?: Prisma.SortOrder
   checkRetentionDays?: Prisma.SortOrder
   facultySelfEnroll?: Prisma.SortOrder
+  facultyPinEnabled?: Prisma.SortOrder
+  geofenceEnabled?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   institute?: Prisma.InstituteOrderByWithRelationInput
 }
@@ -342,6 +360,8 @@ export type FaceAttendanceConfigWhereUniqueInput = Prisma.AtLeast<{
   autoAbsentGraceMinutes?: Prisma.IntFilter<"FaceAttendanceConfig"> | number
   checkRetentionDays?: Prisma.IntFilter<"FaceAttendanceConfig"> | number
   facultySelfEnroll?: Prisma.BoolFilter<"FaceAttendanceConfig"> | boolean
+  facultyPinEnabled?: Prisma.BoolFilter<"FaceAttendanceConfig"> | boolean
+  geofenceEnabled?: Prisma.BoolFilter<"FaceAttendanceConfig"> | boolean
   updatedAt?: Prisma.DateTimeFilter<"FaceAttendanceConfig"> | Date | string
   institute?: Prisma.XOR<Prisma.InstituteScalarRelationFilter, Prisma.InstituteWhereInput>
 }, "instituteId">
@@ -360,6 +380,8 @@ export type FaceAttendanceConfigOrderByWithAggregationInput = {
   autoAbsentGraceMinutes?: Prisma.SortOrder
   checkRetentionDays?: Prisma.SortOrder
   facultySelfEnroll?: Prisma.SortOrder
+  facultyPinEnabled?: Prisma.SortOrder
+  geofenceEnabled?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.FaceAttendanceConfigCountOrderByAggregateInput
   _avg?: Prisma.FaceAttendanceConfigAvgOrderByAggregateInput
@@ -385,6 +407,8 @@ export type FaceAttendanceConfigScalarWhereWithAggregatesInput = {
   autoAbsentGraceMinutes?: Prisma.IntWithAggregatesFilter<"FaceAttendanceConfig"> | number
   checkRetentionDays?: Prisma.IntWithAggregatesFilter<"FaceAttendanceConfig"> | number
   facultySelfEnroll?: Prisma.BoolWithAggregatesFilter<"FaceAttendanceConfig"> | boolean
+  facultyPinEnabled?: Prisma.BoolWithAggregatesFilter<"FaceAttendanceConfig"> | boolean
+  geofenceEnabled?: Prisma.BoolWithAggregatesFilter<"FaceAttendanceConfig"> | boolean
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"FaceAttendanceConfig"> | Date | string
 }
 
@@ -401,6 +425,8 @@ export type FaceAttendanceConfigCreateInput = {
   autoAbsentGraceMinutes?: number
   checkRetentionDays?: number
   facultySelfEnroll?: boolean
+  facultyPinEnabled?: boolean
+  geofenceEnabled?: boolean
   updatedAt?: Date | string
   institute: Prisma.InstituteCreateNestedOneWithoutFaceConfigInput
 }
@@ -419,6 +445,8 @@ export type FaceAttendanceConfigUncheckedCreateInput = {
   autoAbsentGraceMinutes?: number
   checkRetentionDays?: number
   facultySelfEnroll?: boolean
+  facultyPinEnabled?: boolean
+  geofenceEnabled?: boolean
   updatedAt?: Date | string
 }
 
@@ -435,6 +463,8 @@ export type FaceAttendanceConfigUpdateInput = {
   autoAbsentGraceMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   checkRetentionDays?: Prisma.IntFieldUpdateOperationsInput | number
   facultySelfEnroll?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  facultyPinEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  geofenceEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   institute?: Prisma.InstituteUpdateOneRequiredWithoutFaceConfigNestedInput
 }
@@ -453,6 +483,8 @@ export type FaceAttendanceConfigUncheckedUpdateInput = {
   autoAbsentGraceMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   checkRetentionDays?: Prisma.IntFieldUpdateOperationsInput | number
   facultySelfEnroll?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  facultyPinEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  geofenceEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -470,6 +502,8 @@ export type FaceAttendanceConfigCreateManyInput = {
   autoAbsentGraceMinutes?: number
   checkRetentionDays?: number
   facultySelfEnroll?: boolean
+  facultyPinEnabled?: boolean
+  geofenceEnabled?: boolean
   updatedAt?: Date | string
 }
 
@@ -486,6 +520,8 @@ export type FaceAttendanceConfigUpdateManyMutationInput = {
   autoAbsentGraceMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   checkRetentionDays?: Prisma.IntFieldUpdateOperationsInput | number
   facultySelfEnroll?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  facultyPinEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  geofenceEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -503,6 +539,8 @@ export type FaceAttendanceConfigUncheckedUpdateManyInput = {
   autoAbsentGraceMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   checkRetentionDays?: Prisma.IntFieldUpdateOperationsInput | number
   facultySelfEnroll?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  facultyPinEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  geofenceEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -525,6 +563,8 @@ export type FaceAttendanceConfigCountOrderByAggregateInput = {
   autoAbsentGraceMinutes?: Prisma.SortOrder
   checkRetentionDays?: Prisma.SortOrder
   facultySelfEnroll?: Prisma.SortOrder
+  facultyPinEnabled?: Prisma.SortOrder
+  geofenceEnabled?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -550,6 +590,8 @@ export type FaceAttendanceConfigMaxOrderByAggregateInput = {
   autoAbsentGraceMinutes?: Prisma.SortOrder
   checkRetentionDays?: Prisma.SortOrder
   facultySelfEnroll?: Prisma.SortOrder
+  facultyPinEnabled?: Prisma.SortOrder
+  geofenceEnabled?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -567,6 +609,8 @@ export type FaceAttendanceConfigMinOrderByAggregateInput = {
   autoAbsentGraceMinutes?: Prisma.SortOrder
   checkRetentionDays?: Prisma.SortOrder
   facultySelfEnroll?: Prisma.SortOrder
+  facultyPinEnabled?: Prisma.SortOrder
+  geofenceEnabled?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -631,6 +675,8 @@ export type FaceAttendanceConfigCreateWithoutInstituteInput = {
   autoAbsentGraceMinutes?: number
   checkRetentionDays?: number
   facultySelfEnroll?: boolean
+  facultyPinEnabled?: boolean
+  geofenceEnabled?: boolean
   updatedAt?: Date | string
 }
 
@@ -647,6 +693,8 @@ export type FaceAttendanceConfigUncheckedCreateWithoutInstituteInput = {
   autoAbsentGraceMinutes?: number
   checkRetentionDays?: number
   facultySelfEnroll?: boolean
+  facultyPinEnabled?: boolean
+  geofenceEnabled?: boolean
   updatedAt?: Date | string
 }
 
@@ -679,6 +727,8 @@ export type FaceAttendanceConfigUpdateWithoutInstituteInput = {
   autoAbsentGraceMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   checkRetentionDays?: Prisma.IntFieldUpdateOperationsInput | number
   facultySelfEnroll?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  facultyPinEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  geofenceEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -695,6 +745,8 @@ export type FaceAttendanceConfigUncheckedUpdateWithoutInstituteInput = {
   autoAbsentGraceMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   checkRetentionDays?: Prisma.IntFieldUpdateOperationsInput | number
   facultySelfEnroll?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  facultyPinEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  geofenceEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -714,6 +766,8 @@ export type FaceAttendanceConfigSelect<ExtArgs extends runtime.Types.Extensions.
   autoAbsentGraceMinutes?: boolean
   checkRetentionDays?: boolean
   facultySelfEnroll?: boolean
+  facultyPinEnabled?: boolean
+  geofenceEnabled?: boolean
   updatedAt?: boolean
   institute?: boolean | Prisma.InstituteDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["faceAttendanceConfig"]>
@@ -732,6 +786,8 @@ export type FaceAttendanceConfigSelectCreateManyAndReturn<ExtArgs extends runtim
   autoAbsentGraceMinutes?: boolean
   checkRetentionDays?: boolean
   facultySelfEnroll?: boolean
+  facultyPinEnabled?: boolean
+  geofenceEnabled?: boolean
   updatedAt?: boolean
   institute?: boolean | Prisma.InstituteDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["faceAttendanceConfig"]>
@@ -750,6 +806,8 @@ export type FaceAttendanceConfigSelectUpdateManyAndReturn<ExtArgs extends runtim
   autoAbsentGraceMinutes?: boolean
   checkRetentionDays?: boolean
   facultySelfEnroll?: boolean
+  facultyPinEnabled?: boolean
+  geofenceEnabled?: boolean
   updatedAt?: boolean
   institute?: boolean | Prisma.InstituteDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["faceAttendanceConfig"]>
@@ -768,10 +826,12 @@ export type FaceAttendanceConfigSelectScalar = {
   autoAbsentGraceMinutes?: boolean
   checkRetentionDays?: boolean
   facultySelfEnroll?: boolean
+  facultyPinEnabled?: boolean
+  geofenceEnabled?: boolean
   updatedAt?: boolean
 }
 
-export type FaceAttendanceConfigOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"instituteId" | "facultyVerifyEnabled" | "studentFaceEnabled" | "kioskEnabled" | "threshold" | "detectScore" | "requireLiveness" | "blockUnenrolled" | "lateAfterMinutes" | "autoAbsentEnabled" | "autoAbsentGraceMinutes" | "checkRetentionDays" | "facultySelfEnroll" | "updatedAt", ExtArgs["result"]["faceAttendanceConfig"]>
+export type FaceAttendanceConfigOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"instituteId" | "facultyVerifyEnabled" | "studentFaceEnabled" | "kioskEnabled" | "threshold" | "detectScore" | "requireLiveness" | "blockUnenrolled" | "lateAfterMinutes" | "autoAbsentEnabled" | "autoAbsentGraceMinutes" | "checkRetentionDays" | "facultySelfEnroll" | "facultyPinEnabled" | "geofenceEnabled" | "updatedAt", ExtArgs["result"]["faceAttendanceConfig"]>
 export type FaceAttendanceConfigInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   institute?: boolean | Prisma.InstituteDefaultArgs<ExtArgs>
 }
@@ -810,6 +870,14 @@ export type $FaceAttendanceConfigPayload<ExtArgs extends runtime.Types.Extension
     autoAbsentGraceMinutes: number
     checkRetentionDays: number
     facultySelfEnroll: boolean
+    /**
+     * Faculty must enter their personal PIN before saving attendance.
+     */
+    facultyPinEnabled: boolean
+    /**
+     * Require faculty to be within a configured geofence zone when marking attendance.
+     */
+    geofenceEnabled: boolean
     updatedAt: Date
   }, ExtArgs["result"]["faceAttendanceConfig"]>
   composites: {}
@@ -1248,6 +1316,8 @@ export interface FaceAttendanceConfigFieldRefs {
   readonly autoAbsentGraceMinutes: Prisma.FieldRef<"FaceAttendanceConfig", 'Int'>
   readonly checkRetentionDays: Prisma.FieldRef<"FaceAttendanceConfig", 'Int'>
   readonly facultySelfEnroll: Prisma.FieldRef<"FaceAttendanceConfig", 'Boolean'>
+  readonly facultyPinEnabled: Prisma.FieldRef<"FaceAttendanceConfig", 'Boolean'>
+  readonly geofenceEnabled: Prisma.FieldRef<"FaceAttendanceConfig", 'Boolean'>
   readonly updatedAt: Prisma.FieldRef<"FaceAttendanceConfig", 'DateTime'>
 }
     

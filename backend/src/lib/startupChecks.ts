@@ -19,10 +19,10 @@ export function assertProductionConfig(): void {
   const keyProblems = checkEncryptionConfig();
   if (keyProblems.length) throw new Error(`Encryption is not configured for production: ${keyProblems.join("; ")}.`);
 
-  if (!isCloudinaryConfigured()) {
+  if (!isCloudinaryConfigured() && process.env.ALLOW_LOCAL_UPLOADS !== "true" && process.env.STORAGE_DRIVER !== "local") {
     throw new Error(
-      "CLOUDINARY_CLOUD_NAME / CLOUDINARY_API_KEY / CLOUDINARY_API_SECRET must all be set in production — " +
-        "without them, uploads silently fall back to local disk, which does not survive a redeploy."
+      "CLOUDINARY_CLOUD_NAME / CLOUDINARY_API_KEY / CLOUDINARY_API_SECRET must all be set in production " +
+        "(or set ALLOW_LOCAL_UPLOADS=true if hosting on a persistent VPS with local disk storage)."
     );
   }
 }

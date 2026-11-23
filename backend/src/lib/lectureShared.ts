@@ -24,7 +24,7 @@ export const lectureInclude = {
   batch: { include: { course: { select: { id: true, name: true, code: true } } } },
   subject: { select: { id: true, name: true, shortCode: true } },
   faculty: { select: { id: true, fullName: true } },
-  room: { select: { id: true, name: true, code: true, capacity: true, building: true } },
+  room: { select: { id: true, name: true, code: true, capacity: true, building: true, geoEnabled: true, geoLat: true, geoLng: true, geoRadiusM: true } },
   test: { select: { id: true, title: true, totalMarks: true } },
 } as const;
 
@@ -38,10 +38,12 @@ export function serializeLecture(l: {
   cancelledAt: Date | null;
   cancelReason: string | null;
   note: string | null;
+  geoOutOfZone?: boolean | null;
+  geofenceReason?: string | null;
   batch: { id: string; name: string; course: { id: string; name: string; code: string } };
   subject: { id: string; name: string; shortCode: string };
   faculty: { id: string; fullName: string };
-  room?: { id: string; name: string; code: string | null; capacity: number | null; building: string | null } | null;
+  room?: { id: string; name: string; code: string | null; capacity: number | null; building: string | null; geoEnabled?: boolean; geoLat?: number | null; geoLng?: number | null; geoRadiusM?: number | null } | null;
   test?: { id: string; title: string; totalMarks: number } | null;
 }) {
   return {
@@ -55,10 +57,22 @@ export function serializeLecture(l: {
     cancelled: l.cancelledAt !== null,
     cancelReason: l.cancelReason,
     note: l.note,
+    geoOutOfZone: l.geoOutOfZone ?? false,
+    geofenceReason: l.geofenceReason ?? null,
     batch: { id: l.batch.id, name: l.batch.name, course: l.batch.course },
     subject: { id: l.subject.id, name: l.subject.name, shortCode: l.subject.shortCode },
     faculty: l.faculty,
-    room: l.room ? { id: l.room.id, name: l.room.name, code: l.room.code, capacity: l.room.capacity, building: l.room.building } : null,
+    room: l.room ? {
+      id: l.room.id,
+      name: l.room.name,
+      code: l.room.code,
+      capacity: l.room.capacity,
+      building: l.room.building,
+      geoEnabled: l.room.geoEnabled ?? false,
+      geoLat: l.room.geoLat ?? null,
+      geoLng: l.room.geoLng ?? null,
+      geoRadiusM: l.room.geoRadiusM ?? 200,
+    } : null,
   };
 }
 

@@ -17,6 +17,19 @@ import { formatDate as fmtDate, isFacultyWindowExpired } from "@/lib/format";
 import { haptic } from "@/lib/haptics";
 import { clearQuickActionQuery } from "@/lib/urlClean";
 import { FaceVerifyModal } from "@/components/face/FaceVerifyModal";
+import { PinEntryModal } from "@/components/attendance/PinEntryModal";
+import type { InstituteGeofence } from "@/lib/types";
+
+function getDistanceM(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const R = 6371e3;
+  const φ1 = (lat1 * Math.PI) / 180;
+  const φ2 = (lat2 * Math.PI) / 180;
+  const Δφ = ((lat2 - lat1) * Math.PI) / 180;
+  const Δλ = ((lon2 - lon1) * Math.PI) / 180;
+  const a = Math.sin(Δφ / 2) * Math.sin(Δφ / 2) + Math.cos(φ1) * Math.cos(φ2) * Math.sin(Δλ / 2) * Math.sin(Δλ / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
+}
 
 function fmtTime(d: string) {
   return new Date(d).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
@@ -55,24 +68,95 @@ export function MarkAttendanceModal({ lecture, onClose, onMarked }: Props) {
   const [faceToken, setFaceToken] = useState<string | null>(null);
   const [showVerify, setShowVerify] = useState(false);
 
+  // PIN verification
+  const [pinRequired, setPinRequired] = useState(false);
+  const [hasPin, setHasPin] = useState(false);
+  const [pinToken, setPinToken] = useState<string | null>(null);
+  const [showPinModal, setShowPinModal] = useState(false);
+
+  // Geofencing
+  const [geofenceRequired, setGeofenceRequired] = useState(false);
+  const [geoOutOfZone, setGeoOutOfZone] = useState<boolean | null>(null);
+  const [geofenceReason, setGeofenceReason] = useState("");
+
   useEffect(() => {
     setFaceToken(null);
     setFaceNote(null);
+    setPinToken(null);
+    setGeoOutOfZone(null);
+    setGeofenceReason("");
     if (!isFaculty || !faceModuleOn || !lecture) {
       setFaceRequired(false);
+      setPinRequired(false);
+      setGeofenceRequired(false);
       return;
     }
-    apiFetch<{ required: boolean; requireLiveness: boolean; enrolled: boolean; blockUnenrolled: boolean; selfEnrollAllowed: boolean }>("/face/me")
+    apiFetch<{ required: boolean; pinRequired?: boolean; hasPin?: boolean; geofenceRequired?: boolean; requireLiveness: boolean; enrolled: boolean; blockUnenrolled: boolean; selfEnrollAllowed: boolean }>("/face/me")
       .then((r) => {
         setFaceRequired(r.required);
+        setPinRequired(!!r.pinRequired);
+        setHasPin(!!r.hasPin);
+        setGeofenceRequired(!!r.geofenceRequired);
         setRequireLiveness(r.requireLiveness);
         setFaceEnrolled(r.enrolled);
         setFaceBlocked(r.required && !r.enrolled && r.blockUnenrolled);
         setSelfEnrollAllowed(r.selfEnrollAllowed);
       })
-      .catch(() => setFaceRequired(false));
+      .catch(() => {
+        setFaceRequired(false);
+        setPinRequired(false);
+        setGeofenceRequired(false);
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lecture?.id, isFaculty, faceModuleOn]);
+
+  useEffect(() => {
+    if (!isFaculty || !faceModuleOn || !geofenceRequired || !lecture) {
+      setGeoOutOfZone(null);
+      return;
+    }
+
+    async function checkGeofence() {
+      const room = lecture?.room;
+      let zones: Array<{ lat: number; lng: number; radiusM: number }> = [];
+
+      if (room?.geoEnabled && room.geoLat != null && room.geoLng != null) {
+        zones = [{ lat: room.geoLat, lng: room.geoLng, radiusM: room.geoRadiusM ?? 200 }];
+      } else {
+        try {
+          const list = await apiFetch<InstituteGeofence[]>("/attendance/geofences");
+          zones = (list || []).filter((z) => z.isActive).map((z) => ({ lat: z.lat, lng: z.lng, radiusM: z.radiusM }));
+        } catch {
+          zones = [];
+        }
+      }
+
+      if (zones.length === 0) {
+        setGeoOutOfZone(false);
+        return;
+      }
+
+      if (!navigator.geolocation) {
+        setGeoOutOfZone(true);
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const userLat = pos.coords.latitude;
+          const userLng = pos.coords.longitude;
+          const inside = zones.some((z) => getDistanceM(userLat, userLng, z.lat, z.lng) <= z.radiusM);
+          setGeoOutOfZone(!inside);
+        },
+        () => {
+          setGeoOutOfZone(true);
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    }
+
+    checkGeofence();
+  }, [lecture?.id, isFaculty, faceModuleOn, geofenceRequired]);
 
   function load(): Promise<RosterEntry[]> {
     if (!lecture) return Promise.resolve([]);
@@ -114,9 +198,11 @@ export function MarkAttendanceModal({ lecture, onClose, onMarked }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lecture?.id]);
 
-  async function handleSave(tokenOverride?: string) {
+  async function handleSave(faceTok?: string | null, pinTok?: string | null) {
     if (!lecture || !roster) return;
-    const token = tokenOverride ?? faceToken;
+    const token = faceTok !== undefined ? faceTok : faceToken;
+    const pin = pinTok !== undefined ? pinTok : pinToken;
+
     if (faceRequired && faceBlocked) {
       setError("Your face isn't registered yet, and this institute requires it. Ask an administrator to register you" + (selfEnrollAllowed ? ", or register yourself from your Profile page." : "."));
       return;
@@ -130,7 +216,7 @@ export function MarkAttendanceModal({ lecture, onClose, onMarked }: Props) {
           const res = await apiForm<{ faceToken: string }>("/face/verify", form);
           setFaceToken(res.faceToken);
           setFaceNote("Face verification skipped — your face isn't registered. This was reported to your administrator.");
-          void handleSave(res.faceToken);
+          void handleSave(res.faceToken, pin);
         } catch (e) {
           setError(e instanceof ApiClientError ? e.message : "Could not continue.");
         }
@@ -139,6 +225,17 @@ export function MarkAttendanceModal({ lecture, onClose, onMarked }: Props) {
       setShowVerify(true);
       return;
     }
+
+    if (pinRequired && !pin) {
+      setShowPinModal(true);
+      return;
+    }
+
+    if (geoOutOfZone === true && !geofenceReason.trim()) {
+      setError("Please provide a reason for marking attendance outside the permitted zone.");
+      return;
+    }
+
     const records = roster.filter((r) => statuses[r.student.id]).map((r) => ({ studentId: r.student.id, status: statuses[r.student.id] }));
     if (records.length === 0) {
       haptic.warning();
@@ -150,8 +247,15 @@ export function MarkAttendanceModal({ lecture, onClose, onMarked }: Props) {
     try {
       await apiFetch(`/attendance/lectures/${lecture.id}/mark`, {
         method: "POST",
-        body: JSON.stringify({ records }),
-        headers: token ? { "x-face-token": token } : undefined,
+        body: JSON.stringify({
+          records,
+          geoOutOfZone: geoOutOfZone === true,
+          geofenceReason: geoOutOfZone === true ? geofenceReason.trim() : undefined,
+        }),
+        headers: {
+          ...(token ? { "x-face-token": token } : {}),
+          ...(pin ? { "x-pin-token": pin } : {}),
+        },
       });
       haptic.success();
       onMarked();
@@ -165,9 +269,11 @@ export function MarkAttendanceModal({ lecture, onClose, onMarked }: Props) {
     } catch (err) {
       haptic.warning();
       if (err instanceof ApiClientError && err.code === "FACE_VERIFICATION_REQUIRED") {
-        // Token expired or missing — ask again.
         setFaceToken(null);
         setShowVerify(true);
+      } else if (err instanceof ApiClientError && err.code === "PIN_VERIFICATION_REQUIRED") {
+        setPinToken(null);
+        setShowPinModal(true);
       }
       setError(err instanceof ApiClientError ? err.message : "Could not save attendance.");
     } finally {
@@ -219,7 +325,10 @@ export function MarkAttendanceModal({ lecture, onClose, onMarked }: Props) {
             <Button variant="ghost" onClick={onClose}>
               Cancel
             </Button>
-            <Button onClick={() => handleSave()} disabled={submitting || loading}>
+            <Button
+              onClick={() => handleSave()}
+              disabled={submitting || loading || (geoOutOfZone === true && !geofenceReason.trim())}
+            >
               {submitting ? "Saving…" : "Save attendance"}
             </Button>
           </div>
@@ -270,6 +379,24 @@ export function MarkAttendanceModal({ lecture, onClose, onMarked }: Props) {
                   : "Faculty face verification was skipped for this lecture (not registered).")}
             </div>
           )}
+          {geoOutOfZone === true && (
+            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-sm text-foreground space-y-2">
+              <div className="flex items-center gap-2 font-medium text-amber-600 dark:text-amber-400">
+                <span>📍</span>
+                <span>You appear to be outside the classroom location zone.</span>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                An explanation is required to save attendance for this lecture.
+              </p>
+              <Input
+                placeholder="Enter reason (e.g. Held in outdoor lab, temporary classroom change)..."
+                value={geofenceReason}
+                onChange={(e) => setGeofenceReason(e.target.value)}
+                maxLength={300}
+                required
+              />
+            </div>
+          )}
           <div className="divide-y divide-border rounded-xl border border-border">
             {visibleRoster.map((r) => (
               <div key={r.student.id} className="flex flex-col gap-2 px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between">
@@ -313,6 +440,19 @@ export function MarkAttendanceModal({ lecture, onClose, onMarked }: Props) {
             setFaceNote(`Face verified${score ? ` · ${(score * 100).toFixed(0)}% match` : ""}`);
             setShowVerify(false);
             void handleSave(t);
+          }}
+        />
+      )}
+      {lecture && (
+        <PinEntryModal
+          open={showPinModal}
+          lectureId={lecture.id}
+          hasPin={hasPin}
+          onClose={() => setShowPinModal(false)}
+          onVerified={(tok) => {
+            setPinToken(tok);
+            setShowPinModal(false);
+            void handleSave(faceToken, tok);
           }}
         />
       )}

@@ -34,6 +34,7 @@ import { timetableRouter } from "./routes/timetable.js";
 import { announcementsRouter } from "./routes/announcements.js";
 import { materialsRouter } from "./routes/materials.js";
 import { tenantSearchRouter } from "./routes/tenantSearch.js";
+import { feedbackRouter } from "./routes/feedback.js";
 import { notFoundHandler, errorHandler } from "./middleware/errorHandler.js";
 import { UPLOAD_ROOT, UPLOAD_URL_PREFIX } from "./services/uploads.js";
 
@@ -143,6 +144,7 @@ app.use("/api/timetable", timetableRouter);
 app.use("/api/announcements", announcementsRouter);
 app.use("/api/materials", materialsRouter);
 app.use("/api/tenant-search", tenantSearchRouter);
+app.use("/api/feedback", feedbackRouter);
 // Deliberately outside authenticate/requireInstitute — the one unauthenticated
 // public surface in the app (now also the WhatsApp webhook — see
 // routes/public.ts's header comment).

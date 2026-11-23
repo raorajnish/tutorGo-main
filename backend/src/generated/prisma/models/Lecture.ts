@@ -50,6 +50,8 @@ export type LectureMinAggregateOutputType = {
   cancelReason: string | null
   autoClosedAt: Date | null
   note: string | null
+  geoOutOfZone: boolean | null
+  geofenceReason: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -70,6 +72,8 @@ export type LectureMaxAggregateOutputType = {
   cancelReason: string | null
   autoClosedAt: Date | null
   note: string | null
+  geoOutOfZone: boolean | null
+  geofenceReason: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -90,6 +94,8 @@ export type LectureCountAggregateOutputType = {
   cancelReason: number
   autoClosedAt: number
   note: number
+  geoOutOfZone: number
+  geofenceReason: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -112,6 +118,8 @@ export type LectureMinAggregateInputType = {
   cancelReason?: true
   autoClosedAt?: true
   note?: true
+  geoOutOfZone?: true
+  geofenceReason?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -132,6 +140,8 @@ export type LectureMaxAggregateInputType = {
   cancelReason?: true
   autoClosedAt?: true
   note?: true
+  geoOutOfZone?: true
+  geofenceReason?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -152,6 +162,8 @@ export type LectureCountAggregateInputType = {
   cancelReason?: true
   autoClosedAt?: true
   note?: true
+  geoOutOfZone?: true
+  geofenceReason?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -245,6 +257,8 @@ export type LectureGroupByOutputType = {
   cancelReason: string | null
   autoClosedAt: Date | null
   note: string | null
+  geoOutOfZone: boolean | null
+  geofenceReason: string | null
   createdAt: Date
   updatedAt: Date
   _count: LectureCountAggregateOutputType | null
@@ -286,6 +300,8 @@ export type LectureWhereInput = {
   cancelReason?: Prisma.StringNullableFilter<"Lecture"> | string | null
   autoClosedAt?: Prisma.DateTimeNullableFilter<"Lecture"> | Date | string | null
   note?: Prisma.StringNullableFilter<"Lecture"> | string | null
+  geoOutOfZone?: Prisma.BoolNullableFilter<"Lecture"> | boolean | null
+  geofenceReason?: Prisma.StringNullableFilter<"Lecture"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Lecture"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Lecture"> | Date | string
   institute?: Prisma.XOR<Prisma.InstituteScalarRelationFilter, Prisma.InstituteWhereInput>
@@ -316,6 +332,8 @@ export type LectureOrderByWithRelationInput = {
   cancelReason?: Prisma.SortOrderInput | Prisma.SortOrder
   autoClosedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
+  geoOutOfZone?: Prisma.SortOrderInput | Prisma.SortOrder
+  geofenceReason?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   institute?: Prisma.InstituteOrderByWithRelationInput
@@ -349,6 +367,8 @@ export type LectureWhereUniqueInput = Prisma.AtLeast<{
   cancelReason?: Prisma.StringNullableFilter<"Lecture"> | string | null
   autoClosedAt?: Prisma.DateTimeNullableFilter<"Lecture"> | Date | string | null
   note?: Prisma.StringNullableFilter<"Lecture"> | string | null
+  geoOutOfZone?: Prisma.BoolNullableFilter<"Lecture"> | boolean | null
+  geofenceReason?: Prisma.StringNullableFilter<"Lecture"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Lecture"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Lecture"> | Date | string
   institute?: Prisma.XOR<Prisma.InstituteScalarRelationFilter, Prisma.InstituteWhereInput>
@@ -379,6 +399,8 @@ export type LectureOrderByWithAggregationInput = {
   cancelReason?: Prisma.SortOrderInput | Prisma.SortOrder
   autoClosedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   note?: Prisma.SortOrderInput | Prisma.SortOrder
+  geoOutOfZone?: Prisma.SortOrderInput | Prisma.SortOrder
+  geofenceReason?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.LectureCountOrderByAggregateInput
@@ -405,6 +427,8 @@ export type LectureScalarWhereWithAggregatesInput = {
   cancelReason?: Prisma.StringNullableWithAggregatesFilter<"Lecture"> | string | null
   autoClosedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Lecture"> | Date | string | null
   note?: Prisma.StringNullableWithAggregatesFilter<"Lecture"> | string | null
+  geoOutOfZone?: Prisma.BoolNullableWithAggregatesFilter<"Lecture"> | boolean | null
+  geofenceReason?: Prisma.StringNullableWithAggregatesFilter<"Lecture"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Lecture"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Lecture"> | Date | string
 }
@@ -419,6 +443,8 @@ export type LectureCreateInput = {
   cancelReason?: string | null
   autoClosedAt?: Date | string | null
   note?: string | null
+  geoOutOfZone?: boolean | null
+  geofenceReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   institute: Prisma.InstituteCreateNestedOneWithoutLecturesInput
@@ -449,6 +475,8 @@ export type LectureUncheckedCreateInput = {
   cancelReason?: string | null
   autoClosedAt?: Date | string | null
   note?: string | null
+  geoOutOfZone?: boolean | null
+  geofenceReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   attendance?: Prisma.AttendanceRecordUncheckedCreateNestedManyWithoutLectureInput
@@ -467,6 +495,8 @@ export type LectureUpdateInput = {
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   autoClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  geoOutOfZone?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  geofenceReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   institute?: Prisma.InstituteUpdateOneRequiredWithoutLecturesNestedInput
@@ -497,6 +527,8 @@ export type LectureUncheckedUpdateInput = {
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   autoClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  geoOutOfZone?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  geofenceReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attendance?: Prisma.AttendanceRecordUncheckedUpdateManyWithoutLectureNestedInput
@@ -521,6 +553,8 @@ export type LectureCreateManyInput = {
   cancelReason?: string | null
   autoClosedAt?: Date | string | null
   note?: string | null
+  geoOutOfZone?: boolean | null
+  geofenceReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -535,6 +569,8 @@ export type LectureUpdateManyMutationInput = {
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   autoClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  geoOutOfZone?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  geofenceReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -555,6 +591,8 @@ export type LectureUncheckedUpdateManyInput = {
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   autoClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  geoOutOfZone?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  geofenceReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -585,6 +623,8 @@ export type LectureCountOrderByAggregateInput = {
   cancelReason?: Prisma.SortOrder
   autoClosedAt?: Prisma.SortOrder
   note?: Prisma.SortOrder
+  geoOutOfZone?: Prisma.SortOrder
+  geofenceReason?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -605,6 +645,8 @@ export type LectureMaxOrderByAggregateInput = {
   cancelReason?: Prisma.SortOrder
   autoClosedAt?: Prisma.SortOrder
   note?: Prisma.SortOrder
+  geoOutOfZone?: Prisma.SortOrder
+  geofenceReason?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -625,6 +667,8 @@ export type LectureMinOrderByAggregateInput = {
   cancelReason?: Prisma.SortOrder
   autoClosedAt?: Prisma.SortOrder
   note?: Prisma.SortOrder
+  geoOutOfZone?: Prisma.SortOrder
+  geofenceReason?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -811,6 +855,10 @@ export type EnumLectureKindFieldUpdateOperationsInput = {
   set?: $Enums.LectureKind
 }
 
+export type NullableBoolFieldUpdateOperationsInput = {
+  set?: boolean | null
+}
+
 export type LectureCreateNestedManyWithoutRoomInput = {
   create?: Prisma.XOR<Prisma.LectureCreateWithoutRoomInput, Prisma.LectureUncheckedCreateWithoutRoomInput> | Prisma.LectureCreateWithoutRoomInput[] | Prisma.LectureUncheckedCreateWithoutRoomInput[]
   connectOrCreate?: Prisma.LectureCreateOrConnectWithoutRoomInput | Prisma.LectureCreateOrConnectWithoutRoomInput[]
@@ -965,6 +1013,8 @@ export type LectureCreateWithoutInstituteInput = {
   cancelReason?: string | null
   autoClosedAt?: Date | string | null
   note?: string | null
+  geoOutOfZone?: boolean | null
+  geofenceReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   batch: Prisma.BatchCreateNestedOneWithoutLecturesInput
@@ -993,6 +1043,8 @@ export type LectureUncheckedCreateWithoutInstituteInput = {
   cancelReason?: string | null
   autoClosedAt?: Date | string | null
   note?: string | null
+  geoOutOfZone?: boolean | null
+  geofenceReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   attendance?: Prisma.AttendanceRecordUncheckedCreateNestedManyWithoutLectureInput
@@ -1046,6 +1098,8 @@ export type LectureScalarWhereInput = {
   cancelReason?: Prisma.StringNullableFilter<"Lecture"> | string | null
   autoClosedAt?: Prisma.DateTimeNullableFilter<"Lecture"> | Date | string | null
   note?: Prisma.StringNullableFilter<"Lecture"> | string | null
+  geoOutOfZone?: Prisma.BoolNullableFilter<"Lecture"> | boolean | null
+  geofenceReason?: Prisma.StringNullableFilter<"Lecture"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Lecture"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Lecture"> | Date | string
 }
@@ -1060,6 +1114,8 @@ export type LectureCreateWithoutFacultyInput = {
   cancelReason?: string | null
   autoClosedAt?: Date | string | null
   note?: string | null
+  geoOutOfZone?: boolean | null
+  geofenceReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   institute: Prisma.InstituteCreateNestedOneWithoutLecturesInput
@@ -1088,6 +1144,8 @@ export type LectureUncheckedCreateWithoutFacultyInput = {
   cancelReason?: string | null
   autoClosedAt?: Date | string | null
   note?: string | null
+  geoOutOfZone?: boolean | null
+  geofenceReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   attendance?: Prisma.AttendanceRecordUncheckedCreateNestedManyWithoutLectureInput
@@ -1132,6 +1190,8 @@ export type LectureCreateWithoutSubjectInput = {
   cancelReason?: string | null
   autoClosedAt?: Date | string | null
   note?: string | null
+  geoOutOfZone?: boolean | null
+  geofenceReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   institute: Prisma.InstituteCreateNestedOneWithoutLecturesInput
@@ -1160,6 +1220,8 @@ export type LectureUncheckedCreateWithoutSubjectInput = {
   cancelReason?: string | null
   autoClosedAt?: Date | string | null
   note?: string | null
+  geoOutOfZone?: boolean | null
+  geofenceReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   attendance?: Prisma.AttendanceRecordUncheckedCreateNestedManyWithoutLectureInput
@@ -1204,6 +1266,8 @@ export type LectureCreateWithoutBatchInput = {
   cancelReason?: string | null
   autoClosedAt?: Date | string | null
   note?: string | null
+  geoOutOfZone?: boolean | null
+  geofenceReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   institute: Prisma.InstituteCreateNestedOneWithoutLecturesInput
@@ -1232,6 +1296,8 @@ export type LectureUncheckedCreateWithoutBatchInput = {
   cancelReason?: string | null
   autoClosedAt?: Date | string | null
   note?: string | null
+  geoOutOfZone?: boolean | null
+  geofenceReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   attendance?: Prisma.AttendanceRecordUncheckedCreateNestedManyWithoutLectureInput
@@ -1276,6 +1342,8 @@ export type LectureCreateWithoutRoomInput = {
   cancelReason?: string | null
   autoClosedAt?: Date | string | null
   note?: string | null
+  geoOutOfZone?: boolean | null
+  geofenceReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   institute: Prisma.InstituteCreateNestedOneWithoutLecturesInput
@@ -1304,6 +1372,8 @@ export type LectureUncheckedCreateWithoutRoomInput = {
   cancelReason?: string | null
   autoClosedAt?: Date | string | null
   note?: string | null
+  geoOutOfZone?: boolean | null
+  geofenceReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   attendance?: Prisma.AttendanceRecordUncheckedCreateNestedManyWithoutLectureInput
@@ -1348,6 +1418,8 @@ export type LectureCreateWithoutTestInput = {
   cancelReason?: string | null
   autoClosedAt?: Date | string | null
   note?: string | null
+  geoOutOfZone?: boolean | null
+  geofenceReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   institute: Prisma.InstituteCreateNestedOneWithoutLecturesInput
@@ -1376,6 +1448,8 @@ export type LectureUncheckedCreateWithoutTestInput = {
   cancelReason?: string | null
   autoClosedAt?: Date | string | null
   note?: string | null
+  geoOutOfZone?: boolean | null
+  geofenceReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   attendance?: Prisma.AttendanceRecordUncheckedCreateNestedManyWithoutLectureInput
@@ -1420,6 +1494,8 @@ export type LectureCreateWithoutResultsInput = {
   cancelReason?: string | null
   autoClosedAt?: Date | string | null
   note?: string | null
+  geoOutOfZone?: boolean | null
+  geofenceReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   institute: Prisma.InstituteCreateNestedOneWithoutLecturesInput
@@ -1449,6 +1525,8 @@ export type LectureUncheckedCreateWithoutResultsInput = {
   cancelReason?: string | null
   autoClosedAt?: Date | string | null
   note?: string | null
+  geoOutOfZone?: boolean | null
+  geofenceReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   attendance?: Prisma.AttendanceRecordUncheckedCreateNestedManyWithoutLectureInput
@@ -1482,6 +1560,8 @@ export type LectureUpdateWithoutResultsInput = {
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   autoClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  geoOutOfZone?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  geofenceReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   institute?: Prisma.InstituteUpdateOneRequiredWithoutLecturesNestedInput
@@ -1511,6 +1591,8 @@ export type LectureUncheckedUpdateWithoutResultsInput = {
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   autoClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  geoOutOfZone?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  geofenceReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attendance?: Prisma.AttendanceRecordUncheckedUpdateManyWithoutLectureNestedInput
@@ -1528,6 +1610,8 @@ export type LectureCreateWithoutAttendanceInput = {
   cancelReason?: string | null
   autoClosedAt?: Date | string | null
   note?: string | null
+  geoOutOfZone?: boolean | null
+  geofenceReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   institute: Prisma.InstituteCreateNestedOneWithoutLecturesInput
@@ -1557,6 +1641,8 @@ export type LectureUncheckedCreateWithoutAttendanceInput = {
   cancelReason?: string | null
   autoClosedAt?: Date | string | null
   note?: string | null
+  geoOutOfZone?: boolean | null
+  geofenceReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   results?: Prisma.TestResultUncheckedCreateNestedManyWithoutLectureInput
@@ -1590,6 +1676,8 @@ export type LectureUpdateWithoutAttendanceInput = {
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   autoClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  geoOutOfZone?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  geofenceReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   institute?: Prisma.InstituteUpdateOneRequiredWithoutLecturesNestedInput
@@ -1619,6 +1707,8 @@ export type LectureUncheckedUpdateWithoutAttendanceInput = {
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   autoClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  geoOutOfZone?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  geofenceReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   results?: Prisma.TestResultUncheckedUpdateManyWithoutLectureNestedInput
@@ -1636,6 +1726,8 @@ export type LectureCreateWithoutPayrollLineItemInput = {
   cancelReason?: string | null
   autoClosedAt?: Date | string | null
   note?: string | null
+  geoOutOfZone?: boolean | null
+  geofenceReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   institute: Prisma.InstituteCreateNestedOneWithoutLecturesInput
@@ -1665,6 +1757,8 @@ export type LectureUncheckedCreateWithoutPayrollLineItemInput = {
   cancelReason?: string | null
   autoClosedAt?: Date | string | null
   note?: string | null
+  geoOutOfZone?: boolean | null
+  geofenceReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   attendance?: Prisma.AttendanceRecordUncheckedCreateNestedManyWithoutLectureInput
@@ -1698,6 +1792,8 @@ export type LectureUpdateWithoutPayrollLineItemInput = {
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   autoClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  geoOutOfZone?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  geofenceReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   institute?: Prisma.InstituteUpdateOneRequiredWithoutLecturesNestedInput
@@ -1727,6 +1823,8 @@ export type LectureUncheckedUpdateWithoutPayrollLineItemInput = {
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   autoClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  geoOutOfZone?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  geofenceReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attendance?: Prisma.AttendanceRecordUncheckedUpdateManyWithoutLectureNestedInput
@@ -1744,6 +1842,8 @@ export type LectureCreateWithoutStudyResourcesInput = {
   cancelReason?: string | null
   autoClosedAt?: Date | string | null
   note?: string | null
+  geoOutOfZone?: boolean | null
+  geofenceReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   institute: Prisma.InstituteCreateNestedOneWithoutLecturesInput
@@ -1773,6 +1873,8 @@ export type LectureUncheckedCreateWithoutStudyResourcesInput = {
   cancelReason?: string | null
   autoClosedAt?: Date | string | null
   note?: string | null
+  geoOutOfZone?: boolean | null
+  geofenceReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   attendance?: Prisma.AttendanceRecordUncheckedCreateNestedManyWithoutLectureInput
@@ -1806,6 +1908,8 @@ export type LectureUpdateWithoutStudyResourcesInput = {
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   autoClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  geoOutOfZone?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  geofenceReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   institute?: Prisma.InstituteUpdateOneRequiredWithoutLecturesNestedInput
@@ -1835,6 +1939,8 @@ export type LectureUncheckedUpdateWithoutStudyResourcesInput = {
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   autoClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  geoOutOfZone?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  geofenceReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attendance?: Prisma.AttendanceRecordUncheckedUpdateManyWithoutLectureNestedInput
@@ -1857,6 +1963,8 @@ export type LectureCreateManyInstituteInput = {
   cancelReason?: string | null
   autoClosedAt?: Date | string | null
   note?: string | null
+  geoOutOfZone?: boolean | null
+  geofenceReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1871,6 +1979,8 @@ export type LectureUpdateWithoutInstituteInput = {
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   autoClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  geoOutOfZone?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  geofenceReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   batch?: Prisma.BatchUpdateOneRequiredWithoutLecturesNestedInput
@@ -1899,6 +2009,8 @@ export type LectureUncheckedUpdateWithoutInstituteInput = {
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   autoClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  geoOutOfZone?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  geofenceReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attendance?: Prisma.AttendanceRecordUncheckedUpdateManyWithoutLectureNestedInput
@@ -1922,6 +2034,8 @@ export type LectureUncheckedUpdateManyWithoutInstituteInput = {
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   autoClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  geoOutOfZone?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  geofenceReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1941,6 +2055,8 @@ export type LectureCreateManyFacultyInput = {
   cancelReason?: string | null
   autoClosedAt?: Date | string | null
   note?: string | null
+  geoOutOfZone?: boolean | null
+  geofenceReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1955,6 +2071,8 @@ export type LectureUpdateWithoutFacultyInput = {
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   autoClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  geoOutOfZone?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  geofenceReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   institute?: Prisma.InstituteUpdateOneRequiredWithoutLecturesNestedInput
@@ -1983,6 +2101,8 @@ export type LectureUncheckedUpdateWithoutFacultyInput = {
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   autoClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  geoOutOfZone?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  geofenceReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attendance?: Prisma.AttendanceRecordUncheckedUpdateManyWithoutLectureNestedInput
@@ -2006,6 +2126,8 @@ export type LectureUncheckedUpdateManyWithoutFacultyInput = {
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   autoClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  geoOutOfZone?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  geofenceReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -2025,6 +2147,8 @@ export type LectureCreateManySubjectInput = {
   cancelReason?: string | null
   autoClosedAt?: Date | string | null
   note?: string | null
+  geoOutOfZone?: boolean | null
+  geofenceReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -2039,6 +2163,8 @@ export type LectureUpdateWithoutSubjectInput = {
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   autoClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  geoOutOfZone?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  geofenceReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   institute?: Prisma.InstituteUpdateOneRequiredWithoutLecturesNestedInput
@@ -2067,6 +2193,8 @@ export type LectureUncheckedUpdateWithoutSubjectInput = {
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   autoClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  geoOutOfZone?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  geofenceReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attendance?: Prisma.AttendanceRecordUncheckedUpdateManyWithoutLectureNestedInput
@@ -2090,6 +2218,8 @@ export type LectureUncheckedUpdateManyWithoutSubjectInput = {
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   autoClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  geoOutOfZone?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  geofenceReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -2109,6 +2239,8 @@ export type LectureCreateManyBatchInput = {
   cancelReason?: string | null
   autoClosedAt?: Date | string | null
   note?: string | null
+  geoOutOfZone?: boolean | null
+  geofenceReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -2123,6 +2255,8 @@ export type LectureUpdateWithoutBatchInput = {
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   autoClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  geoOutOfZone?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  geofenceReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   institute?: Prisma.InstituteUpdateOneRequiredWithoutLecturesNestedInput
@@ -2151,6 +2285,8 @@ export type LectureUncheckedUpdateWithoutBatchInput = {
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   autoClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  geoOutOfZone?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  geofenceReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attendance?: Prisma.AttendanceRecordUncheckedUpdateManyWithoutLectureNestedInput
@@ -2174,6 +2310,8 @@ export type LectureUncheckedUpdateManyWithoutBatchInput = {
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   autoClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  geoOutOfZone?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  geofenceReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -2193,6 +2331,8 @@ export type LectureCreateManyRoomInput = {
   cancelReason?: string | null
   autoClosedAt?: Date | string | null
   note?: string | null
+  geoOutOfZone?: boolean | null
+  geofenceReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -2207,6 +2347,8 @@ export type LectureUpdateWithoutRoomInput = {
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   autoClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  geoOutOfZone?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  geofenceReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   institute?: Prisma.InstituteUpdateOneRequiredWithoutLecturesNestedInput
@@ -2235,6 +2377,8 @@ export type LectureUncheckedUpdateWithoutRoomInput = {
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   autoClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  geoOutOfZone?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  geofenceReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attendance?: Prisma.AttendanceRecordUncheckedUpdateManyWithoutLectureNestedInput
@@ -2258,6 +2402,8 @@ export type LectureUncheckedUpdateManyWithoutRoomInput = {
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   autoClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  geoOutOfZone?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  geofenceReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -2277,6 +2423,8 @@ export type LectureCreateManyTestInput = {
   cancelReason?: string | null
   autoClosedAt?: Date | string | null
   note?: string | null
+  geoOutOfZone?: boolean | null
+  geofenceReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -2291,6 +2439,8 @@ export type LectureUpdateWithoutTestInput = {
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   autoClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  geoOutOfZone?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  geofenceReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   institute?: Prisma.InstituteUpdateOneRequiredWithoutLecturesNestedInput
@@ -2319,6 +2469,8 @@ export type LectureUncheckedUpdateWithoutTestInput = {
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   autoClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  geoOutOfZone?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  geofenceReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attendance?: Prisma.AttendanceRecordUncheckedUpdateManyWithoutLectureNestedInput
@@ -2342,6 +2494,8 @@ export type LectureUncheckedUpdateManyWithoutTestInput = {
   cancelReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   autoClosedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   note?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  geoOutOfZone?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  geofenceReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -2411,6 +2565,8 @@ export type LectureSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   cancelReason?: boolean
   autoClosedAt?: boolean
   note?: boolean
+  geoOutOfZone?: boolean
+  geofenceReason?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   institute?: boolean | Prisma.InstituteDefaultArgs<ExtArgs>
@@ -2442,6 +2598,8 @@ export type LectureSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   cancelReason?: boolean
   autoClosedAt?: boolean
   note?: boolean
+  geoOutOfZone?: boolean
+  geofenceReason?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   institute?: boolean | Prisma.InstituteDefaultArgs<ExtArgs>
@@ -2468,6 +2626,8 @@ export type LectureSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   cancelReason?: boolean
   autoClosedAt?: boolean
   note?: boolean
+  geoOutOfZone?: boolean
+  geofenceReason?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   institute?: boolean | Prisma.InstituteDefaultArgs<ExtArgs>
@@ -2494,11 +2654,13 @@ export type LectureSelectScalar = {
   cancelReason?: boolean
   autoClosedAt?: boolean
   note?: boolean
+  geoOutOfZone?: boolean
+  geofenceReason?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type LectureOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "instituteId" | "batchId" | "subjectId" | "facultyId" | "roomId" | "kind" | "testId" | "date" | "startTime" | "endTime" | "cancelledAt" | "cancelReason" | "autoClosedAt" | "note" | "createdAt" | "updatedAt", ExtArgs["result"]["lecture"]>
+export type LectureOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "instituteId" | "batchId" | "subjectId" | "facultyId" | "roomId" | "kind" | "testId" | "date" | "startTime" | "endTime" | "cancelledAt" | "cancelReason" | "autoClosedAt" | "note" | "geoOutOfZone" | "geofenceReason" | "createdAt" | "updatedAt", ExtArgs["result"]["lecture"]>
 export type LectureInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   institute?: boolean | Prisma.InstituteDefaultArgs<ExtArgs>
   batch?: boolean | Prisma.BatchDefaultArgs<ExtArgs>
@@ -2562,6 +2724,12 @@ export type $LecturePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
      */
     autoClosedAt: Date | null
     note: string | null
+    /**
+     * Geofence: set when faculty marked attendance outside all configured zones.
+     * Null = in-zone, geofence off, or not a faculty-marked lecture.
+     */
+    geoOutOfZone: boolean | null
+    geofenceReason: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["lecture"]>
@@ -3012,6 +3180,8 @@ export interface LectureFieldRefs {
   readonly cancelReason: Prisma.FieldRef<"Lecture", 'String'>
   readonly autoClosedAt: Prisma.FieldRef<"Lecture", 'DateTime'>
   readonly note: Prisma.FieldRef<"Lecture", 'String'>
+  readonly geoOutOfZone: Prisma.FieldRef<"Lecture", 'Boolean'>
+  readonly geofenceReason: Prisma.FieldRef<"Lecture", 'String'>
   readonly createdAt: Prisma.FieldRef<"Lecture", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Lecture", 'DateTime'>
 }

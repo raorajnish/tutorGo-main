@@ -18,6 +18,10 @@ const roomSchema = z.object({
   capacity: z.coerce.number().int().min(1).optional().nullable(),
   building: z.string().max(100).optional().nullable(),
   isActive: z.boolean().optional(),
+  geoEnabled: z.boolean().optional(),
+  geoLat: z.number().min(-90).max(90).optional().nullable(),
+  geoLng: z.number().min(-180).max(180).optional().nullable(),
+  geoRadiusM: z.number().int().min(50).max(5000).optional().nullable(),
 });
 
 const updateRoomSchema = roomSchema.partial();
@@ -61,6 +65,10 @@ roomsRouter.post("/", requireRoles(...MANAGE_ROLES), validateBody(roomSchema), a
         capacity: body.capacity ?? null,
         building: body.building?.trim() || null,
         isActive: body.isActive ?? true,
+        geoEnabled: body.geoEnabled ?? false,
+        geoLat: body.geoLat ?? null,
+        geoLng: body.geoLng ?? null,
+        geoRadiusM: body.geoRadiusM ?? 200,
       },
     });
 
@@ -98,6 +106,10 @@ roomsRouter.patch("/:id", requireRoles(...MANAGE_ROLES), validateBody(updateRoom
         capacity: body.capacity !== undefined ? body.capacity : undefined,
         building: body.building !== undefined ? (body.building?.trim() || null) : undefined,
         isActive: body.isActive !== undefined ? body.isActive : undefined,
+        geoEnabled: body.geoEnabled !== undefined ? body.geoEnabled : undefined,
+        geoLat: body.geoLat !== undefined ? body.geoLat : undefined,
+        geoLng: body.geoLng !== undefined ? body.geoLng : undefined,
+        geoRadiusM: body.geoRadiusM !== undefined ? body.geoRadiusM : undefined,
       },
     });
 

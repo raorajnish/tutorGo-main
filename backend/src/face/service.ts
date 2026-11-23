@@ -23,6 +23,8 @@ export const FACE_DEFAULTS = {
   autoAbsentGraceMinutes: 10,
   checkRetentionDays: 180,
   facultySelfEnroll: false,
+  facultyPinEnabled: false,
+  geofenceEnabled: false,
 };
 
 /** Bump when the consent wording shown at registration changes. */
@@ -123,6 +125,21 @@ export function readFaceToken(token: string | undefined, userId: string, lecture
     const p = jwt.verify(token, SECRET()) as { purpose?: string; sub?: string; lectureId?: string; score?: number };
     if (p.purpose !== "face-verify" || p.sub !== userId || p.lectureId !== lectureId) return null;
     return { score: p.score ?? 0 };
+  } catch {
+    return null;
+  }
+}
+
+export function signPinToken(userId: string, lectureId: string): string {
+  return jwt.sign({ sub: userId, lec: lectureId, type: "pin" }, SECRET(), { expiresIn: "15m" });
+}
+
+export function readPinToken(raw: string | undefined, userId: string, lectureId: string): { userId: string; lectureId: string } | null {
+  if (!raw) return null;
+  try {
+    const p = jwt.verify(raw, SECRET()) as { sub?: string; lec?: string; type?: string };
+    if (p.type !== "pin" || p.sub !== userId || p.lec !== lectureId) return null;
+    return { userId: p.sub!, lectureId: p.lec! };
   } catch {
     return null;
   }
@@ -252,8 +269,12 @@ export const KIOSK_MARGIN = 0.05;
 /**
  * Server-side gate for marking attendance. Applies ONLY to a FACULTY user, only
  * when SuperAdmin enabled the module AND the institute turned on faculty
- * verification — in every other case it's a no-op returning MANUAL, so
- * existing behaviour is untouched.
+ * verification and/or PIN verification — in every other case it's a no-op
+ * returning MANUAL, so existing behaviour is untouched.
+ *
+ * Token check order:
+ *  1. If facultyVerifyEnabled → require x-face-token.
+ *  2. If facultyPinEnabled → require x-pin-token (independent of face).
  */
 export async function faceGate(
   req: { user?: { id: string; role: string }; tenantId?: string; headers: Record<string, string | string[] | undefined> },
@@ -263,13 +284,29 @@ export async function faceGate(
   if (!req.user || req.user.role !== "FACULTY" || !req.tenantId) return manual;
   if (!(await isFaceModuleActive(req.tenantId))) return manual;
   const cfg = await getFaceConfig(req.tenantId);
-  if (!cfg.facultyVerifyEnabled) return manual;
-  const raw = req.headers["x-face-token"];
-  const tok = readFaceToken(Array.isArray(raw) ? raw[0] : raw, req.user.id, lectureId);
-  if (!tok) {
-    throw new ApiError(403, "FACE_VERIFICATION_REQUIRED", "Verify your face before marking attendance for this lecture.");
+
+  let result: { method: "MANUAL" | "FACULTY_FACE"; faceScore: number | null } = manual;
+
+  // --- Face verification ---
+  if (cfg.facultyVerifyEnabled) {
+    const raw = req.headers["x-face-token"];
+    const tok = readFaceToken(Array.isArray(raw) ? raw[0] : raw, req.user.id, lectureId);
+    if (!tok) {
+      throw new ApiError(403, "FACE_VERIFICATION_REQUIRED", "Verify your face before marking attendance for this lecture.");
+    }
+    result = tok.score > 0 ? { method: "FACULTY_FACE", faceScore: tok.score } : manual;
   }
-  return tok.score > 0 ? { method: "FACULTY_FACE", faceScore: tok.score } : manual;
+
+  // --- PIN verification (independent) ---
+  if ((cfg as typeof cfg & { facultyPinEnabled?: boolean }).facultyPinEnabled) {
+    const rawPin = req.headers["x-pin-token"];
+    const pinTok = readPinToken(Array.isArray(rawPin) ? rawPin[0] : rawPin, req.user.id, lectureId);
+    if (!pinTok) {
+      throw new ApiError(403, "PIN_VERIFICATION_REQUIRED", "Enter your attendance PIN before marking attendance for this lecture.");
+    }
+  }
+
+  return result;
 }
 
 // --- Admin alerts ------------------------------------------------------------

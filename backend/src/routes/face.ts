@@ -36,6 +36,8 @@ import {
   loadCandidatesForDuplicateCheck,
   unpackEmbedding,
   signFaceToken,
+  signPinToken,
+  readPinToken,
 } from "../face/service.js";
 import { cosine } from "../face/engine.js";
 
@@ -436,6 +438,8 @@ const configSchema = z.object({
   autoAbsentGraceMinutes: z.number().int().min(0).max(60).optional(),
   checkRetentionDays: z.number().int().min(30).max(730).optional(),
   facultySelfEnroll: z.boolean().optional(),
+  facultyPinEnabled: z.boolean().optional(),
+  geofenceEnabled: z.boolean().optional(),
 });
 
 faceRouter.put("/config", requireRoles(...ADMINS), validateBody(configSchema), async (req, res, next) => {
@@ -804,13 +808,25 @@ faceRouter.get("/me", async (req, res, next) => {
     const instituteId = req.tenantId!;
     const config = await getFaceConfig(instituteId);
     const isFaculty = req.user!.role === "FACULTY";
-    const [enrolled, pendingReview] = isFaculty
+    const [enrolled, pendingReview, userRow] = isFaculty
       ? await Promise.all([
           prisma.faceTemplate.count({ where: { instituteId, subject: "FACULTY", userId: req.user!.id, status: "APPROVED" } }).then((n) => n > 0),
           prisma.faceEnrollment.count({ where: { instituteId, subject: "FACULTY", userId: req.user!.id, status: "PENDING" } }).then((n) => n > 0),
+          prisma.user.findUnique({ where: { id: req.user!.id }, select: { attendancePinHash: true } }),
         ])
-      : [false, false];
-    res.json({ required: isFaculty && config.facultyVerifyEnabled, enrolled, pendingReview, selfEnrollAllowed: isFaculty && config.facultySelfEnroll && !enrolled && !pendingReview, blockUnenrolled: config.blockUnenrolled, requireLiveness: config.requireLiveness });
+      : [false, false, null];
+    const hasPin = !!userRow?.attendancePinHash;
+    res.json({
+      required: isFaculty && config.facultyVerifyEnabled,
+      pinRequired: isFaculty && (config as typeof config & { facultyPinEnabled?: boolean }).facultyPinEnabled,
+      hasPin,
+      geofenceRequired: isFaculty && (config as typeof config & { geofenceEnabled?: boolean }).geofenceEnabled,
+      enrolled,
+      pendingReview,
+      selfEnrollAllowed: isFaculty && config.facultySelfEnroll && !enrolled && !pendingReview,
+      blockUnenrolled: config.blockUnenrolled,
+      requireLiveness: config.requireLiveness,
+    });
   } catch (err) {
     next(err);
   }
@@ -891,6 +907,89 @@ faceRouter.post("/verify", requireRoles("FACULTY"), verifyLimiter, upload.array(
 
     await prisma.faceCheck.create({ data: { instituteId, subject: "FACULTY", userId: user.id, lectureId, result: "PASSED", score } });
     res.json({ faceToken: signFaceToken(user.id, lectureId, score), score, enrolled: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ---- Faculty attendance PIN endpoints ----------------------------------------
+
+const setPinSchema = z.object({
+  facultyId: z.string().optional(),
+  pin: z.string().regex(/^\d{4,8}$/, "PIN must be between 4 and 8 digits"),
+});
+
+faceRouter.post("/attendance-pin", requireRoles("OWNER", "ADMIN", "FACULTY"), validateBody(setPinSchema), async (req, res, next) => {
+  try {
+    const instituteId = req.tenantId!;
+    const body = req.body as z.infer<typeof setPinSchema>;
+    let targetUserId = req.user!.id;
+
+    if (req.user!.role === "FACULTY") {
+      targetUserId = req.user!.id;
+    } else {
+      if (!body.facultyId) throw ApiError.badRequest("facultyId is required for admin PIN updates");
+      targetUserId = body.facultyId;
+    }
+
+    const targetUser = await prisma.user.findFirst({
+      where: { id: targetUserId, instituteId, role: "FACULTY", isActive: true },
+    });
+    if (!targetUser) throw ApiError.notFound("Faculty member not found");
+
+    const hash = await hashPassword(body.pin);
+    await prisma.user.update({
+      where: { id: targetUser.id },
+      data: { attendancePinHash: hash },
+    });
+
+    await auditLog({
+      action: "FACULTY_PIN_UPDATED",
+      instituteId,
+      userId: req.user!.id,
+      targetType: "User",
+      targetId: targetUser.id,
+    });
+
+    res.json({ ok: true, message: "Attendance PIN updated successfully" });
+  } catch (err) {
+    next(err);
+  }
+});
+
+const verifyPinLimiter = rateLimit({ max: 10, windowMs: 10 * 60_000, keyPrefix: "pin-verify", key: (r) => r.user?.id });
+
+const verifyPinSchema = z.object({
+  lectureId: z.string().min(1),
+  pin: z.string().regex(/^\d{4,8}$/, "PIN must be between 4 and 8 digits"),
+});
+
+faceRouter.post("/verify-attendance-pin", requireRoles("FACULTY"), verifyPinLimiter, validateBody(verifyPinSchema), async (req, res, next) => {
+  try {
+    const instituteId = req.tenantId!;
+    const user = req.user!;
+    const body = req.body as z.infer<typeof verifyPinSchema>;
+
+    const lecture = await prisma.lecture.findUnique({ where: { id: body.lectureId } });
+    if (!lecture || lecture.instituteId !== instituteId) throw ApiError.notFound("Lecture not found");
+    assertCanActOnLecture(req, lecture.facultyId);
+
+    const userRecord = await prisma.user.findUnique({
+      where: { id: user.id },
+      select: { attendancePinHash: true },
+    });
+
+    if (!userRecord?.attendancePinHash) {
+      throw ApiError.badRequest("Attendance PIN has not been set yet. Contact an administrator to configure your PIN.", "PIN_NOT_SET");
+    }
+
+    const matches = await verifyPassword(body.pin, userRecord.attendancePinHash);
+    if (!matches) {
+      throw new ApiError(422, "PIN_VERIFY_FAILED", "Incorrect attendance PIN.");
+    }
+
+    const pinToken = signPinToken(user.id, lecture.id);
+    res.json({ pinToken });
   } catch (err) {
     next(err);
   }

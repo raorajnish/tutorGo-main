@@ -582,3 +582,17 @@ export type FaceCheck = Prisma.FaceCheckModel
  * that consent existed and when it ended.
  */
 export type FaceConsent = Prisma.FaceConsentModel
+/**
+ * Model InstituteGeofence
+ * Institute-level geofence zones for attendance marking.
+ * When FaceAttendanceConfig.geofenceEnabled is true, faculty outside all active zones
+ * must provide a written reason (stored on the Lecture row) before saving attendance.
+ * Room-level geo (Room.geoEnabled) overrides these for lectures held in that room.
+ */
+export type InstituteGeofence = Prisma.InstituteGeofenceModel
+/**
+ * Model InstituteFeedback
+ * Student feedback about their institute.
+ * isAnonymous = true: admin sees the message/rating but never the student's name or ID.
+ */
+export type InstituteFeedback = Prisma.InstituteFeedbackModel

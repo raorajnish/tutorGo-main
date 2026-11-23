@@ -549,14 +549,6 @@ export type EnumAttendanceMethodFieldUpdateOperationsInput = {
   set?: $Enums.AttendanceMethod
 }
 
-export type NullableFloatFieldUpdateOperationsInput = {
-  set?: number | null
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type AttendanceRecordCreateWithoutStudentInput = {
   id?: string
   status: $Enums.AttendanceStatus
