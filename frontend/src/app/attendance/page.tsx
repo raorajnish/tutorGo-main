@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { apiFetch, ApiClientError } from "@/lib/api";
@@ -32,7 +32,12 @@ const ViewAttendanceModal = dynamic(
   () => import("@/components/attendance/ViewAttendanceModal").then((m) => m.ViewAttendanceModal)
 );
 const StaffTimetableTab = dynamic(
-  () => import("@/components/attendance/TimetableTab").then((m) => m.TimetableTab)
+  () => import("@/components/attendance/TimetableTab").then((m) => m.TimetableTab),
+  { loading: () => <div className="rounded-xl border border-border bg-card p-8 animate-pulse h-64" /> }
+);
+const PastLecturesTab = dynamic(
+  () => import("@/components/attendance/PastLecturesTab").then((m) => m.PastLecturesTab),
+  { loading: () => <div className="rounded-xl border border-border bg-card p-8 animate-pulse h-64" /> }
 );
 
 const EditLectureModal = dynamic(
@@ -98,7 +103,7 @@ function AttendanceContent() {
 
 function StaffScheduleView() {
   const searchParams = useSearchParams();
-  const [activeTab, setActiveTab] = useState<"daily" | "timetable">("daily");
+  const [activeTab, setActiveTab] = useState<"daily" | "timetable" | "history">("daily");
   const [date, setDate] = useState(todayInput());
   const [lectures, setLectures] = useState<LectureSummary[]>([]);
   const [loading, setLoading] = useState(true);
@@ -118,12 +123,19 @@ function StaffScheduleView() {
 
   const { paginatedItems, paginationProps } = useClientPagination(lectures, 10);
 
-  async function load() {
+  // Track whether we've already loaded data for the current date so switching
+  // tabs doesn't trigger a redundant re-fetch when returning to "daily".
+  const loadedDateRef = useRef<string | null>(null);
+
+  async function load(force = false) {
+    // Skip if we already have fresh data for this date (tab switch back to daily)
+    if (!force && loadedDateRef.current === date) return;
     setLoading(true);
     setError(null);
     try {
       const data = await apiFetch<LectureSummary[]>(`/attendance/summary?date=${date}`);
       setLectures(data);
+      loadedDateRef.current = date;
     } catch (err) {
       setError(err instanceof ApiClientError ? err.message : "Could not load the schedule.");
     } finally {
@@ -174,13 +186,16 @@ function StaffScheduleView() {
         tabs={[
           { id: "daily", label: "Daily schedule & attendance" },
           { id: "timetable", label: "Weekly timetable" },
+          { id: "history", label: "Past lectures" },
         ]}
         activeId={activeTab}
-        onChange={(id) => setActiveTab(id as "daily" | "timetable")}
+        onChange={(id) => setActiveTab(id as "daily" | "timetable" | "history")}
       />
 
       {activeTab === "timetable" ? (
         <StaffTimetableTab />
+      ) : activeTab === "history" ? (
+        <PastLecturesTab />
       ) : (
         <>
           <div className="grid grid-cols-4 gap-2 sm:gap-4">
@@ -446,7 +461,7 @@ function StaffScheduleView() {
       </>
       )}
 
-      <ScheduleLectureModal open={scheduleOpen} onClose={() => setScheduleOpen(false)} onScheduled={load} defaultDate={date} />
+      <ScheduleLectureModal open={scheduleOpen} onClose={() => setScheduleOpen(false)} onScheduled={() => load(true)} defaultDate={date} />
 
       <ViewAttendanceModal
         lecture={viewLecture}
@@ -457,11 +472,11 @@ function StaffScheduleView() {
         }}
       />
 
-      <MarkAttendanceModal lecture={markLecture} onClose={() => setMarkLecture(null)} onMarked={load} />
+      <MarkAttendanceModal lecture={markLecture} onClose={() => setMarkLecture(null)} onMarked={() => load(true)} />
 
-      <EditLectureModal lecture={editLecture} onClose={() => setEditLecture(null)} onSaved={load} />
+      <EditLectureModal lecture={editLecture} onClose={() => setEditLecture(null)} onSaved={() => load(true)} />
 
-      <CancelLectureModal lecture={cancelLecture} onClose={() => setCancelLecture(null)} onCancelled={load} />
+      <CancelLectureModal lecture={cancelLecture} onClose={() => setCancelLecture(null)} onCancelled={() => load(true)} />
     </div>
   );
 }

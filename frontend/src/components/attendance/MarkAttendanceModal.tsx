@@ -156,6 +156,7 @@ export function MarkAttendanceModal({ lecture, onClose, onMarked }: Props) {
     }
 
     checkGeofence();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lecture?.id, isFaculty, faceModuleOn, geofenceRequired]);
 
   function load(): Promise<RosterEntry[]> {

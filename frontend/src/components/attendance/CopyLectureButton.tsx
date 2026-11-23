@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { apiFetch } from "@/lib/api";
+import { copyToClipboard } from "@/lib/clipboard";
 import { resolveMessageTemplate } from "@/lib/useMessageTemplate";
 import {
   attendanceMarkedVars,
@@ -56,8 +57,13 @@ export function CopyLectureButton({ lecture }: { lecture: Lecture }) {
       }
 
       const template = await resolveMessageTemplate(type);
-      await navigator.clipboard.writeText(renderTemplate(template, vars));
-      setState("copied");
+      const text = renderTemplate(template, vars);
+      const ok = await copyToClipboard(text);
+      if (ok) {
+        setState("copied");
+      } else {
+        setState("error");
+      }
       setTimeout(() => setState("idle"), 2000);
     } catch {
       setState("error");

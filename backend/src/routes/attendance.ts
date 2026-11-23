@@ -832,6 +832,232 @@ attendanceRouter.get("/summary/export.csv", requireRoles("OWNER", "ADMIN"), asyn
 });
 
 // ---------------------------------------------------------------------------
+// Past lectures history (server-side paginated & filterable)
+// ---------------------------------------------------------------------------
+
+attendanceRouter.get("/history", requireRoles(...SCHEDULE_ROLES), async (req, res, next) => {
+  try {
+    const instituteId = req.tenantId!;
+    const page = Math.max(1, parseInt(req.query.page as string, 10) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit as string, 10) || 10));
+    const skip = (page - 1) * limit;
+
+    const batchId = typeof req.query.batchId === "string" && req.query.batchId ? req.query.batchId : undefined;
+    const facultyIdParam = typeof req.query.facultyId === "string" && req.query.facultyId ? req.query.facultyId : undefined;
+    const facultyId = facultyScope(req) ?? facultyIdParam;
+    const subjectId = typeof req.query.subjectId === "string" && req.query.subjectId ? req.query.subjectId : undefined;
+    const search = typeof req.query.search === "string" && req.query.search.trim() ? req.query.search.trim() : undefined;
+    const fromStr = typeof req.query.from === "string" && req.query.from ? req.query.from : undefined;
+    const toStr = typeof req.query.to === "string" && req.query.to ? req.query.to : undefined;
+    const status = typeof req.query.status === "string" ? req.query.status : undefined;
+
+    let dateFilter: { gte?: Date; lte?: Date } | undefined;
+    if (fromStr && toStr) {
+      dateFilter = { gte: new Date(fromStr), lte: new Date(toStr) };
+    } else if (fromStr) {
+      dateFilter = { gte: new Date(fromStr), lte: todayDateOnly() };
+    } else if (toStr) {
+      dateFilter = { lte: new Date(toStr) };
+    } else {
+      dateFilter = { lte: todayDateOnly() };
+    }
+
+    const searchFilter = search
+      ? {
+          OR: [
+            { batch: { name: { contains: search, mode: "insensitive" as const } } },
+            { subject: { name: { contains: search, mode: "insensitive" as const } } },
+            { subject: { shortCode: { contains: search, mode: "insensitive" as const } } },
+            { faculty: { fullName: { contains: search, mode: "insensitive" as const } } },
+            { room: { name: { contains: search, mode: "insensitive" as const } } },
+          ],
+        }
+      : {};
+
+    let statusFilter = {};
+    if (status === "cancelled") {
+      statusFilter = { cancelledAt: { not: null } };
+    } else if (status === "unmarked") {
+      statusFilter = { cancelledAt: null, attendanceRecords: { none: {} } };
+    } else if (status === "marked") {
+      statusFilter = { cancelledAt: null, attendanceRecords: { some: {} } };
+    } else if (status === "active") {
+      statusFilter = { cancelledAt: null };
+    }
+
+    const where = {
+      instituteId,
+      facultyId,
+      batchId,
+      subjectId,
+      date: dateFilter,
+      ...searchFilter,
+      ...statusFilter,
+    };
+
+    const [total, lectures] = await prisma.$transaction([
+      prisma.lecture.count({ where }),
+      prisma.lecture.findMany({
+        where,
+        include: lectureInclude,
+        orderBy: [{ date: "desc" }, { startTime: "desc" }],
+        skip,
+        take: limit,
+      }),
+    ]);
+
+    const ids = lectures.map((l) => l.id);
+    const counts = await prisma.attendanceRecord.groupBy({
+      by: ["lectureId", "status"],
+      where: { lectureId: { in: ids } },
+      _count: true,
+    });
+
+    const faceOn = ids.length > 0 && (await isFaceModuleActive(instituteId));
+    const faceChecks = faceOn
+      ? await prisma.faceCheck.findMany({
+          where: { instituteId, subject: "FACULTY", deviceId: null, lectureId: { in: ids }, result: { in: ["PASSED", "OVERRIDE"] } },
+          orderBy: { createdAt: "desc" },
+          select: { lectureId: true, result: true, score: true, createdAt: true },
+        })
+      : [];
+    const kioskCounts = faceOn
+      ? await prisma.attendanceRecord.groupBy({ by: ["lectureId"], where: { lectureId: { in: ids }, method: "KIOSK_FACE" }, _count: true })
+      : [];
+
+    const items = await Promise.all(
+      lectures.map(async (l) => {
+        const roster = await deriveRoster(l.batchId, l.date, l.subjectId);
+        const lectureCounts = counts.filter((c) => c.lectureId === l.id);
+        const byStatus = (st: string) => lectureCounts.find((c) => c.status === st)?._count ?? 0;
+        const markedCount = lectureCounts.reduce((sum, c) => sum + c._count, 0);
+
+        const base = {
+          ...serializeLecture(l),
+          markedCount,
+          expected: roster.length,
+          present: byStatus("PRESENT") + byStatus("PRESENT_BIOMETRIC") + byStatus("LATE"),
+          absent: byStatus("ABSENT"),
+          leave: byStatus("LEAVE"),
+          late: byStatus("LATE"),
+          holiday: byStatus("HOLIDAY"),
+          unmarked: Math.max(0, roster.length - markedCount),
+        };
+
+        if (!faceOn) return base;
+        const fc = faceChecks.find((c) => c.lectureId === l.id);
+        return {
+          ...base,
+          faceVerification: fc ? { result: fc.result, score: fc.score, at: fc.createdAt } : null,
+          kioskMarked: kioskCounts.find((k) => k.lectureId === l.id)?._count ?? 0,
+        };
+      })
+    );
+
+    res.json({
+      items,
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+attendanceRouter.get("/history/export.csv", requireRoles("OWNER", "ADMIN"), async (req, res, next) => {
+  try {
+    const instituteId = req.tenantId!;
+    const batchId = typeof req.query.batchId === "string" && req.query.batchId ? req.query.batchId : undefined;
+    const facultyId = typeof req.query.facultyId === "string" && req.query.facultyId ? req.query.facultyId : undefined;
+    const subjectId = typeof req.query.subjectId === "string" && req.query.subjectId ? req.query.subjectId : undefined;
+    const search = typeof req.query.search === "string" && req.query.search.trim() ? req.query.search.trim() : undefined;
+    const fromStr = typeof req.query.from === "string" && req.query.from ? req.query.from : undefined;
+    const toStr = typeof req.query.to === "string" && req.query.to ? req.query.to : undefined;
+
+    let dateFilter: { gte?: Date; lte?: Date } | undefined;
+    if (fromStr && toStr) {
+      dateFilter = { gte: new Date(fromStr), lte: new Date(toStr) };
+    } else if (fromStr) {
+      dateFilter = { gte: new Date(fromStr), lte: todayDateOnly() };
+    } else if (toStr) {
+      dateFilter = { lte: new Date(toStr) };
+    } else {
+      dateFilter = { lte: todayDateOnly() };
+    }
+
+    const searchFilter = search
+      ? {
+          OR: [
+            { batch: { name: { contains: search, mode: "insensitive" as const } } },
+            { subject: { name: { contains: search, mode: "insensitive" as const } } },
+            { faculty: { fullName: { contains: search, mode: "insensitive" as const } } },
+          ],
+        }
+      : {};
+
+    const lectures = await prisma.lecture.findMany({
+      where: {
+        instituteId,
+        facultyId,
+        batchId,
+        subjectId,
+        date: dateFilter,
+        ...searchFilter,
+      },
+      include: lectureInclude,
+      orderBy: [{ date: "desc" }, { startTime: "desc" }],
+      take: 500,
+    });
+
+    const summary = await Promise.all(
+      lectures.map(async (l) => {
+        const roster = await deriveRoster(l.batchId, l.date, l.subjectId);
+        const records = await prisma.attendanceRecord.findMany({ where: { lectureId: l.id } });
+        const byStatus = (st: string) => records.filter((r) => r.status === st).length;
+        return {
+          ...serializeLecture(l),
+          expected: roster.length,
+          present: byStatus("PRESENT") + byStatus("PRESENT_BIOMETRIC") + byStatus("LATE"),
+          absent: byStatus("ABSENT"),
+          leave: byStatus("LEAVE"),
+          late: byStatus("LATE"),
+          holiday: byStatus("HOLIDAY"),
+          unmarked: roster.length - records.length,
+        };
+      })
+    );
+
+    const rows = [
+      ["Date", "Time", "Batch", "Course", "Subject", "Faculty", "Room", "Status", "Expected", "Present", "Absent", "Leave", "Late", "Unmarked"],
+      ...summary.map((s) => [
+        s.date.toISOString().slice(0, 10),
+        `${s.startTime}-${s.endTime}`,
+        s.batch.name,
+        s.batch.course.name,
+        s.subject.name,
+        s.faculty.fullName,
+        s.room?.name ?? "—",
+        s.cancelled ? "Cancelled" : "Active",
+        String(s.expected),
+        String(s.present),
+        String(s.absent),
+        String(s.leave),
+        String(s.late),
+        String(s.unmarked),
+      ]),
+    ];
+
+    res.setHeader("Content-Type", "text/csv");
+    res.setHeader("Content-Disposition", `attachment; filename="past-lectures-export.csv"`);
+    res.send(toCsv(rows));
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ---------------------------------------------------------------------------
 // Stats (for dashboard widgets / the faculty lecture-history view)
 // ---------------------------------------------------------------------------
 
