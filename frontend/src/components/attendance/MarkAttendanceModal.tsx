@@ -44,7 +44,8 @@ interface Props {
 export function MarkAttendanceModal({ lecture, onClose, onMarked }: Props) {
   const { user } = useAuth();
   const isFaculty = user?.role === "FACULTY";
-  const isExpired = isFaculty && lecture ? isFacultyWindowExpired(lecture.date) : false;
+  const windowHours = user?.institute?.facultyUpdateWindowHours ?? 48;
+  const isExpired = isFaculty && lecture ? isFacultyWindowExpired(lecture.date, lecture.endTime, windowHours) : false;
 
   const [roster, setRoster] = useState<RosterEntry[] | null>(null);
   const [statuses, setStatuses] = useState<Record<string, AttendanceStatus>>({});
@@ -338,7 +339,7 @@ export function MarkAttendanceModal({ lecture, onClose, onMarked }: Props) {
     >
       {isExpired && (
         <div className="mb-4 rounded-xl border border-warning/30 bg-warning-soft px-3.5 py-2.5 text-sm font-medium text-warning">
-          The attendance marking window for this lecture closed at the end of the next day. Contact an administrator to record backdated attendance.
+          The attendance marking window for this lecture has expired ({windowHours} hours after lecture end). Contact an administrator to record backdated attendance.
         </div>
       )}
 

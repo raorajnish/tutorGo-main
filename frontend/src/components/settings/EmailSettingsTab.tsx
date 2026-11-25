@@ -62,7 +62,7 @@ export function EmailSettingsTab() {
   if (loading) return <p className="text-sm text-muted-foreground">Loading…</p>;
 
   return (
-    <div className="max-w-xl space-y-6">
+    <div className="w-full space-y-6">
       <p className="text-sm text-muted-foreground">
         Send outgoing email (payroll payment notifications, staff invites) from your own address
         instead of TutorGO&apos;s shared one. Optional — leave this off and everything keeps

@@ -4,6 +4,7 @@ import { FaceLectureBadges } from "@/components/face/FaceLectureBadges";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useAuth } from "@/lib/auth-context";
 import { apiFetch, ApiClientError } from "@/lib/api";
 import { Button } from "@/components/ui/Button";
 import { SkeletonRow } from "@/components/ui/Skeleton";
@@ -58,6 +59,8 @@ const TABS = [
 ] as const;
 
 export function FacultyLecturesView() {
+  const { user } = useAuth();
+  const windowHours = user?.institute?.facultyUpdateWindowHours ?? 48;
   const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("upcoming");
   const [stats, setStats] = useState<AttendanceStats | null>(null);
   const [lectures, setLectures] = useState<Lecture[]>([]);
@@ -157,7 +160,9 @@ export function FacultyLecturesView() {
                   </td>
                 </tr>
               ))}
-              {!loading && paginatedItems.map((l) => (
+              {!loading && paginatedItems.map((l) => {
+                const isExpired = isFacultyWindowExpired(l.date, l.endTime, windowHours);
+                return (
                 <tr
                   key={l.id}
                   onClick={() => setViewLecture(l)}
@@ -205,7 +210,7 @@ export function FacultyLecturesView() {
                         </>
                       ) : (
                         <>
-                          {tab === "upcoming" && (
+                          {tab === "upcoming" && !isExpired && (
                             <>
                               <button
                                 type="button"
@@ -235,15 +240,16 @@ export function FacultyLecturesView() {
                             <BookPlusIcon />
                           </button>
                           <CopyLectureButton lecture={l} />
-                          <Button variant={isFacultyWindowExpired(l.date) ? "ghost" : "secondary"} onClick={() => setMarkLecture(l)}>
-                            {isFacultyWindowExpired(l.date) ? "Roster" : "Mark"}
+                          <Button variant={isExpired ? "ghost" : "secondary"} onClick={() => setMarkLecture(l)}>
+                            {isExpired ? "Roster" : "Mark"}
                           </Button>
                         </>
                       )}
                     </div>
                   </td>
                 </tr>
-              ))}
+              );
+            })}
               {!loading && lectures.length === 0 && (
                 <tr>
                   <td colSpan={6} className="px-4 py-8 text-center text-sm text-muted-foreground">
@@ -257,7 +263,9 @@ export function FacultyLecturesView() {
 
         <div className="divide-y divide-border lg:hidden">
           {loading && Array.from({ length: 5 }, (_, i) => <SkeletonRow key={`sk-${i}`} lines={2} />)}
-          {!loading && paginatedItems.map((l) => (
+          {!loading && paginatedItems.map((l) => {
+            const isExpired = isFacultyWindowExpired(l.date, l.endTime, windowHours);
+            return (
             <div
               key={l.id}
               onClick={() => setViewLecture(l)}
@@ -301,7 +309,7 @@ export function FacultyLecturesView() {
                 </div>
               ) : (
                 <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
-                  {tab === "upcoming" && (
+                  {tab === "upcoming" && !isExpired && (
                     <>
                       <button
                         type="button"
@@ -331,13 +339,14 @@ export function FacultyLecturesView() {
                     <BookPlusIcon />
                   </button>
                   <CopyLectureButton lecture={l} />
-                  <Button variant={isFacultyWindowExpired(l.date) ? "ghost" : "secondary"} onClick={() => setMarkLecture(l)}>
-                    {isFacultyWindowExpired(l.date) ? "View roster" : "Mark attendance"}
+                  <Button variant={isExpired ? "ghost" : "secondary"} onClick={() => setMarkLecture(l)}>
+                    {isExpired ? "View roster" : "Mark attendance"}
                   </Button>
                 </div>
               )}
             </div>
-          ))}
+          );
+        })}
           {!loading && lectures.length === 0 && (
             <p className="p-6 text-center text-sm text-muted-foreground">
               {tab === "upcoming" ? "No upcoming lectures scheduled." : "No past lectures yet."}

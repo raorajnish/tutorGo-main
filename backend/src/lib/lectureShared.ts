@@ -26,6 +26,7 @@ export const lectureInclude = {
   faculty: { select: { id: true, fullName: true } },
   room: { select: { id: true, name: true, code: true, capacity: true, building: true, geoEnabled: true, geoLat: true, geoLng: true, geoRadiusM: true } },
   test: { select: { id: true, title: true, totalMarks: true } },
+  institute: { select: { id: true, facultyUpdateWindowHours: true } },
 } as const;
 
 export function serializeLecture(l: {
@@ -144,16 +145,66 @@ export function assertCanActOnLecture(req: { user?: { role: string; id: string }
   }
 }
 
-/** Checks if the attendance marking window for a lecture date has passed for FACULTY (closed at end of next day). */
-export function isAttendanceWindowExpired(lectureDate: Date, nowInIst: Date = todayDateOnly()): boolean {
-  const cutoff = addDays(toDateOnly(lectureDate), 2);
-  return nowInIst.getTime() >= cutoff.getTime();
+/**
+ * Calculates the exact UTC instant (in epoch ms) when a lecture ends in IST.
+ * lectureDate is Date in IST calendar day.
+ * endTime is @db.Time (1970-01-01 UTC with hours and minutes).
+ */
+export function getLectureEndTimestamp(lectureDate: Date, endTime?: Date | null): number {
+  const y = lectureDate.getUTCFullYear();
+  const m = lectureDate.getUTCMonth();
+  const d = lectureDate.getUTCDate();
+  const h = endTime ? endTime.getUTCHours() : 23;
+  const min = endTime ? endTime.getUTCMinutes() : 59;
+  // Convert IST (UTC+5:30) to epoch ms
+  return Date.UTC(y, m, d, h, min) - 5.5 * 60 * 60 * 1000;
 }
 
-export function assertCanMarkAttendance(req: { user?: { role: string } }, lectureDate: Date) {
-  if (req.user?.role === "FACULTY" && isAttendanceWindowExpired(lectureDate)) {
+/**
+ * Checks if the update/marking window has expired for faculty.
+ * windowHours: institute-level configured window in hours (defaults to 48 hours).
+ */
+export function isLectureWindowExpired(
+  lecture: { date: Date; endTime?: Date | null },
+  windowHours: number = 48,
+  now: Date = new Date()
+): boolean {
+  const endMs = getLectureEndTimestamp(lecture.date, lecture.endTime);
+  const windowMs = windowHours * 60 * 60 * 1000;
+  return now.getTime() > endMs + windowMs;
+}
+
+/** Checks if the attendance marking window for a lecture has passed for FACULTY. */
+export function isAttendanceWindowExpired(
+  lectureDate: Date,
+  endTime?: Date | null,
+  windowHours: number = 48,
+  now: Date = new Date()
+): boolean {
+  return isLectureWindowExpired({ date: lectureDate, endTime }, windowHours, now);
+}
+
+export function assertCanMarkAttendance(
+  req: { user?: { role: string } },
+  lecture: { date: Date; endTime?: Date | null },
+  windowHours: number = 48
+) {
+  if (req.user?.role === "FACULTY" && isLectureWindowExpired(lecture, windowHours)) {
     throw ApiError.forbidden(
-      "The attendance marking window for this lecture closed at the end of the next day. Contact an administrator to record backdated attendance."
+      `The attendance marking window for this lecture closed ${windowHours} hours after the session ended. Contact an administrator to record backdated attendance.`
+    );
+  }
+}
+
+export function assertCanUpdateLecture(
+  req: { user?: { role: string; id: string } },
+  lecture: { facultyId: string; date: Date; endTime?: Date | null },
+  windowHours: number = 48
+) {
+  assertCanActOnLecture(req, lecture.facultyId);
+  if (req.user?.role === "FACULTY" && isLectureWindowExpired(lecture, windowHours)) {
+    throw ApiError.forbidden(
+      `The window to modify this lecture closed ${windowHours} hours after the session ended. Contact an administrator to make changes.`
     );
   }
 }

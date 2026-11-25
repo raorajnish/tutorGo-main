@@ -7,6 +7,7 @@ import { validateBody } from "../middleware/validate.js";
 import {
   assertCanActOnLecture,
   assertCanMarkAttendance,
+  assertCanUpdateLecture,
   deriveRoster,
   lectureInclude,
   serializeLecture,
@@ -452,7 +453,8 @@ attendanceRouter.patch("/lectures/:id", requireRoles(...SCHEDULE_ROLES), validat
     const instituteId = req.tenantId!;
     const body = req.body as z.infer<typeof updateLectureSchema>;
     const lecture = await loadLecture(req.params.id as string, instituteId);
-    assertCanActOnLecture(req, lecture.facultyId);
+    const windowHours = lecture.institute?.facultyUpdateWindowHours ?? 48;
+    assertCanUpdateLecture(req, lecture, windowHours);
     if (body.facultyId) assertCanActOnLecture(req, body.facultyId);
     if (lecture.cancelledAt) throw ApiError.badRequest("This lecture has been cancelled");
 
@@ -537,7 +539,8 @@ attendanceRouter.delete("/lectures/:id", requireRoles(...SCHEDULE_ROLES), async 
   try {
     const instituteId = req.tenantId!;
     const lecture = await loadLecture(req.params.id as string, instituteId);
-    assertCanActOnLecture(req, lecture.facultyId);
+    const windowHours = lecture.institute?.facultyUpdateWindowHours ?? 48;
+    assertCanUpdateLecture(req, lecture, windowHours);
 
     const recordCount = await prisma.attendanceRecord.count({ where: { lectureId: lecture.id } });
     if (recordCount > 0) {
@@ -590,7 +593,8 @@ attendanceRouter.get("/lectures/:id/roster", async (req, res, next) => {
   try {
     const instituteId = req.tenantId!;
     const lecture = await loadLecture(req.params.id as string, instituteId);
-    assertCanActOnLecture(req, lecture.facultyId);
+    const windowHours = lecture.institute?.facultyUpdateWindowHours ?? 48;
+    assertCanUpdateLecture(req, lecture, windowHours);
     const roster = await deriveRoster(lecture.batchId, lecture.date, lecture.subjectId);
 
     const records = await prisma.attendanceRecord.findMany({ where: { lectureId: lecture.id } });
@@ -630,8 +634,9 @@ attendanceRouter.post("/lectures/:id/mark", requireRoles(...SCHEDULE_ROLES), val
     const instituteId = req.tenantId!;
     const body = req.body as z.infer<typeof markSchema>;
     const lecture = await loadLecture(req.params.id as string, instituteId);
+    const windowHours = lecture.institute?.facultyUpdateWindowHours ?? 48;
     assertCanActOnLecture(req, lecture.facultyId);
-    assertCanMarkAttendance(req, lecture.date);
+    assertCanMarkAttendance(req, lecture, windowHours);
     if (lecture.cancelledAt) throw ApiError.badRequest("This lecture was cancelled — attendance can't be marked");
     const gate = await faceGate(req, lecture.id);
 
@@ -691,8 +696,9 @@ attendanceRouter.post("/lectures/:id/mark-all-present", requireRoles(...SCHEDULE
     const instituteId = req.tenantId!;
     const body = (req.body ?? {}) as z.infer<typeof markAllPresentSchema>;
     const lecture = await loadLecture(req.params.id as string, instituteId);
+    const windowHours = lecture.institute?.facultyUpdateWindowHours ?? 48;
     assertCanActOnLecture(req, lecture.facultyId);
-    assertCanMarkAttendance(req, lecture.date);
+    assertCanMarkAttendance(req, lecture, windowHours);
     if (lecture.cancelledAt) throw ApiError.badRequest("This lecture was cancelled — attendance can't be marked");
     const gate = await faceGate(req, lecture.id);
 

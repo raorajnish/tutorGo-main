@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, useEffect, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import { apiFetch, ApiClientError } from "@/lib/api";
@@ -60,10 +60,168 @@ export default function ProfilePage() {
         <p className="mb-3 text-sm font-semibold text-foreground">Security</p>
         <div className="space-y-3">
           <ChangePasswordCard />
+          <AttendancePinCard />
           <SignOutEverywhereCard />
           {user.mfaEligible && <TwoFactorCard enabled={user.mfaEnabled} />}
         </div>
       </div>
+    </div>
+  );
+}
+
+function AttendancePinCard() {
+  const [open, setOpen] = useState(false);
+  const [hasPin, setHasPin] = useState<boolean | null>(null);
+  const [pin, setPin] = useState("");
+  const [confirmPin, setConfirmPin] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    apiFetch<{ hasPin: boolean }>("/face/attendance-pin")
+      .then((res) => setHasPin(res.hasPin))
+      .catch(() => setHasPin(false));
+  }, []);
+
+  function reset() {
+    setPin("");
+    setConfirmPin("");
+    setPassword("");
+    setError(null);
+    setSuccess(false);
+  }
+
+  function close() {
+    setOpen(false);
+    reset();
+  }
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+
+    if (!/^\d{4,8}$/.test(pin)) {
+      setError("PIN must be 4 to 8 digits.");
+      return;
+    }
+    if (pin !== confirmPin) {
+      setError("PINs do not match.");
+      return;
+    }
+    if (!password) {
+      setError("Please enter your account password to confirm.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await apiFetch("/face/attendance-pin", {
+        method: "POST",
+        body: JSON.stringify({ pin, password }),
+      });
+      setHasPin(true);
+      setSuccess(true);
+      setTimeout(close, 1400);
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : "Could not update attendance PIN.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="rounded-xl border border-border bg-card p-5 sm:p-6">
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <div className="flex items-center gap-2">
+            <p className="text-sm font-medium text-foreground">Faculty attendance PIN</p>
+            {hasPin !== null && (
+              <Badge tone={hasPin ? "success" : "neutral"}>
+                {hasPin ? "Configured" : "Not set"}
+              </Badge>
+            )}
+          </div>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            Personal 4–8 digit PIN required when marking lecture attendance.
+          </p>
+        </div>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            reset();
+            setOpen(true);
+          }}
+        >
+          {hasPin ? "Change PIN" : "Set PIN"}
+        </Button>
+      </div>
+
+      <Modal
+        open={open}
+        onClose={close}
+        title={hasPin ? "Change attendance PIN" : "Set attendance PIN"}
+        description="Enter a 4 to 8 digit number. You must confirm with your login password."
+        width="sm"
+        footer={
+          <>
+            <Button type="button" variant="ghost" onClick={close} disabled={submitting}>
+              Cancel
+            </Button>
+            <Button type="submit" form="attendance-pin-form" disabled={submitting}>
+              {submitting ? "Saving…" : hasPin ? "Update PIN" : "Set PIN"}
+            </Button>
+          </>
+        }
+      >
+        <form id="attendance-pin-form" onSubmit={handleSubmit} className="space-y-4">
+          <Input
+            id="attendancePin"
+            label="New PIN (4–8 digits)"
+            type="password"
+            inputMode="numeric"
+            pattern="[0-9]*"
+            maxLength={8}
+            placeholder="e.g. 1234"
+            required
+            value={pin}
+            onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 8))}
+          />
+          <Input
+            id="confirmAttendancePin"
+            label="Confirm new PIN"
+            type="password"
+            inputMode="numeric"
+            pattern="[0-9]*"
+            maxLength={8}
+            placeholder="Re-enter PIN"
+            required
+            value={confirmPin}
+            onChange={(e) => setConfirmPin(e.target.value.replace(/\D/g, "").slice(0, 8))}
+          />
+          <PasswordInput
+            id="accountPasswordForPin"
+            label="Account password"
+            autoComplete="current-password"
+            placeholder="Enter your login password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+
+          {error && (
+            <div className="rounded-lg border border-danger/30 bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
+              {error}
+            </div>
+          )}
+          {success && (
+            <div className="rounded-lg border border-success/30 bg-success-soft px-3.5 py-2.5 text-sm text-success">
+              Attendance PIN updated successfully!
+            </div>
+          )}
+        </form>
+      </Modal>
     </div>
   );
 }

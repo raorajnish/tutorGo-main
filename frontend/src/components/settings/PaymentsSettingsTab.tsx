@@ -77,7 +77,7 @@ export function PaymentsSettingsTab() {
   const previewUri = trimmedUpi ? buildUpiUri({ upiId: trimmedUpi, payeeName: payeeName.trim() }) : null;
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-xl space-y-6">
+    <form onSubmit={handleSubmit} className="w-full space-y-6">
       <div className="flex items-start justify-between gap-4 rounded-xl border border-border bg-card p-4">
         <div>
           <p className="text-sm font-semibold text-foreground">Accept UPI payments in the portal</p>

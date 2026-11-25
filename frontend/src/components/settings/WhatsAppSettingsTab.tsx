@@ -158,7 +158,7 @@ export function WhatsAppSettingsTab() {
 
   if (loading) {
     return (
-      <div className="max-w-2xl space-y-8">
+      <div className="w-full space-y-8">
         <div className="space-y-4">
           <SkeletonLine className="w-2/3" />
           <SkeletonBlock className="h-16 w-full" />
@@ -173,7 +173,7 @@ export function WhatsAppSettingsTab() {
   }
 
   return (
-    <div className="max-w-2xl space-y-8">
+    <div className="w-full space-y-8">
       <div className="space-y-4">
         <p className="text-sm text-muted-foreground">
           Connect your institute&apos;s own WhatsApp Business Account (WABA) to send fee reminders, lecture

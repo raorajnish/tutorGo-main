@@ -26,6 +26,7 @@ export function InstituteDetailsTab() {
   const [website, setWebsite] = useState("");
   const [registrationNo, setRegistrationNo] = useState("");
   const [footerNote, setFooterNote] = useState("");
+  const [facultyUpdateWindowHours, setFacultyUpdateWindowHours] = useState(48);
   const [logo, setLogo] = useState<string | null>(null);
 
   useEffect(() => {
@@ -41,6 +42,7 @@ export function InstituteDetailsTab() {
         setWebsite(p.website ?? "");
         setRegistrationNo(p.registrationNo ?? "");
         setFooterNote(p.receiptFooterNote ?? "");
+        setFacultyUpdateWindowHours(p.facultyUpdateWindowHours ?? 48);
         setLogo(p.logoDataUrl);
       })
       .catch(() => setError("Could not load institute details."));
@@ -77,7 +79,19 @@ export function InstituteDetailsTab() {
     try {
       await apiFetch("/org", {
         method: "PATCH",
-        body: JSON.stringify({ name, email: email || undefined, phone: phone || undefined, address: address || undefined, city: city || undefined, state: state || undefined, website: website || null, registrationNo: registrationNo || null, receiptFooterNote: footerNote || null, logoDataUrl: logo }),
+        body: JSON.stringify({
+          name,
+          email: email || undefined,
+          phone: phone || undefined,
+          address: address || undefined,
+          city: city || undefined,
+          state: state || undefined,
+          website: website || null,
+          registrationNo: registrationNo || null,
+          receiptFooterNote: footerNote || null,
+          facultyUpdateWindowHours: Number(facultyUpdateWindowHours) || 48,
+          logoDataUrl: logo,
+        }),
       });
       await refresh().catch(() => {});
       setSaved(true);
@@ -99,72 +113,90 @@ export function InstituteDetailsTab() {
   }
 
   return (
-    <div className="max-w-2xl space-y-6">
-    <form onSubmit={handleSubmit} className="space-y-5">
-      <div className="flex items-center gap-2">
-        <Badge tone="primary">{profile.code}</Badge>
-        <Badge tone={profile.isActive ? "success" : "danger"}>{profile.isActive ? "Active" : "Inactive"}</Badge>
-        {profile.planName && <Badge tone="accent">{profile.planName} plan</Badge>}
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Input label="Institute name" required value={name} onChange={(e) => setName(e.target.value)} />
-        <Input label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-      </div>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Input label="Phone" value={phone} onChange={(e) => setPhone(e.target.value)} />
-        <Input label="City" value={city} onChange={(e) => setCity(e.target.value)} />
-      </div>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Dropdown label="State" value={state} onChange={setState} options={INDIAN_STATE_OPTIONS} placeholder="Select state…" />
-        <Input label="Address" value={address} onChange={(e) => setAddress(e.target.value)} />
-      </div>
-
-      <div className="space-y-4 rounded-xl border border-border p-4">
-        <div>
-          <p className="text-sm font-semibold">Receipt &amp; document branding</p>
-          <p className="text-xs text-muted-foreground">Shown on fee receipts, payslips and the receipts you email or WhatsApp.</p>
+    <div className="w-full space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <div className="flex items-center gap-2">
+          <Badge tone="primary">{profile.code}</Badge>
+          <Badge tone={profile.isActive ? "success" : "danger"}>{profile.isActive ? "Active" : "Inactive"}</Badge>
+          {profile.planName && <Badge tone="accent">{profile.planName} plan</Badge>}
         </div>
-        <div className="flex items-center gap-4">
-          {logo ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={logo} alt="Institute logo" className="h-16 w-16 rounded-md border border-border object-contain" />
-          ) : (
-            <div className="flex h-16 w-16 items-center justify-center rounded-md border border-dashed border-border text-[11px] text-muted-foreground">No logo</div>
-          )}
-          <div className="flex flex-wrap gap-2">
-            <label className="cursor-pointer rounded-xl bg-secondary px-3.5 py-2 text-sm font-medium text-secondary-foreground hover:bg-secondary/70">
-              {logo ? "Replace logo" : "Upload logo"}
-              <input type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => { handleLogoFile(e.target.files?.[0]); e.target.value = ""; }} />
-            </label>
-            {logo && (
-              <button type="button" onClick={() => setLogo(null)} className="rounded-xl px-3.5 py-2 text-sm font-medium text-danger hover:bg-danger-soft">
-                Remove
-              </button>
-            )}
+
+        <div className="space-y-4 rounded-xl border border-border bg-card p-5 shadow-(--shadow-card)">
+          <p className="text-sm font-semibold text-foreground">Institute profile</p>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <Input label="Institute name" required value={name} onChange={(e) => setName(e.target.value)} />
+            <Input label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+            <Input label="Phone" value={phone} onChange={(e) => setPhone(e.target.value)} />
+            <Input label="City" value={city} onChange={(e) => setCity(e.target.value)} />
+            <Dropdown label="State" value={state} onChange={setState} options={INDIAN_STATE_OPTIONS} placeholder="Select state…" />
+            <Input label="Address" value={address} onChange={(e) => setAddress(e.target.value)} />
           </div>
         </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Input label="Website" placeholder="www.example.com" value={website} onChange={(e) => setWebsite(e.target.value)} />
-          <Input label="GSTIN / registration no." placeholder="e.g. GSTIN 27ABCDE1234F1Z5" value={registrationNo} onChange={(e) => setRegistrationNo(e.target.value)} />
+
+        <div className="space-y-4 rounded-xl border border-border bg-card p-5 shadow-(--shadow-card)">
+          <div>
+            <p className="text-sm font-semibold text-foreground">Receipt &amp; document branding</p>
+            <p className="text-xs text-muted-foreground">Shown on fee receipts, payslips and the receipts you email or WhatsApp.</p>
+          </div>
+          <div className="flex items-center gap-4">
+            {logo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={logo} alt="Institute logo" className="h-16 w-16 rounded-md border border-border object-contain" />
+            ) : (
+              <div className="flex h-16 w-16 items-center justify-center rounded-md border border-dashed border-border text-[11px] text-muted-foreground">No logo</div>
+            )}
+            <div className="flex flex-wrap gap-2">
+              <label className="cursor-pointer rounded-xl bg-secondary px-3.5 py-2 text-sm font-medium text-secondary-foreground hover:bg-secondary/70">
+                {logo ? "Replace logo" : "Upload logo"}
+                <input type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => { handleLogoFile(e.target.files?.[0]); e.target.value = ""; }} />
+              </label>
+              {logo && (
+                <button type="button" onClick={() => setLogo(null)} className="rounded-xl px-3.5 py-2 text-sm font-medium text-danger hover:bg-danger-soft">
+                  Remove
+                </button>
+              )}
+            </div>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <Input label="Website" placeholder="www.example.com" value={website} onChange={(e) => setWebsite(e.target.value)} />
+            <Input label="GSTIN / registration no." placeholder="e.g. GSTIN 27ABCDE1234F1Z5" value={registrationNo} onChange={(e) => setRegistrationNo(e.target.value)} />
+            <div className="sm:col-span-2 lg:col-span-1">
+              <Input label="Receipt footer note" placeholder="e.g. Fees once paid are non-refundable." value={footerNote} onChange={(e) => setFooterNote(e.target.value)} />
+            </div>
+          </div>
+          {(!logo || !address || !phone) && (
+            <p className="text-xs text-warning">
+              Printed documents look best with a {[!logo && "logo", !address && "address", !phone && "phone number"].filter(Boolean).join(", ")} — add {(!logo ? 1 : 0) + (!address ? 1 : 0) + (!phone ? 1 : 0) > 1 ? "them" : "it"} here.
+            </p>
+          )}
         </div>
-        <Input label="Receipt footer note" placeholder="e.g. Fees once paid are non-refundable." value={footerNote} onChange={(e) => setFooterNote(e.target.value)} />
-        {(!logo || !address || !phone) && (
-          <p className="text-xs text-warning">
-            Printed documents look best with a {[!logo && "logo", !address && "address", !phone && "phone number"].filter(Boolean).join(", ")} — add {(!logo ? 1 : 0) + (!address ? 1 : 0) + (!phone ? 1 : 0) > 1 ? "them" : "it"} here.
-          </p>
-        )}
-      </div>
 
-      {error && <div className="rounded-md border border-danger/30 bg-danger-soft px-3 py-2 text-sm text-danger">{error}</div>}
-      {saved && <div className="rounded-md border border-success/30 bg-success-soft px-3 py-2 text-sm text-success">Saved.</div>}
+        <div className="space-y-4 rounded-xl border border-border bg-card p-5 shadow-(--shadow-card)">
+          <div>
+            <p className="text-sm font-semibold text-foreground">Faculty Attendance &amp; Lecture Update Window</p>
+            <p className="text-xs text-muted-foreground">Time limit in hours after a lecture ends during which faculty can create, update, or cancel lectures and mark student attendance.</p>
+          </div>
+          <div className="max-w-xs">
+            <Input
+              label="Faculty update window (hours)"
+              type="number"
+              min={1}
+              max={720}
+              required
+              value={facultyUpdateWindowHours}
+              onChange={(e) => setFacultyUpdateWindowHours(Math.max(1, Math.min(720, parseInt(e.target.value, 10) || 1)))}
+            />
+            <p className="mt-1 text-xs text-muted-foreground">Default: 48 hours (2 days). Range: 1 to 720 hours (up to 30 days).</p>
+          </div>
+        </div>
 
-      <Button type="submit" disabled={saving}>
-        {saving ? "Saving…" : "Save changes"}
-      </Button>
-    </form>
+        {error && <div className="rounded-md border border-danger/30 bg-danger-soft px-3 py-2 text-sm text-danger">{error}</div>}
+        {saved && <div className="rounded-md border border-success/30 bg-success-soft px-3 py-2 text-sm text-success">Saved.</div>}
 
-
+        <Button type="submit" disabled={saving}>
+          {saving ? "Saving…" : "Save changes"}
+        </Button>
+      </form>
     </div>
   );
 }

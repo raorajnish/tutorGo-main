@@ -184,7 +184,7 @@ function StaffScheduleView() {
 
       <Tabs
         tabs={[
-          { id: "daily", label: "Daily schedule & attendance" },
+          { id: "daily", label: "Daily schedule" },
           { id: "timetable", label: "Weekly timetable" },
           { id: "history", label: "Past lectures" },
         ]}

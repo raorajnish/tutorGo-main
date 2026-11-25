@@ -63,7 +63,7 @@ export default function SettingsPage() {
   // Only offered when SuperAdmin enabled the module for this institute.
   const showFace =
     !!user?.institute?.activeModules.includes("FACE_ATTENDANCE") && (user.role === "OWNER" || user.role === "ADMIN");
-  const TABS = showFace ? [...BASE_TABS, { id: "face", label: "Face attendance" }] : BASE_TABS;
+  const TABS = showFace ? [...BASE_TABS, { id: "face", label: "Smart attendance" }] : BASE_TABS;
 
   if (!user) return null;
 

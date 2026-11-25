@@ -29,6 +29,7 @@ export type AggregateInstitute = {
 }
 
 export type InstituteAvgAggregateOutputType = {
+  facultyUpdateWindowHours: number | null
   onboardingStep: number | null
   maxAdmins: number | null
   maxAccountants: number | null
@@ -38,6 +39,7 @@ export type InstituteAvgAggregateOutputType = {
 }
 
 export type InstituteSumAggregateOutputType = {
+  facultyUpdateWindowHours: number | null
   onboardingStep: number | null
   maxAdmins: number | null
   maxAccountants: number | null
@@ -61,6 +63,7 @@ export type InstituteMinAggregateOutputType = {
   website: string | null
   registrationNo: string | null
   receiptFooterNote: string | null
+  facultyUpdateWindowHours: number | null
   isActive: boolean | null
   biometricEnabled: boolean | null
   onboardingStep: number | null
@@ -90,6 +93,7 @@ export type InstituteMaxAggregateOutputType = {
   website: string | null
   registrationNo: string | null
   receiptFooterNote: string | null
+  facultyUpdateWindowHours: number | null
   isActive: boolean | null
   biometricEnabled: boolean | null
   onboardingStep: number | null
@@ -119,6 +123,7 @@ export type InstituteCountAggregateOutputType = {
   website: number
   registrationNo: number
   receiptFooterNote: number
+  facultyUpdateWindowHours: number
   isActive: number
   biometricEnabled: number
   onboardingStep: number
@@ -136,6 +141,7 @@ export type InstituteCountAggregateOutputType = {
 
 
 export type InstituteAvgAggregateInputType = {
+  facultyUpdateWindowHours?: true
   onboardingStep?: true
   maxAdmins?: true
   maxAccountants?: true
@@ -145,6 +151,7 @@ export type InstituteAvgAggregateInputType = {
 }
 
 export type InstituteSumAggregateInputType = {
+  facultyUpdateWindowHours?: true
   onboardingStep?: true
   maxAdmins?: true
   maxAccountants?: true
@@ -168,6 +175,7 @@ export type InstituteMinAggregateInputType = {
   website?: true
   registrationNo?: true
   receiptFooterNote?: true
+  facultyUpdateWindowHours?: true
   isActive?: true
   biometricEnabled?: true
   onboardingStep?: true
@@ -197,6 +205,7 @@ export type InstituteMaxAggregateInputType = {
   website?: true
   registrationNo?: true
   receiptFooterNote?: true
+  facultyUpdateWindowHours?: true
   isActive?: true
   biometricEnabled?: true
   onboardingStep?: true
@@ -226,6 +235,7 @@ export type InstituteCountAggregateInputType = {
   website?: true
   registrationNo?: true
   receiptFooterNote?: true
+  facultyUpdateWindowHours?: true
   isActive?: true
   biometricEnabled?: true
   onboardingStep?: true
@@ -342,6 +352,7 @@ export type InstituteGroupByOutputType = {
   website: string | null
   registrationNo: string | null
   receiptFooterNote: string | null
+  facultyUpdateWindowHours: number
   isActive: boolean
   biometricEnabled: boolean
   onboardingStep: number
@@ -394,6 +405,7 @@ export type InstituteWhereInput = {
   website?: Prisma.StringNullableFilter<"Institute"> | string | null
   registrationNo?: Prisma.StringNullableFilter<"Institute"> | string | null
   receiptFooterNote?: Prisma.StringNullableFilter<"Institute"> | string | null
+  facultyUpdateWindowHours?: Prisma.IntFilter<"Institute"> | number
   isActive?: Prisma.BoolFilter<"Institute"> | boolean
   biometricEnabled?: Prisma.BoolFilter<"Institute"> | boolean
   onboardingStep?: Prisma.IntFilter<"Institute"> | number
@@ -470,6 +482,7 @@ export type InstituteOrderByWithRelationInput = {
   website?: Prisma.SortOrderInput | Prisma.SortOrder
   registrationNo?: Prisma.SortOrderInput | Prisma.SortOrder
   receiptFooterNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  facultyUpdateWindowHours?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   biometricEnabled?: Prisma.SortOrder
   onboardingStep?: Prisma.SortOrder
@@ -549,6 +562,7 @@ export type InstituteWhereUniqueInput = Prisma.AtLeast<{
   website?: Prisma.StringNullableFilter<"Institute"> | string | null
   registrationNo?: Prisma.StringNullableFilter<"Institute"> | string | null
   receiptFooterNote?: Prisma.StringNullableFilter<"Institute"> | string | null
+  facultyUpdateWindowHours?: Prisma.IntFilter<"Institute"> | number
   isActive?: Prisma.BoolFilter<"Institute"> | boolean
   biometricEnabled?: Prisma.BoolFilter<"Institute"> | boolean
   onboardingStep?: Prisma.IntFilter<"Institute"> | number
@@ -625,6 +639,7 @@ export type InstituteOrderByWithAggregationInput = {
   website?: Prisma.SortOrderInput | Prisma.SortOrder
   registrationNo?: Prisma.SortOrderInput | Prisma.SortOrder
   receiptFooterNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  facultyUpdateWindowHours?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   biometricEnabled?: Prisma.SortOrder
   onboardingStep?: Prisma.SortOrder
@@ -662,6 +677,7 @@ export type InstituteScalarWhereWithAggregatesInput = {
   website?: Prisma.StringNullableWithAggregatesFilter<"Institute"> | string | null
   registrationNo?: Prisma.StringNullableWithAggregatesFilter<"Institute"> | string | null
   receiptFooterNote?: Prisma.StringNullableWithAggregatesFilter<"Institute"> | string | null
+  facultyUpdateWindowHours?: Prisma.IntWithAggregatesFilter<"Institute"> | number
   isActive?: Prisma.BoolWithAggregatesFilter<"Institute"> | boolean
   biometricEnabled?: Prisma.BoolWithAggregatesFilter<"Institute"> | boolean
   onboardingStep?: Prisma.IntWithAggregatesFilter<"Institute"> | number
@@ -689,6 +705,7 @@ export type InstituteCreateInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -765,6 +782,7 @@ export type InstituteUncheckedCreateInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -837,6 +855,7 @@ export type InstituteUpdateInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -913,6 +932,7 @@ export type InstituteUncheckedUpdateInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -987,6 +1007,7 @@ export type InstituteCreateManyInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -1014,6 +1035,7 @@ export type InstituteUpdateManyMutationInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1043,6 +1065,7 @@ export type InstituteUncheckedUpdateManyInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1082,6 +1105,7 @@ export type InstituteCountOrderByAggregateInput = {
   website?: Prisma.SortOrder
   registrationNo?: Prisma.SortOrder
   receiptFooterNote?: Prisma.SortOrder
+  facultyUpdateWindowHours?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   biometricEnabled?: Prisma.SortOrder
   onboardingStep?: Prisma.SortOrder
@@ -1097,6 +1121,7 @@ export type InstituteCountOrderByAggregateInput = {
 }
 
 export type InstituteAvgOrderByAggregateInput = {
+  facultyUpdateWindowHours?: Prisma.SortOrder
   onboardingStep?: Prisma.SortOrder
   maxAdmins?: Prisma.SortOrder
   maxAccountants?: Prisma.SortOrder
@@ -1120,6 +1145,7 @@ export type InstituteMaxOrderByAggregateInput = {
   website?: Prisma.SortOrder
   registrationNo?: Prisma.SortOrder
   receiptFooterNote?: Prisma.SortOrder
+  facultyUpdateWindowHours?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   biometricEnabled?: Prisma.SortOrder
   onboardingStep?: Prisma.SortOrder
@@ -1149,6 +1175,7 @@ export type InstituteMinOrderByAggregateInput = {
   website?: Prisma.SortOrder
   registrationNo?: Prisma.SortOrder
   receiptFooterNote?: Prisma.SortOrder
+  facultyUpdateWindowHours?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   biometricEnabled?: Prisma.SortOrder
   onboardingStep?: Prisma.SortOrder
@@ -1164,6 +1191,7 @@ export type InstituteMinOrderByAggregateInput = {
 }
 
 export type InstituteSumOrderByAggregateInput = {
+  facultyUpdateWindowHours?: Prisma.SortOrder
   onboardingStep?: Prisma.SortOrder
   maxAdmins?: Prisma.SortOrder
   maxAccountants?: Prisma.SortOrder
@@ -1927,6 +1955,7 @@ export type InstituteCreateWithoutPlanInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -2001,6 +2030,7 @@ export type InstituteUncheckedCreateWithoutPlanInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -2104,6 +2134,7 @@ export type InstituteScalarWhereInput = {
   website?: Prisma.StringNullableFilter<"Institute"> | string | null
   registrationNo?: Prisma.StringNullableFilter<"Institute"> | string | null
   receiptFooterNote?: Prisma.StringNullableFilter<"Institute"> | string | null
+  facultyUpdateWindowHours?: Prisma.IntFilter<"Institute"> | number
   isActive?: Prisma.BoolFilter<"Institute"> | boolean
   biometricEnabled?: Prisma.BoolFilter<"Institute"> | boolean
   onboardingStep?: Prisma.IntFilter<"Institute"> | number
@@ -2131,6 +2162,7 @@ export type InstituteCreateWithoutOrganizationInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -2205,6 +2237,7 @@ export type InstituteUncheckedCreateWithoutOrganizationInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -2303,6 +2336,7 @@ export type InstituteCreateWithoutModulesInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -2378,6 +2412,7 @@ export type InstituteUncheckedCreateWithoutModulesInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -2465,6 +2500,7 @@ export type InstituteUpdateWithoutModulesInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2540,6 +2576,7 @@ export type InstituteUncheckedUpdateWithoutModulesInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2611,6 +2648,7 @@ export type InstituteCreateWithoutUsersInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -2686,6 +2724,7 @@ export type InstituteUncheckedCreateWithoutUsersInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -2773,6 +2812,7 @@ export type InstituteUpdateWithoutUsersInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2848,6 +2888,7 @@ export type InstituteUncheckedUpdateWithoutUsersInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2919,6 +2960,7 @@ export type InstituteCreateWithoutSupportTicketsInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -2994,6 +3036,7 @@ export type InstituteUncheckedCreateWithoutSupportTicketsInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -3081,6 +3124,7 @@ export type InstituteUpdateWithoutSupportTicketsInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3156,6 +3200,7 @@ export type InstituteUncheckedUpdateWithoutSupportTicketsInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3227,6 +3272,7 @@ export type InstituteCreateWithoutEmailConfigInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -3302,6 +3348,7 @@ export type InstituteUncheckedCreateWithoutEmailConfigInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -3389,6 +3436,7 @@ export type InstituteUpdateWithoutEmailConfigInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3464,6 +3512,7 @@ export type InstituteUncheckedUpdateWithoutEmailConfigInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3535,6 +3584,7 @@ export type InstituteCreateWithoutWhatsAppConfigInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -3610,6 +3660,7 @@ export type InstituteUncheckedCreateWithoutWhatsAppConfigInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -3697,6 +3748,7 @@ export type InstituteUpdateWithoutWhatsAppConfigInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3772,6 +3824,7 @@ export type InstituteUncheckedUpdateWithoutWhatsAppConfigInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3843,6 +3896,7 @@ export type InstituteCreateWithoutWhatsAppTemplatesInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -3918,6 +3972,7 @@ export type InstituteUncheckedCreateWithoutWhatsAppTemplatesInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -4005,6 +4060,7 @@ export type InstituteUpdateWithoutWhatsAppTemplatesInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4080,6 +4136,7 @@ export type InstituteUncheckedUpdateWithoutWhatsAppTemplatesInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4151,6 +4208,7 @@ export type InstituteCreateWithoutOutboundMessagesInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -4226,6 +4284,7 @@ export type InstituteUncheckedCreateWithoutOutboundMessagesInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -4313,6 +4372,7 @@ export type InstituteUpdateWithoutOutboundMessagesInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4388,6 +4448,7 @@ export type InstituteUncheckedUpdateWithoutOutboundMessagesInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4459,6 +4520,7 @@ export type InstituteCreateWithoutNotificationsInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -4534,6 +4596,7 @@ export type InstituteUncheckedCreateWithoutNotificationsInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -4621,6 +4684,7 @@ export type InstituteUpdateWithoutNotificationsInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4696,6 +4760,7 @@ export type InstituteUncheckedUpdateWithoutNotificationsInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -4767,6 +4832,7 @@ export type InstituteCreateWithoutRemindersInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -4842,6 +4908,7 @@ export type InstituteUncheckedCreateWithoutRemindersInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -4929,6 +4996,7 @@ export type InstituteUpdateWithoutRemindersInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -5004,6 +5072,7 @@ export type InstituteUncheckedUpdateWithoutRemindersInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -5075,6 +5144,7 @@ export type InstituteCreateWithoutCoursesInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -5150,6 +5220,7 @@ export type InstituteUncheckedCreateWithoutCoursesInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -5237,6 +5308,7 @@ export type InstituteUpdateWithoutCoursesInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -5312,6 +5384,7 @@ export type InstituteUncheckedUpdateWithoutCoursesInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -5383,6 +5456,7 @@ export type InstituteCreateWithoutSubjectsInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -5458,6 +5532,7 @@ export type InstituteUncheckedCreateWithoutSubjectsInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -5545,6 +5620,7 @@ export type InstituteUpdateWithoutSubjectsInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -5620,6 +5696,7 @@ export type InstituteUncheckedUpdateWithoutSubjectsInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -5691,6 +5768,7 @@ export type InstituteCreateWithoutBatchesInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -5766,6 +5844,7 @@ export type InstituteUncheckedCreateWithoutBatchesInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -5853,6 +5932,7 @@ export type InstituteUpdateWithoutBatchesInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -5928,6 +6008,7 @@ export type InstituteUncheckedUpdateWithoutBatchesInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -5999,6 +6080,7 @@ export type InstituteCreateWithoutParentMeetingsInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -6074,6 +6156,7 @@ export type InstituteUncheckedCreateWithoutParentMeetingsInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -6161,6 +6244,7 @@ export type InstituteUpdateWithoutParentMeetingsInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -6236,6 +6320,7 @@ export type InstituteUncheckedUpdateWithoutParentMeetingsInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -6307,6 +6392,7 @@ export type InstituteCreateWithoutEnquiriesInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -6382,6 +6468,7 @@ export type InstituteUncheckedCreateWithoutEnquiriesInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -6469,6 +6556,7 @@ export type InstituteUpdateWithoutEnquiriesInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -6544,6 +6632,7 @@ export type InstituteUncheckedUpdateWithoutEnquiriesInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -6615,6 +6704,7 @@ export type InstituteCreateWithoutStudentsInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -6690,6 +6780,7 @@ export type InstituteUncheckedCreateWithoutStudentsInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -6777,6 +6868,7 @@ export type InstituteUpdateWithoutStudentsInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -6852,6 +6944,7 @@ export type InstituteUncheckedUpdateWithoutStudentsInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -6923,6 +7016,7 @@ export type InstituteCreateWithoutLecturesInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -6998,6 +7092,7 @@ export type InstituteUncheckedCreateWithoutLecturesInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -7085,6 +7180,7 @@ export type InstituteUpdateWithoutLecturesInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -7160,6 +7256,7 @@ export type InstituteUncheckedUpdateWithoutLecturesInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -7231,6 +7328,7 @@ export type InstituteCreateWithoutRoomsInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -7306,6 +7404,7 @@ export type InstituteUncheckedCreateWithoutRoomsInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -7393,6 +7492,7 @@ export type InstituteUpdateWithoutRoomsInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -7468,6 +7568,7 @@ export type InstituteUncheckedUpdateWithoutRoomsInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -7539,6 +7640,7 @@ export type InstituteCreateWithoutTimetableSlotsInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -7614,6 +7716,7 @@ export type InstituteUncheckedCreateWithoutTimetableSlotsInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -7701,6 +7804,7 @@ export type InstituteUpdateWithoutTimetableSlotsInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -7776,6 +7880,7 @@ export type InstituteUncheckedUpdateWithoutTimetableSlotsInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -7847,6 +7952,7 @@ export type InstituteCreateWithoutTestsInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -7922,6 +8028,7 @@ export type InstituteUncheckedCreateWithoutTestsInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -8009,6 +8116,7 @@ export type InstituteUpdateWithoutTestsInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -8084,6 +8192,7 @@ export type InstituteUncheckedUpdateWithoutTestsInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -8155,6 +8264,7 @@ export type InstituteCreateWithoutMessageTemplatesInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -8230,6 +8340,7 @@ export type InstituteUncheckedCreateWithoutMessageTemplatesInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -8317,6 +8428,7 @@ export type InstituteUpdateWithoutMessageTemplatesInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -8392,6 +8504,7 @@ export type InstituteUncheckedUpdateWithoutMessageTemplatesInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -8463,6 +8576,7 @@ export type InstituteCreateWithoutFeeStructuresInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -8538,6 +8652,7 @@ export type InstituteUncheckedCreateWithoutFeeStructuresInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -8625,6 +8740,7 @@ export type InstituteUpdateWithoutFeeStructuresInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -8700,6 +8816,7 @@ export type InstituteUncheckedUpdateWithoutFeeStructuresInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -8771,6 +8888,7 @@ export type InstituteCreateWithoutFeeAccountsInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -8846,6 +8964,7 @@ export type InstituteUncheckedCreateWithoutFeeAccountsInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -8933,6 +9052,7 @@ export type InstituteUpdateWithoutFeeAccountsInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -9008,6 +9128,7 @@ export type InstituteUncheckedUpdateWithoutFeeAccountsInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -9079,6 +9200,7 @@ export type InstituteCreateWithoutPaymentsInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -9154,6 +9276,7 @@ export type InstituteUncheckedCreateWithoutPaymentsInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -9241,6 +9364,7 @@ export type InstituteUpdateWithoutPaymentsInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -9316,6 +9440,7 @@ export type InstituteUncheckedUpdateWithoutPaymentsInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -9387,6 +9512,7 @@ export type InstituteCreateWithoutPaymentConfigInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -9462,6 +9588,7 @@ export type InstituteUncheckedCreateWithoutPaymentConfigInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -9549,6 +9676,7 @@ export type InstituteUpdateWithoutPaymentConfigInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -9624,6 +9752,7 @@ export type InstituteUncheckedUpdateWithoutPaymentConfigInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -9695,6 +9824,7 @@ export type InstituteCreateWithoutPaymentProofsInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -9770,6 +9900,7 @@ export type InstituteUncheckedCreateWithoutPaymentProofsInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -9857,6 +9988,7 @@ export type InstituteUpdateWithoutPaymentProofsInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -9932,6 +10064,7 @@ export type InstituteUncheckedUpdateWithoutPaymentProofsInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -10003,6 +10136,7 @@ export type InstituteCreateWithoutSalaryProfilesInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -10078,6 +10212,7 @@ export type InstituteUncheckedCreateWithoutSalaryProfilesInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -10165,6 +10300,7 @@ export type InstituteUpdateWithoutSalaryProfilesInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -10240,6 +10376,7 @@ export type InstituteUncheckedUpdateWithoutSalaryProfilesInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -10311,6 +10448,7 @@ export type InstituteCreateWithoutPayrollPaymentsInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -10386,6 +10524,7 @@ export type InstituteUncheckedCreateWithoutPayrollPaymentsInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -10473,6 +10612,7 @@ export type InstituteUpdateWithoutPayrollPaymentsInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -10548,6 +10688,7 @@ export type InstituteUncheckedUpdateWithoutPayrollPaymentsInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -10619,6 +10760,7 @@ export type InstituteCreateWithoutPayrollRunsInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -10694,6 +10836,7 @@ export type InstituteUncheckedCreateWithoutPayrollRunsInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -10781,6 +10924,7 @@ export type InstituteUpdateWithoutPayrollRunsInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -10856,6 +11000,7 @@ export type InstituteUncheckedUpdateWithoutPayrollRunsInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -10927,6 +11072,7 @@ export type InstituteCreateWithoutExpenseCategoriesInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -11002,6 +11148,7 @@ export type InstituteUncheckedCreateWithoutExpenseCategoriesInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -11089,6 +11236,7 @@ export type InstituteUpdateWithoutExpenseCategoriesInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -11164,6 +11312,7 @@ export type InstituteUncheckedUpdateWithoutExpenseCategoriesInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -11235,6 +11384,7 @@ export type InstituteCreateWithoutEventsInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -11310,6 +11460,7 @@ export type InstituteUncheckedCreateWithoutEventsInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -11397,6 +11548,7 @@ export type InstituteUpdateWithoutEventsInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -11472,6 +11624,7 @@ export type InstituteUncheckedUpdateWithoutEventsInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -11543,6 +11696,7 @@ export type InstituteCreateWithoutExpensesInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -11618,6 +11772,7 @@ export type InstituteUncheckedCreateWithoutExpensesInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -11705,6 +11860,7 @@ export type InstituteUpdateWithoutExpensesInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -11780,6 +11936,7 @@ export type InstituteUncheckedUpdateWithoutExpensesInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -11851,6 +12008,7 @@ export type InstituteCreateWithoutFinanceEntriesInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -11926,6 +12084,7 @@ export type InstituteUncheckedCreateWithoutFinanceEntriesInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -12013,6 +12172,7 @@ export type InstituteUpdateWithoutFinanceEntriesInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -12088,6 +12248,7 @@ export type InstituteUncheckedUpdateWithoutFinanceEntriesInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -12159,6 +12320,7 @@ export type InstituteCreateWithoutDistributionItemsInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -12234,6 +12396,7 @@ export type InstituteUncheckedCreateWithoutDistributionItemsInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -12321,6 +12484,7 @@ export type InstituteUpdateWithoutDistributionItemsInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -12396,6 +12560,7 @@ export type InstituteUncheckedUpdateWithoutDistributionItemsInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -12467,6 +12632,7 @@ export type InstituteCreateWithoutLeaveRequestsInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -12542,6 +12708,7 @@ export type InstituteUncheckedCreateWithoutLeaveRequestsInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -12629,6 +12796,7 @@ export type InstituteUpdateWithoutLeaveRequestsInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -12704,6 +12872,7 @@ export type InstituteUncheckedUpdateWithoutLeaveRequestsInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -12775,6 +12944,7 @@ export type InstituteCreateWithoutSuspensionsInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -12850,6 +13020,7 @@ export type InstituteUncheckedCreateWithoutSuspensionsInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -12937,6 +13108,7 @@ export type InstituteUpdateWithoutSuspensionsInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -13012,6 +13184,7 @@ export type InstituteUncheckedUpdateWithoutSuspensionsInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -13083,6 +13256,7 @@ export type InstituteCreateWithoutMaintenanceWindowsInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -13158,6 +13332,7 @@ export type InstituteUncheckedCreateWithoutMaintenanceWindowsInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -13245,6 +13420,7 @@ export type InstituteUpdateWithoutMaintenanceWindowsInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -13320,6 +13496,7 @@ export type InstituteUncheckedUpdateWithoutMaintenanceWindowsInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -13391,6 +13568,7 @@ export type InstituteCreateWithoutStudyResourcesInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -13466,6 +13644,7 @@ export type InstituteUncheckedCreateWithoutStudyResourcesInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -13553,6 +13732,7 @@ export type InstituteUpdateWithoutStudyResourcesInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -13628,6 +13808,7 @@ export type InstituteUncheckedUpdateWithoutStudyResourcesInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -13699,6 +13880,7 @@ export type InstituteCreateWithoutFaceConfigInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -13774,6 +13956,7 @@ export type InstituteUncheckedCreateWithoutFaceConfigInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -13861,6 +14044,7 @@ export type InstituteUpdateWithoutFaceConfigInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -13936,6 +14120,7 @@ export type InstituteUncheckedUpdateWithoutFaceConfigInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -14007,6 +14192,7 @@ export type InstituteCreateWithoutFaceTemplatesInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -14082,6 +14268,7 @@ export type InstituteUncheckedCreateWithoutFaceTemplatesInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -14169,6 +14356,7 @@ export type InstituteUpdateWithoutFaceTemplatesInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -14244,6 +14432,7 @@ export type InstituteUncheckedUpdateWithoutFaceTemplatesInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -14315,6 +14504,7 @@ export type InstituteCreateWithoutFaceEnrollmentsInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -14390,6 +14580,7 @@ export type InstituteUncheckedCreateWithoutFaceEnrollmentsInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -14477,6 +14668,7 @@ export type InstituteUpdateWithoutFaceEnrollmentsInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -14552,6 +14744,7 @@ export type InstituteUncheckedUpdateWithoutFaceEnrollmentsInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -14623,6 +14816,7 @@ export type InstituteCreateWithoutKioskDevicesInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -14698,6 +14892,7 @@ export type InstituteUncheckedCreateWithoutKioskDevicesInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -14785,6 +14980,7 @@ export type InstituteUpdateWithoutKioskDevicesInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -14860,6 +15056,7 @@ export type InstituteUncheckedUpdateWithoutKioskDevicesInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -14931,6 +15128,7 @@ export type InstituteCreateWithoutFaceChecksInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -15006,6 +15204,7 @@ export type InstituteUncheckedCreateWithoutFaceChecksInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -15093,6 +15292,7 @@ export type InstituteUpdateWithoutFaceChecksInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -15168,6 +15368,7 @@ export type InstituteUncheckedUpdateWithoutFaceChecksInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -15239,6 +15440,7 @@ export type InstituteCreateWithoutFaceConsentsInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -15314,6 +15516,7 @@ export type InstituteUncheckedCreateWithoutFaceConsentsInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -15401,6 +15604,7 @@ export type InstituteUpdateWithoutFaceConsentsInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -15476,6 +15680,7 @@ export type InstituteUncheckedUpdateWithoutFaceConsentsInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -15547,6 +15752,7 @@ export type InstituteCreateWithoutGeofencesInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -15622,6 +15828,7 @@ export type InstituteUncheckedCreateWithoutGeofencesInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -15709,6 +15916,7 @@ export type InstituteUpdateWithoutGeofencesInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -15784,6 +15992,7 @@ export type InstituteUncheckedUpdateWithoutGeofencesInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -15855,6 +16064,7 @@ export type InstituteCreateWithoutFeedbackInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -15930,6 +16140,7 @@ export type InstituteUncheckedCreateWithoutFeedbackInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -16017,6 +16228,7 @@ export type InstituteUpdateWithoutFeedbackInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -16092,6 +16304,7 @@ export type InstituteUncheckedUpdateWithoutFeedbackInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -16164,6 +16377,7 @@ export type InstituteCreateManyPlanInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -16191,6 +16405,7 @@ export type InstituteUpdateWithoutPlanInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -16265,6 +16480,7 @@ export type InstituteUncheckedUpdateWithoutPlanInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -16338,6 +16554,7 @@ export type InstituteUncheckedUpdateManyWithoutPlanInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -16366,6 +16583,7 @@ export type InstituteCreateManyOrganizationInput = {
   website?: string | null
   registrationNo?: string | null
   receiptFooterNote?: string | null
+  facultyUpdateWindowHours?: number
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: number
@@ -16393,6 +16611,7 @@ export type InstituteUpdateWithoutOrganizationInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -16467,6 +16686,7 @@ export type InstituteUncheckedUpdateWithoutOrganizationInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -16540,6 +16760,7 @@ export type InstituteUncheckedUpdateManyWithoutOrganizationInput = {
   website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   receiptFooterNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facultyUpdateWindowHours?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   biometricEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   onboardingStep?: Prisma.IntFieldUpdateOperationsInput | number
@@ -16960,6 +17181,7 @@ export type InstituteSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   website?: boolean
   registrationNo?: boolean
   receiptFooterNote?: boolean
+  facultyUpdateWindowHours?: boolean
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: boolean
@@ -17037,6 +17259,7 @@ export type InstituteSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   website?: boolean
   registrationNo?: boolean
   receiptFooterNote?: boolean
+  facultyUpdateWindowHours?: boolean
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: boolean
@@ -17068,6 +17291,7 @@ export type InstituteSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   website?: boolean
   registrationNo?: boolean
   receiptFooterNote?: boolean
+  facultyUpdateWindowHours?: boolean
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: boolean
@@ -17099,6 +17323,7 @@ export type InstituteSelectScalar = {
   website?: boolean
   registrationNo?: boolean
   receiptFooterNote?: boolean
+  facultyUpdateWindowHours?: boolean
   isActive?: boolean
   biometricEnabled?: boolean
   onboardingStep?: boolean
@@ -17113,7 +17338,7 @@ export type InstituteSelectScalar = {
   planLimitsSetAt?: boolean
 }
 
-export type InstituteOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "planId" | "code" | "name" | "email" | "phone" | "address" | "city" | "state" | "logoDataUrl" | "website" | "registrationNo" | "receiptFooterNote" | "isActive" | "biometricEnabled" | "onboardingStep" | "onboardingDone" | "createdAt" | "updatedAt" | "maxAdmins" | "maxAccountants" | "maxFaculty" | "maxReception" | "maxStudents" | "planLimitsSetAt", ExtArgs["result"]["institute"]>
+export type InstituteOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "planId" | "code" | "name" | "email" | "phone" | "address" | "city" | "state" | "logoDataUrl" | "website" | "registrationNo" | "receiptFooterNote" | "facultyUpdateWindowHours" | "isActive" | "biometricEnabled" | "onboardingStep" | "onboardingDone" | "createdAt" | "updatedAt" | "maxAdmins" | "maxAccountants" | "maxFaculty" | "maxReception" | "maxStudents" | "planLimitsSetAt", ExtArgs["result"]["institute"]>
 export type InstituteInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   plan?: boolean | Prisma.Institute$planArgs<ExtArgs>
@@ -17250,6 +17475,10 @@ export type $InstitutePayload<ExtArgs extends runtime.Types.Extensions.InternalA
      * Free text printed at the bottom of every receipt (terms, refund policy).
      */
     receiptFooterNote: string | null
+    /**
+     * How long (in hours) faculty are allowed to modify lecture details or mark attendance after a lecture ends. Default is 48 hours.
+     */
+    facultyUpdateWindowHours: number
     isActive: boolean
     biometricEnabled: boolean
     onboardingStep: number
@@ -17763,6 +17992,7 @@ export interface InstituteFieldRefs {
   readonly website: Prisma.FieldRef<"Institute", 'String'>
   readonly registrationNo: Prisma.FieldRef<"Institute", 'String'>
   readonly receiptFooterNote: Prisma.FieldRef<"Institute", 'String'>
+  readonly facultyUpdateWindowHours: Prisma.FieldRef<"Institute", 'Int'>
   readonly isActive: Prisma.FieldRef<"Institute", 'Boolean'>
   readonly biometricEnabled: Prisma.FieldRef<"Institute", 'Boolean'>
   readonly onboardingStep: Prisma.FieldRef<"Institute", 'Int'>

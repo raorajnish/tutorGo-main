@@ -192,6 +192,7 @@ export const InstituteScalarFieldEnum = {
   website: 'website',
   registrationNo: 'registrationNo',
   receiptFooterNote: 'receiptFooterNote',
+  facultyUpdateWindowHours: 'facultyUpdateWindowHours',
   isActive: 'isActive',
   biometricEnabled: 'biometricEnabled',
   onboardingStep: 'onboardingStep',

@@ -31,6 +31,7 @@ export interface OwnedInstituteSummary {
   onboardingDone: boolean;
   activeModules: ModuleCode[];
   logoDataUrl?: string | null;
+  facultyUpdateWindowHours?: number;
 }
 
 export interface CurrentInstitute {
@@ -44,6 +45,7 @@ export interface CurrentInstitute {
   onboardingDone: boolean;
   activeModules: ModuleCode[];
   logoDataUrl?: string | null;
+  facultyUpdateWindowHours?: number;
 }
 
 /// A maintenance window worth telling the current user about — either
@@ -509,6 +511,7 @@ export interface InstituteProfile {
   registrationNo: string | null;
   logoDataUrl: string | null;
   receiptFooterNote: string | null;
+  facultyUpdateWindowHours?: number;
   planName: string | null;
   isActive: boolean;
   biometricEnabled: boolean;

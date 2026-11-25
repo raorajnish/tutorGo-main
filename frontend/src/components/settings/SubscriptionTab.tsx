@@ -30,7 +30,7 @@ export function SubscriptionTab() {
   const { plan } = data;
 
   return (
-    <div className="max-w-2xl space-y-6">
+    <div className="w-full space-y-6">
       <div className="rounded-xl border border-border bg-card p-5 shadow-(--shadow-card)">
         <div className="flex items-center justify-between">
           <div>
@@ -41,24 +41,24 @@ export function SubscriptionTab() {
         </div>
       </div>
 
-      <div>
-        <p className="mb-3 text-sm font-medium text-foreground">Team headcount</p>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="rounded-xl border border-border bg-card p-5 space-y-4 shadow-(--shadow-card)">
+        <p className="text-sm font-semibold text-foreground">Team headcount</p>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {CAPPED_ROLES.map((role) => {
             const limit = plan.limits[role];
             const pct = limit.max > 0 ? Math.min(100, Math.round((limit.used / limit.max) * 100)) : 0;
             const atLimit = limit.used >= limit.max;
             return (
-              <div key={role} className="rounded-md border border-border p-3">
-                <div className="mb-1.5 flex items-center justify-between text-sm">
+              <div key={role} className="rounded-lg border border-border p-3.5 bg-background/50">
+                <div className="mb-2 flex items-center justify-between text-sm">
                   <span className="font-medium text-foreground">{CAPPED_ROLE_LABELS[role]}</span>
-                  <span className={atLimit ? "text-warning" : "text-muted-foreground"}>
+                  <span className={atLimit ? "text-warning font-medium" : "text-muted-foreground"}>
                     {limit.used} / {limit.max}
                   </span>
                 </div>
                 <div className="h-2 overflow-hidden rounded-full bg-muted">
                   <div
-                    className={`h-full rounded-full ${atLimit ? "bg-warning" : "bg-primary"}`}
+                    className={`h-full rounded-full transition-all ${atLimit ? "bg-warning" : "bg-primary"}`}
                     style={{ width: `${pct}%` }}
                   />
                 </div>

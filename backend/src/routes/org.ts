@@ -45,6 +45,7 @@ orgRouter.get("/", async (req, res, next) => {
       registrationNo: institute.registrationNo,
       logoDataUrl: institute.logoDataUrl,
       receiptFooterNote: institute.receiptFooterNote,
+      facultyUpdateWindowHours: institute.facultyUpdateWindowHours ?? 48,
       planName: institute.plan?.name ?? null,
       isActive: institute.isActive,
       biometricEnabled: institute.biometricEnabled,
@@ -69,6 +70,7 @@ const updateProfileSchema = z.object({
   website: z.string().max(200).nullable().optional(),
   registrationNo: z.string().max(60).nullable().optional(),
   receiptFooterNote: z.string().max(400).nullable().optional(),
+  facultyUpdateWindowHours: z.coerce.number().int().min(1, "Window must be at least 1 hour").max(720, "Window cannot exceed 720 hours (30 days)").optional(),
   // Client downsizes to ~320px first (Express JSON body limit is 100kb); cap guards the DB row and public pages.
   logoDataUrl: z
     .string()

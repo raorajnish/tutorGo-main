@@ -131,6 +131,7 @@ async function loadCurrentInstitute(instituteId: string | null) {
     onboardingDone: institute.onboardingDone,
     activeModules: institute.modules.map((m) => m.module.code),
     logoDataUrl: institute.logoDataUrl ?? null,
+    facultyUpdateWindowHours: institute.facultyUpdateWindowHours ?? 48,
   };
 }
 

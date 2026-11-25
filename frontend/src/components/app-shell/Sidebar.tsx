@@ -305,12 +305,24 @@ export function Sidebar({ role, instituteName, workspaceLabel, instituteLogoUrl,
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="flex h-16 items-center justify-between gap-2 px-5">
-          <div className="flex min-w-0 items-center gap-2">
-            <Image src="/icons/icon-512.png" alt="TutorGO" width={28} height={28} className="h-7 w-7 rounded-lg shrink-0 object-contain" />
-            <span className="font-display truncate text-lg font-bold text-foreground">TutorGO</span>
-            <span className="text-accent">.</span>
-          </div>
+        <div className="flex h-16 items-center justify-between gap-2 px-4">
+          {(instituteName || workspaceLabel) ? (
+            <div className="flex min-w-0 flex-1 items-center gap-2.5">
+              <InstituteAvatar name={instituteName ?? workspaceLabel} logoUrl={instituteLogoUrl} />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold text-foreground">{instituteName ?? workspaceLabel}</p>
+                {instituteName && workspaceLabel && (
+                  <p className="truncate text-xs text-muted-foreground">{workspaceLabel}</p>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="flex min-w-0 items-center gap-2">
+              <Image src="/icons/icon-512.png" alt="TutorGO" width={28} height={28} className="h-7 w-7 rounded-lg shrink-0 object-contain" />
+              <span className="font-display truncate text-lg font-bold text-foreground">TutorGO</span>
+              <span className="text-accent">.</span>
+            </div>
+          )}
 
           <button
             type="button"
@@ -357,19 +369,15 @@ export function Sidebar({ role, instituteName, workspaceLabel, instituteLogoUrl,
           ))}
         </nav>
 
-        {(instituteName || workspaceLabel) && (
-          <div className="border-t border-border bg-linear-to-t from-accent/10 to-transparent p-3">
-            <div className="flex items-center gap-2.5 px-1 py-1">
-              <InstituteAvatar name={instituteName ?? workspaceLabel} logoUrl={instituteLogoUrl} />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-foreground">{instituteName ?? workspaceLabel}</p>
-                {instituteName && workspaceLabel && (
-                  <p className="truncate text-xs text-muted-foreground">{workspaceLabel}</p>
-                )}
-              </div>
+        <div className="border-t border-border bg-linear-to-t from-accent/10 to-transparent p-3">
+          <div className="flex items-center gap-2.5 px-2 py-1">
+            <Image src="/icons/icon-512.png" alt="TutorGO" width={24} height={24} className="h-6 w-6 rounded-lg shrink-0 object-contain" />
+            <div className="min-w-0 flex-1">
+              <span className="font-display truncate text-sm font-bold text-foreground">TutorGO</span>
+              <span className="text-accent font-bold">.</span>
             </div>
           </div>
-        )}
+        </div>
       </aside>
     </>
   );

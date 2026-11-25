@@ -917,6 +917,19 @@ faceRouter.post("/verify", requireRoles("FACULTY"), verifyLimiter, upload.array(
 const setPinSchema = z.object({
   facultyId: z.string().optional(),
   pin: z.string().regex(/^\d{4,8}$/, "PIN must be between 4 and 8 digits"),
+  password: z.string().optional(),
+});
+
+faceRouter.get("/attendance-pin", requireRoles("OWNER", "ADMIN", "FACULTY"), async (req, res, next) => {
+  try {
+    const userRecord = await prisma.user.findUnique({
+      where: { id: req.user!.id },
+      select: { attendancePinHash: true },
+    });
+    res.json({ hasPin: !!userRecord?.attendancePinHash });
+  } catch (err) {
+    next(err);
+  }
 });
 
 faceRouter.post("/attendance-pin", requireRoles("OWNER", "ADMIN", "FACULTY"), validateBody(setPinSchema), async (req, res, next) => {
@@ -925,17 +938,34 @@ faceRouter.post("/attendance-pin", requireRoles("OWNER", "ADMIN", "FACULTY"), va
     const body = req.body as z.infer<typeof setPinSchema>;
     let targetUserId = req.user!.id;
 
-    if (req.user!.role === "FACULTY") {
-      targetUserId = req.user!.id;
-    } else {
-      if (!body.facultyId) throw ApiError.badRequest("facultyId is required for admin PIN updates");
+    if (body.facultyId && body.facultyId !== req.user!.id) {
+      if (req.user!.role !== "OWNER" && req.user!.role !== "ADMIN") {
+        throw ApiError.forbidden("Only admins can set a PIN for another user");
+      }
       targetUserId = body.facultyId;
+    } else {
+      // Setting own PIN — faculty must confirm with their account password
+      if (req.user!.role === "FACULTY" || body.password) {
+        if (!body.password) {
+          throw ApiError.badRequest("Account password is required to set or change your attendance PIN.", "PASSWORD_REQUIRED");
+        }
+        const selfUser = await prisma.user.findUnique({
+          where: { id: req.user!.id },
+          select: { passwordHash: true },
+        });
+        if (!selfUser) throw ApiError.unauthorized("User not found");
+        const ok = await verifyPassword(body.password, selfUser.passwordHash);
+        if (!ok) {
+          throw ApiError.badRequest("Incorrect account password.", "INVALID_PASSWORD");
+        }
+      }
+      targetUserId = req.user!.id;
     }
 
     const targetUser = await prisma.user.findFirst({
-      where: { id: targetUserId, instituteId, role: "FACULTY", isActive: true },
+      where: { id: targetUserId, instituteId, isActive: true },
     });
-    if (!targetUser) throw ApiError.notFound("Faculty member not found");
+    if (!targetUser) throw ApiError.notFound("User not found");
 
     const hash = await hashPassword(body.pin);
     await prisma.user.update({

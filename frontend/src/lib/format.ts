@@ -75,11 +75,28 @@ export function fmtTime12(hhmm: string): string {
   return `${hour12}:${String(m).padStart(2, "0")} ${period}`;
 }
 
-/** Checks if the faculty attendance marking window (which closes at the end of the next day) has passed. */
-export function isFacultyWindowExpired(lectureDateIso: string, today: string = todayInput()): boolean {
+/** Checks if the faculty attendance marking / lecture update window has passed.
+ * Default is 48 hours after the lecture end time.
+ */
+export function isFacultyWindowExpired(
+  lectureDateIso: string,
+  endTimeHhmm?: string | null,
+  windowHours: number = 48,
+  now: Date = new Date()
+): boolean {
   if (!lectureDateIso) return false;
   const [y, m, d] = lectureDateIso.slice(0, 10).split("-").map(Number);
-  const nextDayDt = new Date(y, m - 1, d + 1);
-  const nextDay = `${nextDayDt.getFullYear()}-${String(nextDayDt.getMonth() + 1).padStart(2, "0")}-${String(nextDayDt.getDate()).padStart(2, "0")}`;
-  return today > nextDay;
+  let h = 23;
+  let min = 59;
+  if (endTimeHhmm && endTimeHhmm.includes(":")) {
+    const parts = endTimeHhmm.split(":").map(Number);
+    if (!isNaN(parts[0]) && !isNaN(parts[1])) {
+      h = parts[0];
+      min = parts[1];
+    }
+  }
+  // Convert IST wall clock (UTC+5:30) to UTC epoch ms
+  const endMs = Date.UTC(y, m - 1, d, h, min) - 5.5 * 60 * 60 * 1000;
+  const windowMs = windowHours * 60 * 60 * 1000;
+  return now.getTime() > endMs + windowMs;
 }

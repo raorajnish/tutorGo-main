@@ -219,6 +219,8 @@ model Institute {
   registrationNo   String?
   /// Free text printed at the bottom of every receipt (terms, refund policy).
   receiptFooterNote String?
+  /// How long (in hours) faculty are allowed to modify lecture details or mark attendance after a lecture ends. Default is 48 hours.
+  facultyUpdateWindowHours Int @default(48)
   isActive         Boolean  @default(true)
   biometricEnabled Boolean  @default(false)
   onboardingStep   Int      @default(0)
