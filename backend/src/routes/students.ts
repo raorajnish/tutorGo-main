@@ -10,6 +10,7 @@ import { authenticate, requireInstitute, requireModule, requireRoles } from "../
 import { validateBody } from "../middleware/validate.js";
 import { auditLog } from "../services/audit.js";
 import { money } from "../lib/money.js";
+import { computeAccountTotals } from "../lib/feeMath.js";
 import { nextStudentCode } from "../services/studentCode.js";
 import { createDistributionReceiptsForNewStudent } from "../services/distributionSync.js";
 import { toCsv } from "../lib/csv.js";
@@ -29,13 +30,7 @@ async function loadFeeAccountSummary(studentId: string) {
   });
   if (!account) return null;
 
-  const totalDue = account.installments.reduce((sum, i) => sum.plus(i.amount), new Prisma.Decimal(0));
-  const totalPaid = account.installments.reduce((sum, i) => sum.plus(i.paidAmount), new Prisma.Decimal(0));
-  const totalWaived = account.installments.reduce(
-    (sum, i) => (i.waived ? sum.plus(i.amount.minus(i.paidAmount)) : sum),
-    new Prisma.Decimal(0)
-  );
-  const balance = totalDue.minus(totalPaid).minus(totalWaived);
+  const { totalDue, totalPaid, balance } = computeAccountTotals(account.installments);
 
   return {
     planType: account.planType,

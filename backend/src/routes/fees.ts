@@ -9,8 +9,8 @@ import { nextReceiptNumber } from "../services/receiptNumber.js";
 import { money } from "../lib/money.js";
 import { loadUserRefs } from "../lib/userRefs.js";
 import { auditLog } from "../services/audit.js";
-import { todayDateOnly } from "../lib/dateOnly.js";
-import { computeFinalFee } from "../lib/feeMath.js";
+import { toDateOnly, todayDateOnly } from "../lib/dateOnly.js";
+import { computeAccountTotals, computeFinalFee, nonNegativeMoneySchema, positiveMoneySchema } from "../lib/feeMath.js";
 import { newPublicToken } from "../lib/receiptPayload.js";
 import { sendMail } from "../services/mailer.js";
 import { receiptEmailHtml } from "../lib/emailTemplates.js";
@@ -142,7 +142,7 @@ async function loadFeeAccount(studentId: string, instituteId: string) {
  * lock is held, which is what makes the re-checks meaningful rather than
  * decorative.
  */
-async function withFeeAccountLock<T>(
+export async function withFeeAccountLock<T>(
   accountId: string,
   fn: (tx: Prisma.TransactionClient) => Promise<T>
 ): Promise<T> {
@@ -152,12 +152,11 @@ async function withFeeAccountLock<T>(
   });
 }
 
-function accountTotals(installments: { amount: Prisma.Decimal; paidAmount: Prisma.Decimal; waived: boolean }[]) {
-  const totalDue = installments.reduce((sum, i) => sum.plus(i.amount), new Prisma.Decimal(0));
-  const totalPaid = installments.reduce((sum, i) => sum.plus(i.paidAmount), new Prisma.Decimal(0));
-  const totalWaived = installments.reduce((sum, i) => (i.waived ? sum.plus(i.amount.minus(i.paidAmount)) : sum), new Prisma.Decimal(0));
-  const balance = totalDue.minus(totalPaid).minus(totalWaived);
-  return { totalDue, totalPaid, totalWaived, balance };
+function parseDateQuery(raw: unknown, label: string): Date | undefined {
+  if (typeof raw !== "string" || !raw.trim()) return undefined;
+  const d = new Date(raw);
+  if (Number.isNaN(d.getTime())) throw ApiError.badRequest(`Invalid ${label} date`);
+  return toDateOnly(d);
 }
 
 // ---------------------------------------------------------------------------
@@ -224,21 +223,24 @@ export async function resequenceInstallments(
  * tops the installment list back up to at least 2 future rows whenever it's
  * read, so a still-active account always shows the "next couple of months"
  * without needing a background scheduler. */
-async function ensureRecurringInstallments(account: {
-  id: string;
-  status: string;
-  monthlyAmount: Prisma.Decimal | null;
-  billingDay: number | null;
-}) {
+async function ensureRecurringInstallments(
+  tx: Prisma.TransactionClient,
+  account: {
+    id: string;
+    status: string;
+    monthlyAmount: Prisma.Decimal | null;
+    billingDay: number | null;
+  }
+) {
   if (account.status !== "ACTIVE" || !account.monthlyAmount || !account.billingDay) return;
 
   const today = todayDateOnly();
-  const existing = await prisma.feeInstallment.findMany({
+  const existing = await tx.feeInstallment.findMany({
     where: { feeAccountId: account.id },
     orderBy: { seq: "desc" },
     take: 1,
   });
-  const future = await prisma.feeInstallment.count({ where: { feeAccountId: account.id, dueDate: { gte: today } } });
+  const future = await tx.feeInstallment.count({ where: { feeAccountId: account.id, dueDate: { gte: today } } });
   if (future >= 2 || existing.length === 0) return;
 
   const last = existing[0]!;
@@ -253,7 +255,7 @@ async function ensureRecurringInstallments(account: {
   }
 
   if (toCreate.length > 0) {
-    await prisma.feeInstallment.createMany({ data: toCreate });
+    await tx.feeInstallment.createMany({ data: toCreate });
   }
 }
 
@@ -262,7 +264,7 @@ async function ensureRecurringInstallments(account: {
 // ---------------------------------------------------------------------------
 
 const installmentOverrideSchema = z
-  .array(z.object({ dueDate: z.coerce.date(), amount: z.number().positive() }))
+  .array(z.object({ dueDate: z.coerce.date(), amount: positiveMoneySchema() }))
   .min(1, "At least one installment is required");
 
 const createAccountSchema = z
@@ -270,13 +272,13 @@ const createAccountSchema = z
     studentId: z.string().min(1, "Student is required"),
     feeStructureId: z.string().optional(),
     planType: z.enum(["ONE_TIME", "RECURRING"]).optional(),
-    courseFee: z.number().nonnegative().optional(),
-    discount: z.number().nonnegative().optional(),
+    courseFee: nonNegativeMoneySchema().optional(),
+    discount: nonNegativeMoneySchema().optional(),
     discountType: z.enum(["FLAT", "PERCENT"]).optional(),
     installmentCount: z.number().int().positive().optional(),
     firstDueDate: z.coerce.date().optional(),
     installments: installmentOverrideSchema.optional(),
-    monthlyAmount: z.number().nonnegative().optional(),
+    monthlyAmount: nonNegativeMoneySchema().optional(),
     billingDay: z.number().int().min(1).max(28).optional(),
     startDate: z.coerce.date().optional(),
     /// SUBJECT_WISE only: which of the structure's priced subjects this
@@ -388,11 +390,11 @@ feesRouter.post("/accounts", requireRoles(...MANAGE_ROLES), validateBody(createA
 
     const account = await prisma.$transaction(async (tx) => {
       if (planType === "ONE_TIME") {
-        const courseFeeInput =
-          subjectSelection?.courseFee ?? body.courseFee ?? (structure?.courseFee ? Number(structure.courseFee) : undefined);
-        if (courseFeeInput === undefined) throw ApiError.badRequest("Course fee is required");
+        const courseFee =
+          subjectSelection?.courseFee ??
+          (body.courseFee !== undefined ? new Prisma.Decimal(body.courseFee) : structure?.courseFee ?? undefined);
+        if (courseFee === undefined) throw ApiError.badRequest("Course fee is required");
 
-        const courseFee = new Prisma.Decimal(courseFeeInput);
         const discount = new Prisma.Decimal(body.discount ?? 0);
         const discountType = body.discountType ?? "FLAT";
         const finalFee = computeFinalFee(courseFee, discount, discountType);
@@ -469,14 +471,13 @@ feesRouter.post("/accounts", requireRoles(...MANAGE_ROLES), validateBody(createA
       }
 
       // RECURRING
-      const monthlyAmountInput = body.monthlyAmount ?? (structure?.monthlyAmount ? Number(structure.monthlyAmount) : undefined);
+      const monthlyAmount =
+        body.monthlyAmount !== undefined ? new Prisma.Decimal(body.monthlyAmount) : structure?.monthlyAmount ?? undefined;
       const billingDay = body.billingDay ?? structure?.billingDay ?? undefined;
       const startDate = body.startDate;
-      if (monthlyAmountInput === undefined) throw ApiError.badRequest("Monthly amount is required");
+      if (monthlyAmount === undefined) throw ApiError.badRequest("Monthly amount is required");
       if (!billingDay) throw ApiError.badRequest("Billing day is required");
       if (!startDate) throw ApiError.badRequest("Start date is required");
-
-      const monthlyAmount = new Prisma.Decimal(monthlyAmountInput);
 
       const created = await tx.feeAccount.create({
         data: {
@@ -501,6 +502,16 @@ feesRouter.post("/accounts", requireRoles(...MANAGE_ROLES), validateBody(createA
       await tx.feeInstallment.createMany({ data: rows });
 
       return created;
+    });
+
+    await auditLog({
+      action: "FEE_ACCOUNT_CREATED",
+      instituteId,
+      organizationId: req.user!.organizationId,
+      userId: req.user!.id,
+      targetType: "FeeAccount",
+      targetId: account.id,
+      metadata: { studentId: body.studentId, planType: account.planType },
     });
 
     res.status(201).json({ id: account.id });
@@ -530,18 +541,28 @@ feesRouter.get("/accounts/:studentId", requireRoles(...READ_ROLES), async (req, 
       return res.json({ student, account: null });
     }
 
-    await ensureRecurringInstallments(account);
-
     let installments = await prisma.feeInstallment.findMany({
       where: { feeAccountId: account.id },
       orderBy: { seq: "asc" },
     });
 
-    if (installments.some((inst, idx) => inst.seq !== idx + 1)) {
-      await resequenceInstallments(prisma, account.id);
-      installments = await prisma.feeInstallment.findMany({
-        where: { feeAccountId: account.id },
-        orderBy: { seq: "asc" },
+    const today = todayDateOnly();
+    const needsRecurring =
+      account.status === "ACTIVE" &&
+      !!account.monthlyAmount &&
+      !!account.billingDay &&
+      installments.length > 0 &&
+      installments.filter((i) => i.dueDate >= today).length < 2;
+    const needsResequence = installments.some((inst, idx) => inst.seq !== idx + 1);
+
+    if (needsRecurring || needsResequence) {
+      installments = await withFeeAccountLock(account.id, async (tx) => {
+        await ensureRecurringInstallments(tx, account);
+        await resequenceInstallments(tx, account.id);
+        return tx.feeInstallment.findMany({
+          where: { feeAccountId: account.id },
+          orderBy: { seq: "asc" },
+        });
       });
     }
 
@@ -552,7 +573,7 @@ feesRouter.get("/accounts/:studentId", requireRoles(...READ_ROLES), async (req, 
     });
     const userRefs = await loadUserRefs(payments.flatMap((p) => [p.createdByUserId, p.voidedByUserId]));
 
-    const { totalDue, totalPaid, totalWaived, balance } = accountTotals(installments);
+    const { totalDue, totalPaid, totalWaived, balance } = computeAccountTotals(installments);
 
     res.json({
       student,
@@ -595,6 +616,15 @@ feesRouter.post("/accounts/:studentId/close", requireRoles(...MANAGE_ROLES), asy
     if (account.planType !== "RECURRING") throw ApiError.badRequest("Only recurring fee accounts can be closed");
 
     await prisma.feeAccount.update({ where: { id: account.id }, data: { status: "CLOSED" } });
+    await auditLog({
+      action: "FEE_ACCOUNT_CLOSED",
+      instituteId,
+      organizationId: req.user!.organizationId,
+      userId: req.user!.id,
+      targetType: "FeeAccount",
+      targetId: account.id,
+      metadata: { studentId: account.studentId },
+    });
     res.status(204).send();
   } catch (err) {
     next(err);
@@ -649,6 +679,16 @@ feesRouter.patch(
         return moved;
       });
 
+      await auditLog({
+        action: "INSTALLMENT_RESCHEDULED",
+        instituteId,
+        organizationId: req.user!.organizationId,
+        userId: req.user!.id,
+        targetType: "FeeInstallment",
+        targetId: updated.id,
+        metadata: { studentId: account.studentId, dueDate: body.dueDate.toISOString().slice(0, 10), cascade: !!body.cascade },
+      });
+
       res.json(serializeInstallment(updated));
     } catch (err) {
       next(err);
@@ -664,8 +704,8 @@ const revisePricingSchema = z
     subjectIds: z.array(z.string().min(1)).optional(),
     /// FLAT only — the typed-total equivalent of subjectIds, for correcting a
     /// mistyped base fee rather than a wrong subject selection.
-    courseFee: z.number().nonnegative().optional(),
-    discount: z.number().nonnegative().optional(),
+    courseFee: nonNegativeMoneySchema().optional(),
+    discount: nonNegativeMoneySchema().optional(),
     discountType: z.enum(["FLAT", "PERCENT"]).optional(),
     firstDueDate: z.coerce.date().optional(),
     installmentCount: z.number().int().positive().optional(),
@@ -730,7 +770,7 @@ feesRouter.patch(
       }
 
       const courseFee = selection?.courseFee ?? (body.courseFee !== undefined ? new Prisma.Decimal(body.courseFee) : account.courseFee) ?? new Prisma.Decimal(0);
-      const discount = new Prisma.Decimal(body.discount ?? Number(account.discount ?? 0));
+      const discount = body.discount !== undefined ? new Prisma.Decimal(body.discount) : account.discount ?? new Prisma.Decimal(0);
       const discountType = body.discountType ?? account.discountType;
       const finalFee = computeFinalFee(courseFee, discount, discountType);
 
@@ -806,7 +846,7 @@ feesRouter.patch(
   }
 );
 
-const editAmountSchema = z.object({ amount: z.number().positive() });
+const editAmountSchema = z.object({ amount: positiveMoneySchema() });
 
 feesRouter.patch(
   "/accounts/:studentId/installments/:id/amount",
@@ -832,6 +872,16 @@ feesRouter.patch(
         return tx.feeInstallment.update({ where: { id: inst.id }, data: { amount: newAmount } });
       });
 
+      await auditLog({
+        action: "INSTALLMENT_AMOUNT_UPDATED",
+        instituteId,
+        organizationId: req.user!.organizationId,
+        userId: req.user!.id,
+        targetType: "FeeInstallment",
+        targetId: updated.id,
+        metadata: { studentId: account.studentId, amount: body.amount },
+      });
+
       res.json(serializeInstallment(updated));
     } catch (err) {
       next(err);
@@ -839,7 +889,7 @@ feesRouter.patch(
   }
 );
 
-const addInstallmentSchema = z.object({ dueDate: z.coerce.date(), amount: z.number().positive() });
+const addInstallmentSchema = z.object({ dueDate: z.coerce.date(), amount: positiveMoneySchema() });
 
 feesRouter.post(
   "/accounts/:studentId/installments",
@@ -861,6 +911,16 @@ feesRouter.post(
         return tx.feeInstallment.create({
           data: { feeAccountId: account.id, seq, dueDate: body.dueDate, amount: new Prisma.Decimal(body.amount) },
         });
+      });
+
+      await auditLog({
+        action: "INSTALLMENT_ADDED",
+        instituteId,
+        organizationId: req.user!.organizationId,
+        userId: req.user!.id,
+        targetType: "FeeInstallment",
+        targetId: created.id,
+        metadata: { studentId: account.studentId, amount: body.amount, dueDate: body.dueDate.toISOString().slice(0, 10) },
       });
 
       res.status(201).json(serializeInstallment(created));
@@ -890,6 +950,16 @@ feesRouter.delete("/accounts/:studentId/installments/:id", requireRoles(...STRIC
       await resequenceInstallments(tx, account.id);
     });
 
+    await auditLog({
+      action: "INSTALLMENT_DELETED",
+      instituteId,
+      organizationId: req.user!.organizationId,
+      userId: req.user!.id,
+      targetType: "FeeInstallment",
+      targetId: req.params.id as string,
+      metadata: { studentId: account.studentId },
+    });
+
     res.status(204).send();
   } catch (err) {
     next(err);
@@ -904,8 +974,20 @@ feesRouter.post("/accounts/:studentId/installments/:id/waive", requireRoles(...S
     const updated = await withFeeAccountLock(account.id, async (tx) => {
       const inst = await tx.feeInstallment.findUnique({ where: { id: req.params.id as string } });
       if (!inst || inst.feeAccountId !== account.id) throw ApiError.notFound("Installment not found");
+      if (inst.waived) throw ApiError.badRequest("This installment is already waived");
+      if (inst.paidAmount.gte(inst.amount)) throw ApiError.badRequest("A fully paid installment can't be waived");
 
       return tx.feeInstallment.update({ where: { id: inst.id }, data: { waived: true } });
+    });
+
+    await auditLog({
+      action: "INSTALLMENT_WAIVED",
+      instituteId,
+      organizationId: req.user!.organizationId,
+      userId: req.user!.id,
+      targetType: "FeeInstallment",
+      targetId: updated.id,
+      metadata: { studentId: account.studentId },
     });
 
     res.json(serializeInstallment(updated));
@@ -920,7 +1002,7 @@ feesRouter.post("/accounts/:studentId/installments/:id/waive", requireRoles(...S
 
 const recordPaymentSchema = z.object({
   studentId: z.string().min(1),
-  amount: z.number().positive("Amount must be greater than zero"),
+  amount: positiveMoneySchema(),
   mode: z.enum(["UPI", "CASH", "CARD", "BANK_TRANSFER", "CHEQUE"]),
   paidOn: z.coerce.date(),
   notes: z.string().max(300).optional(),
@@ -958,7 +1040,7 @@ interface CarryForward {
  */
 interface ApplyPaymentInput {
   instituteId: string;
-  account: { id: string; billingDay: number | null };
+  account: { id: string; status: string; billingDay: number | null };
   amount: Prisma.Decimal;
   mode: "UPI" | "CASH" | "CARD" | "BANK_TRANSFER" | "CHEQUE";
   paidOn: Date;
@@ -971,6 +1053,9 @@ async function applyPayment(
   input: ApplyPaymentInput
 ): Promise<{ paymentId: string; carryForward: CarryForward | null }> {
   const account = input.account;
+  if (account.status !== "ACTIVE") {
+    throw ApiError.badRequest("This fee account is closed and cannot accept new payments.");
+  }
   const instituteId = input.instituteId;
   const paymentAmount = input.amount;
   const installments = await tx.feeInstallment.findMany({
@@ -1110,6 +1195,16 @@ feesRouter.post("/payments", requireRoles(...MANAGE_ROLES), validateBody(recordP
       })
     );
 
+    await auditLog({
+      action: "PAYMENT_RECORDED",
+      instituteId,
+      organizationId: req.user!.organizationId,
+      userId: req.user!.id,
+      targetType: "Payment",
+      targetId: paymentId,
+      metadata: { studentId: body.studentId, amount: body.amount, mode: body.mode },
+    });
+
     const fullPayment = await prisma.payment.findUnique({ where: { id: paymentId }, include: paymentInclude });
     const createdBy = await prisma.user.findUnique({ where: { id: req.user!.id }, select: { id: true, fullName: true } });
     res.status(201).json({
@@ -1125,8 +1220,8 @@ feesRouter.get("/payments", requireRoles(...READ_ROLES), async (req, res, next) 
   try {
     const instituteId = req.tenantId!;
     const studentId = typeof req.query.studentId === "string" ? req.query.studentId : undefined;
-    const from = typeof req.query.from === "string" ? new Date(req.query.from) : undefined;
-    const to = typeof req.query.to === "string" ? new Date(req.query.to) : undefined;
+    const from = parseDateQuery(req.query.from, "from");
+    const to = parseDateQuery(req.query.to, "to");
     const search = typeof req.query.search === "string" ? req.query.search.trim() : undefined;
 
     let feeAccountId: string | undefined;
@@ -1225,37 +1320,51 @@ feesRouter.get("/payments/export.csv", requireRoles("OWNER", "ADMIN"), async (re
   }
 });
 
+async function loadOverdueInstallments(instituteId: string) {
+  const today = todayDateOnly();
+  const installments = await prisma.feeInstallment.findMany({
+    where: {
+      waived: false,
+      dueDate: { lt: today },
+      feeAccount: { instituteId, status: "ACTIVE" },
+    },
+    include: {
+      feeAccount: {
+        include: {
+          student: {
+            select: {
+              id: true,
+              name: true,
+              studentCode: true,
+              phone: true,
+              parentPhone: true,
+              course: { select: { id: true, name: true, code: true } },
+            },
+          },
+        },
+      },
+    },
+    orderBy: { dueDate: "asc" },
+  });
+
+  return installments
+    .filter((i) => !i.paidAmount.gte(i.amount))
+    .map((i) => ({
+      installment: i,
+      daysOverdue: Math.round((today.getTime() - i.dueDate.getTime()) / 86400000),
+      outstanding: money(i.amount.minus(i.paidAmount)),
+      student: i.feeAccount.student,
+    }))
+    .sort((a, b) => b.daysOverdue - a.daysOverdue);
+}
+
 /** Same query as GET /overdue (the Defaulters tab) — see that route's
  * comments for the shape. No filters: Defaulters itself has none, so nothing
  * to mirror. */
 feesRouter.get("/overdue/export.csv", requireRoles("OWNER", "ADMIN"), async (req, res, next) => {
   try {
     const instituteId = req.tenantId!;
-    const today = todayDateOnly();
-
-    const installments = await prisma.feeInstallment.findMany({
-      where: { waived: false, dueDate: { lt: today }, feeAccount: { instituteId, status: "ACTIVE" } },
-      include: {
-        feeAccount: {
-          include: {
-            student: {
-              select: { name: true, studentCode: true, phone: true, parentPhone: true, course: { select: { name: true } } },
-            },
-          },
-        },
-      },
-      orderBy: { dueDate: "asc" },
-    });
-
-    const overdue = installments
-      .filter((i) => !i.paidAmount.gte(i.amount))
-      .map((i) => ({
-        student: i.feeAccount.student,
-        dueDate: i.dueDate,
-        outstanding: money(i.amount.minus(i.paidAmount)) ?? "0.00",
-        daysOverdue: Math.round((today.getTime() - i.dueDate.getTime()) / 86400000),
-      }))
-      .sort((a, b) => b.daysOverdue - a.daysOverdue);
+    const overdue = await loadOverdueInstallments(instituteId);
 
     const rows = [
       ["Student", "Student Code", "Course", "Phone", "Parent Phone", "Due Date", "Outstanding", "Days Overdue"],
@@ -1265,8 +1374,8 @@ feesRouter.get("/overdue/export.csv", requireRoles("OWNER", "ADMIN"), async (req
         o.student.course.name,
         o.student.phone ?? "",
         o.student.parentPhone ?? "",
-        o.dueDate.toISOString().slice(0, 10),
-        o.outstanding,
+        o.installment.dueDate.toISOString().slice(0, 10),
+        o.outstanding ?? "0.00",
         String(o.daysOverdue),
       ]),
     ];
@@ -1305,14 +1414,10 @@ feesRouter.get("/payments/:id/receipt", requireRoles(...READ_ROLES), async (req,
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     });
 
-    const totalDue = payment.feeAccount.installments.reduce((sum, i) => sum.plus(i.amount), new Prisma.Decimal(0));
+    const { totalDue, totalWaived } = computeAccountTotals(payment.feeAccount.installments);
     const totalPaidAsOfReceipt = allAccountPayments
       .filter((p) => p.createdAt < payment.createdAt || (p.createdAt.getTime() === payment.createdAt.getTime() && p.id <= payment.id))
       .reduce((sum, p) => sum.plus(p.amount), new Prisma.Decimal(0));
-    const totalWaived = payment.feeAccount.installments.reduce(
-      (sum, i) => (i.waived ? sum.plus(i.amount.minus(i.paidAmount)) : sum),
-      new Prisma.Decimal(0)
-    );
     const balance = Prisma.Decimal.max(new Prisma.Decimal(0), totalDue.minus(totalPaidAsOfReceipt).minus(totalWaived));
 
     res.json({
@@ -1345,6 +1450,14 @@ feesRouter.post("/payments/:id/receipt/revoke", requireRoles(...READ_ROLES), asy
     if (!payment || payment.instituteId !== instituteId) throw ApiError.notFound("Receipt not found");
 
     await prisma.payment.update({ where: { id: payment.id }, data: { publicTokenRevokedAt: new Date() } });
+    await auditLog({
+      action: "RECEIPT_LINK_REVOKED",
+      instituteId,
+      organizationId: req.user!.organizationId,
+      userId: req.user!.id,
+      targetType: "Payment",
+      targetId: payment.id,
+    });
     res.json({ ok: true });
   } catch (err) {
     next(err);
@@ -1405,19 +1518,84 @@ feesRouter.post(
   },
 );
 
-// Disabled for now: a payment's carry-forward settlement (§8a) can grow,
-// shrink, create, or delete OTHER installments beyond the one it directly
-// allocates to, and none of that is currently reversible — undoing only
-// paidAmount would leave the plan's amounts corrupted. Re-enable once
-// voiding can cleanly reverse the full settlement, not just the allocation
-// (needs a stored snapshot of what each payment changed). See
-// changes-phase8.md §8a.
-// No validateBody here on purpose: the handler rejects unconditionally, so
-// validating first would answer a caller who omitted `reason` with a confusing
-// field error instead of the real reason this endpoint is unavailable.
-feesRouter.post("/payments/:id/void", requireRoles(...STRICT_ROLES), async (_req, _res, next) => {
-  next(ApiError.badRequest("Voiding a payment is temporarily disabled — contact support if this payment needs correcting."));
+const voidPaymentSchema = z.object({
+  reason: z.string().trim().min(1, "A reason is required").max(300),
 });
+
+feesRouter.post(
+  "/payments/:id/void",
+  requireRoles(...STRICT_ROLES),
+  validateBody(voidPaymentSchema),
+  async (req, res, next) => {
+    try {
+      const instituteId = req.tenantId!;
+      const body = req.body as z.infer<typeof voidPaymentSchema>;
+      const paymentMeta = await prisma.payment.findUnique({
+        where: { id: req.params.id as string },
+        select: { id: true, instituteId: true, feeAccountId: true },
+      });
+      if (!paymentMeta || paymentMeta.instituteId !== instituteId) {
+        throw ApiError.notFound("Payment not found");
+      }
+
+      await withFeeAccountLock(paymentMeta.feeAccountId, async (tx) => {
+        const payment = await tx.payment.findUnique({
+          where: { id: paymentMeta.id },
+          include: { allocations: true },
+        });
+        if (!payment || payment.instituteId !== instituteId) throw ApiError.notFound("Payment not found");
+        if (payment.voidedAt) throw ApiError.badRequest("This payment is already voided");
+
+        const newer = await tx.payment.findFirst({
+          where: {
+            feeAccountId: payment.feeAccountId,
+            voidedAt: null,
+            OR: [
+              { createdAt: { gt: payment.createdAt } },
+              { createdAt: payment.createdAt, id: { gt: payment.id } },
+            ],
+          },
+          select: { id: true },
+        });
+        if (newer) {
+          throw ApiError.conflict(
+            "Only the most recent active payment can be voided — void newer payments first to keep the installment schedule consistent."
+          );
+        }
+
+        for (const alloc of payment.allocations) {
+          await tx.feeInstallment.update({
+            where: { id: alloc.installmentId },
+            data: { paidAmount: { decrement: alloc.amount } },
+          });
+        }
+
+        await tx.payment.update({
+          where: { id: payment.id },
+          data: {
+            voidedAt: new Date(),
+            voidReason: body.reason,
+            voidedByUserId: req.user!.id,
+          },
+        });
+      });
+
+      await auditLog({
+        action: "PAYMENT_VOIDED",
+        instituteId,
+        organizationId: req.user!.organizationId,
+        userId: req.user!.id,
+        targetType: "Payment",
+        targetId: paymentMeta.id,
+        metadata: { reason: body.reason },
+      });
+
+      res.json({ ok: true });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
 
 // ---------------------------------------------------------------------------
 // Overdue / defaulters
@@ -1426,47 +1604,16 @@ feesRouter.post("/payments/:id/void", requireRoles(...STRICT_ROLES), async (_req
 feesRouter.get("/overdue", requireRoles(...READ_ROLES), async (req, res, next) => {
   try {
     const instituteId = req.tenantId!;
-    const today = todayDateOnly();
+    const overdue = await loadOverdueInstallments(instituteId);
 
-    const installments = await prisma.feeInstallment.findMany({
-      where: {
-        waived: false,
-        dueDate: { lt: today },
-        feeAccount: { instituteId, status: "ACTIVE" },
-      },
-      include: {
-        feeAccount: {
-          include: {
-            student: {
-              select: {
-                id: true,
-                name: true,
-                studentCode: true,
-                phone: true,
-                parentPhone: true,
-                course: { select: { id: true, name: true, code: true } },
-              },
-            },
-          },
-        },
-      },
-      orderBy: { dueDate: "asc" },
-    });
-
-    const overdue = installments
-      .filter((i) => !i.paidAmount.gte(i.amount))
-      .map((i) => {
-        const daysOverdue = Math.round((today.getTime() - i.dueDate.getTime()) / 86400000);
-        return {
-          installment: serializeInstallment(i),
-          daysOverdue,
-          outstanding: money(i.amount.minus(i.paidAmount)),
-          student: i.feeAccount.student,
-        };
-      })
-      .sort((a, b) => b.daysOverdue - a.daysOverdue);
-
-    res.json(overdue);
+    res.json(
+      overdue.map((o) => ({
+        installment: serializeInstallment(o.installment),
+        daysOverdue: o.daysOverdue,
+        outstanding: o.outstanding,
+        student: o.student,
+      }))
+    );
   } catch (err) {
     next(err);
   }
@@ -1593,10 +1740,10 @@ feesRouter.get("/payment-proofs", requireRoles(...READ_ROLES), async (req, res, 
   }
 });
 
-async function loadPendingProof(id: string, instituteId: string) {
+async function loadProofMeta(id: string, instituteId: string) {
   const proof = await prisma.paymentProof.findUnique({
     where: { id },
-    include: { feeAccount: true, student: { select: { id: true, name: true, studentCode: true } } },
+    select: { id: true, instituteId: true, feeAccountId: true, status: true },
   });
   if (!proof || proof.instituteId !== instituteId) throw ApiError.notFound("Payment proof not found");
   if (proof.status !== "PENDING") {
@@ -1609,7 +1756,7 @@ const approveProofSchema = z.object({
   // The amount staff actually confirm — deliberately independent of
   // amountClaimed. Same shape as recordPaymentSchema so this can share
   // exactly its validation intent (a real, positive rupee amount).
-  amount: z.number().positive("Amount must be greater than zero"),
+  amount: positiveMoneySchema(),
   mode: z.enum(["UPI", "CASH", "CARD", "BANK_TRANSFER", "CHEQUE"]).default("UPI"),
   paidOn: z.coerce.date().optional(),
   notes: z.string().max(300).optional(),
@@ -1623,9 +1770,20 @@ feesRouter.post(
     try {
       const instituteId = req.tenantId!;
       const body = req.body as z.infer<typeof approveProofSchema>;
-      const proof = await loadPendingProof(req.params.id as string, instituteId);
+      const proofMeta = await loadProofMeta(req.params.id as string, instituteId);
 
-      const { paymentId, carryForward } = await withFeeAccountLock(proof.feeAccountId, async (tx) => {
+      const { paymentId, carryForward, studentId } = await withFeeAccountLock(proofMeta.feeAccountId, async (tx) => {
+        // Re-read inside the account lock so two concurrent approvals can never
+        // both pass PENDING and double-credit the student's ledger.
+        const proof = await tx.paymentProof.findUnique({
+          where: { id: proofMeta.id },
+          include: { feeAccount: true },
+        });
+        if (!proof || proof.instituteId !== instituteId) throw ApiError.notFound("Payment proof not found");
+        if (proof.status !== "PENDING") {
+          throw ApiError.conflict(`This proof was already ${proof.status.toLowerCase()}.`);
+        }
+
         const applied = await applyPayment(tx, {
           instituteId,
           account: proof.feeAccount,
@@ -1636,11 +1794,8 @@ feesRouter.post(
           userId: req.user!.id,
         });
 
-        // Same transaction as the payment write itself — a crash between the
-        // two would otherwise either leave a proof PENDING with money already
-        // recorded (double-payable) or APPROVED with none (silently lost).
-        await tx.paymentProof.update({
-          where: { id: proof.id },
+        const updated = await tx.paymentProof.updateMany({
+          where: { id: proof.id, status: "PENDING" },
           data: {
             status: "APPROVED",
             paymentId: applied.paymentId,
@@ -1648,8 +1803,11 @@ feesRouter.post(
             reviewedAt: new Date(),
           },
         });
+        if (updated.count !== 1) {
+          throw ApiError.conflict("This proof was already reviewed.");
+        }
 
-        return applied;
+        return { ...applied, studentId: proof.studentId };
       });
 
       await auditLog({
@@ -1658,8 +1816,8 @@ feesRouter.post(
         organizationId: req.user!.organizationId,
         userId: req.user!.id,
         targetType: "PaymentProof",
-        targetId: proof.id,
-        metadata: { paymentId, amount: body.amount, studentId: proof.studentId },
+        targetId: proofMeta.id,
+        metadata: { paymentId, amount: body.amount, studentId },
       });
 
       res.json({ paymentId, carryForward });
@@ -1681,23 +1839,37 @@ feesRouter.post(
     try {
       const instituteId = req.tenantId!;
       const body = req.body as z.infer<typeof rejectProofSchema>;
-      const proof = await loadPendingProof(req.params.id as string, instituteId);
+      const proofMeta = await loadProofMeta(req.params.id as string, instituteId);
 
-      await prisma.paymentProof.update({
-        where: { id: proof.id },
-        data: {
-          status: "REJECTED",
-          rejectReason: body.reason,
-          reviewedByUserId: req.user!.id,
-          reviewedAt: new Date(),
-        },
+      const rejected = await withFeeAccountLock(proofMeta.feeAccountId, async (tx) => {
+        const proof = await tx.paymentProof.findUnique({ where: { id: proofMeta.id } });
+        if (!proof || proof.instituteId !== instituteId) throw ApiError.notFound("Payment proof not found");
+        if (proof.status !== "PENDING") {
+          throw ApiError.conflict(`This proof was already ${proof.status.toLowerCase()}.`);
+        }
+
+        const updated = await tx.paymentProof.updateMany({
+          where: { id: proof.id, status: "PENDING" },
+          data: {
+            status: "REJECTED",
+            rejectReason: body.reason,
+            reviewedByUserId: req.user!.id,
+            reviewedAt: new Date(),
+          },
+        });
+        if (updated.count !== 1) {
+          throw ApiError.conflict("This proof was already reviewed.");
+        }
+
+        return { id: proof.id, studentId: proof.studentId, assetPublicId: proof.assetPublicId };
       });
 
-      // The screenshot itself has no further use once rejected — the student
-      // has to submit a fresh one anyway, so this keeps the storage account
-      // from accumulating every declined attempt forever. The row (and the
-      // reason) stays, for the audit trail.
-      await deleteAsset(proof.assetPublicId, "authenticated");
+      const stillReferenced = await prisma.paymentProof.count({
+        where: { assetPublicId: rejected.assetPublicId, id: { not: rejected.id } },
+      });
+      if (stillReferenced === 0) {
+        await deleteAsset(rejected.assetPublicId, "authenticated");
+      }
 
       await auditLog({
         action: "PAYMENT_PROOF_REJECTED",
@@ -1705,11 +1877,11 @@ feesRouter.post(
         organizationId: req.user!.organizationId,
         userId: req.user!.id,
         targetType: "PaymentProof",
-        targetId: proof.id,
-        metadata: { reason: body.reason, studentId: proof.studentId },
+        targetId: rejected.id,
+        metadata: { reason: body.reason, studentId: rejected.studentId },
       });
 
-      res.json({ id: proof.id, status: "REJECTED" });
+      res.json({ id: rejected.id, status: "REJECTED" });
     } catch (err) {
       next(err);
     }

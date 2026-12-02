@@ -9,9 +9,10 @@ import { todayDateOnly } from "../lib/dateOnly.js";
 import { toTimeString } from "../lib/lectureShared.js";
 import { validateBody } from "../middleware/validate.js";
 import multer from "multer";
-import { MAX_UPLOAD_BYTES, uploadAsset, signedAssetUrl } from "../services/uploads.js";
+import { MAX_UPLOAD_BYTES, UPLOAD_URL_PREFIX, isCloudinaryConfigured, uploadAsset, signedAssetUrl } from "../services/uploads.js";
 import { rateLimit } from "../middleware/rateLimit.js";
-import { resequenceInstallments } from "./fees.js";
+import { resequenceInstallments, withFeeAccountLock } from "./fees.js";
+import { computeAccountTotals, positiveMoneySchema } from "../lib/feeMath.js";
 
 /**
  * The student's own read-only view of their record (changes-phase10.md §10.6).
@@ -60,6 +61,16 @@ function attendanceStats(records: { status: string }[]) {
   };
 }
 
+async function requireFeesModule(instituteId: string) {
+  const sub = await prisma.instituteModule.findFirst({
+    where: { instituteId, isActive: true, module: { code: "FEES" } },
+    select: { id: true },
+  });
+  if (!sub) {
+    throw new ApiError(403, "MODULE_DISABLED", "The FEES module is not enabled for this institute");
+  }
+}
+
 async function feeSummary(studentId: string) {
   let account = await prisma.feeAccount.findUnique({
     where: { studentId },
@@ -68,7 +79,8 @@ async function feeSummary(studentId: string) {
   if (!account) return null;
 
   if (account.installments.some((inst, idx) => inst.seq !== idx + 1)) {
-    await resequenceInstallments(prisma, account.id);
+    const accountId = account.id;
+    await withFeeAccountLock(accountId, (tx) => resequenceInstallments(tx, accountId));
     account = await prisma.feeAccount.findUnique({
       where: { studentId },
       include: { installments: { orderBy: { seq: "asc" } } },
@@ -77,13 +89,7 @@ async function feeSummary(studentId: string) {
   }
 
   const zero = new Prisma.Decimal(0);
-  const totalDue = account.installments.reduce((s, i) => s.plus(i.amount), zero);
-  const totalPaid = account.installments.reduce((s, i) => s.plus(i.paidAmount), zero);
-  const totalWaived = account.installments.reduce(
-    (s, i) => (i.waived ? s.plus(i.amount.minus(i.paidAmount)) : s),
-    zero
-  );
-  const balance = totalDue.minus(totalPaid).minus(totalWaived);
+  const { totalDue, totalPaid, balance } = computeAccountTotals(account.installments);
 
   const today = todayDateOnly();
   // Installment status is derived here exactly as it is on the staff side —
@@ -464,6 +470,7 @@ portalRouter.get("/attendance", async (req, res, next) => {
 
 portalRouter.get("/fees", async (req, res, next) => {
   try {
+    await requireFeesModule(req.user!.instituteId!);
     const studentId = req.user!.studentId!;
     const fees = await feeSummary(studentId);
     if (!fees) return res.json({ summary: null, installments: [], payments: [] });
@@ -592,6 +599,7 @@ portalRouter.get("/profile", async (req, res, next) => {
  * button" with one falsy check rather than inspecting individual fields. */
 portalRouter.get("/payment-config", async (req, res, next) => {
   try {
+    await requireFeesModule(req.user!.instituteId!);
     const config = await prisma.institutePaymentConfig.findUnique({ where: { instituteId: req.user!.instituteId! } });
     if (!config || !config.isEnabled) return res.json(null);
 
@@ -613,6 +621,7 @@ portalRouter.get("/payment-config", async (req, res, next) => {
  * confirmation" / "Rejected, try again" states on the Fees screen. */
 portalRouter.get("/payment-proofs", async (req, res, next) => {
   try {
+    await requireFeesModule(req.user!.instituteId!);
     const proofs = await prisma.paymentProof.findMany({
       where: { studentId: req.user!.studentId! },
       select: {
@@ -666,8 +675,9 @@ portalRouter.post(
   proofUpload.single("file"),
   async (req, res, next) => {
     try {
-      if (!req.file) throw ApiError.badRequest("No file was uploaded.");
       const instituteId = req.user!.instituteId!;
+      await requireFeesModule(instituteId);
+      if (!req.file) throw ApiError.badRequest("No file was uploaded.");
 
       // Payment screenshots are financial records, not course material — see
       // services/uploads.ts's AssetVisibility doc — so they're stored
@@ -682,12 +692,30 @@ portalRouter.post(
 );
 
 const submitProofSchema = z.object({
-  amountClaimed: z.number().positive("Enter the amount you paid"),
+  amountClaimed: positiveMoneySchema("Enter the amount you paid"),
   referenceNo: z.string().max(50).optional(),
-  assetUrl: z.string().url(),
+  assetUrl: z.string().min(1).max(500),
   assetName: z.string().max(255),
-  assetPublicId: z.string().max(255),
+  assetPublicId: z.string().min(1).max(255),
 });
+
+function assertValidProofAsset(instituteId: string, assetPublicId: string, assetUrl: string) {
+  if (assetPublicId.includes("..") || assetUrl.includes("..")) {
+    throw ApiError.badRequest("Invalid payment screenshot reference.");
+  }
+  if (isCloudinaryConfigured()) {
+    const expectedPrefix = `tutorgo/${instituteId}/payment-proofs/`;
+    if (!assetPublicId.startsWith(expectedPrefix) || !assetUrl.startsWith("https://res.cloudinary.com/")) {
+      throw ApiError.badRequest("Invalid payment screenshot reference.");
+    }
+    return;
+  }
+  const diskPrefix = `disk:payment-proofs/${instituteId}/`;
+  const expectedUrl = `${UPLOAD_URL_PREFIX}/${assetPublicId.slice("disk:".length)}`;
+  if (!assetPublicId.startsWith(diskPrefix) || assetUrl !== expectedUrl) {
+    throw ApiError.badRequest("Invalid payment screenshot reference.");
+  }
+}
 
 /**
  * Records a student's claim of having paid outside the app. The screenshot
@@ -702,11 +730,23 @@ portalRouter.post("/payment-proofs", validateBody(submitProofSchema), async (req
     const studentId = req.user!.studentId!;
     const instituteId = req.user!.instituteId!;
 
+    await requireFeesModule(instituteId);
+    assertValidProofAsset(instituteId, body.assetPublicId, body.assetUrl);
+
     const config = await prisma.institutePaymentConfig.findUnique({ where: { instituteId } });
     if (!config?.isEnabled) throw ApiError.badRequest("Online payment isn't available for your institute right now.");
 
     const account = await prisma.feeAccount.findUnique({ where: { studentId } });
     if (!account) throw ApiError.badRequest("No fee account was found for you.");
+    if (account.status !== "ACTIVE") throw ApiError.badRequest("Your fee account is closed.");
+
+    const duplicateAsset = await prisma.paymentProof.findFirst({
+      where: { assetPublicId: body.assetPublicId },
+      select: { id: true },
+    });
+    if (duplicateAsset) {
+      throw ApiError.conflict("This payment screenshot has already been submitted.");
+    }
 
     // One pending proof at a time — otherwise the review queue can be flooded
     // by resubmitting before staff ever look at the first one.

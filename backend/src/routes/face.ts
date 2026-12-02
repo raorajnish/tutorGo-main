@@ -178,7 +178,7 @@ kiosk.post("/unpair", pinLimiter, kioskAuth, async (req, res, next) => {
 
 // --- Scan -------------------------------------------------------------------
 
-type ActiveLecture = { id: string; start: number; subjectName: string };
+type ActiveLecture = { id: string; start: number; end: number; subjectName: string };
 const activeCache = new Map<string, { at: number; byStudent: Map<string, ActiveLecture[]>; any: boolean }>();
 const ACTIVE_TTL_MS = 30_000;
 
@@ -197,7 +197,7 @@ async function activeLectures(instituteId: string) {
     const roster = await deriveRoster(l.batchId, l.date, l.subjectId);
     for (const st of roster) {
       const list = byStudent.get(st.id) ?? [];
-      list.push({ id: l.id, start: minutesOf(l.startTime), subjectName: l.subject.name });
+      list.push({ id: l.id, start: minutesOf(l.startTime), end: minutesOf(l.endTime), subjectName: l.subject.name });
       byStudent.set(st.id, list);
     }
   }
@@ -247,6 +247,8 @@ const KIOSK_MIN_CONFIRM_FRAMES = 8;
  * Stage 1 (one frame, ~1/second): who is this? Never marks anything. A recognised
  * person gets a random liveness challenge; strangers get UNKNOWN straight away.
  */
+const lastFallbackScan = new Map<string, number>();
+
 kiosk.post("/scan", scanIpLimiter, kioskAuth, scanDeviceLimiter, upload.single("frame"), async (req, res, next) => {
   try {
     if (!req.file) throw ApiError.badRequest("No frame was uploaded.");
@@ -279,13 +281,22 @@ kiosk.post("/scan", scanIpLimiter, kioskAuth, scanDeviceLimiter, upload.single("
     const fOk = f.best && f.best.score >= config.threshold && f.best.score - f.second >= KIOSK_MARGIN;
 
     if (!sOk && !fOk) {
-      // Is this a known student who simply has no lecture running? Say so, rather than "not recognised".
+      // Is this a known student who simply has no lecture running? Throttle the
+      // full-institute fallback scan to once every 3s per device so unknown faces
+      // don't trigger a full-pool 1:N match every second.
       if (wantStudents) {
-        const everyone = await loadCandidates(instituteId, { subject: "STUDENT" });
-        const k = identify(face.embedding, everyone);
-        if (k.best && k.best.score >= config.threshold && k.best.score - k.second >= KIOSK_MARGIN) {
-          const st = await prisma.student.findFirst({ where: { id: k.best.id, instituteId, isActive: true }, select: { name: true } });
-          if (st) return void res.json({ status: "NO_LECTURE", name: st.name.split(" ")[0] });
+        const nowMs = Date.now();
+        const last = lastFallbackScan.get(dev.id) ?? 0;
+        if (nowMs - last >= 3_000) {
+          lastFallbackScan.set(dev.id, nowMs);
+          if (lastFallbackScan.size > 500) lastFallbackScan.delete(lastFallbackScan.keys().next().value!);
+          const activeIds = new Set(rosterCandidates.map((c) => c.id));
+          const nonRoster = (await loadCandidates(instituteId, { subject: "STUDENT" })).filter((c) => !activeIds.has(c.id));
+          const k = identify(face.embedding, nonRoster);
+          if (k.best && k.best.score >= config.threshold && k.best.score - k.second >= KIOSK_MARGIN) {
+            const st = await prisma.student.findFirst({ where: { id: k.best.id, instituteId, isActive: true }, select: { name: true } });
+            if (st) return void res.json({ status: "NO_LECTURE", name: st.name.split(" ")[0] });
+          }
         }
       }
       void recordKioskEvent(instituteId, dev, UNKNOWN_REASON).catch(() => {});
@@ -327,7 +338,13 @@ async function studentOutcome(
   const student = await prisma.student.findFirst({ where: { id: studentId, instituteId, isActive: true }, select: { id: true, name: true } });
   if (!student) return { status: "UNKNOWN" };
   const now = nowMinutesIst();
-  const lec = [...(active.byStudent.get(studentId) ?? [])].sort((a, b) => Math.abs(a.start - now) - Math.abs(b.start - now))[0];
+  // Prefer a lecture currently in progress over an upcoming one in its 15-min pre-window.
+  const lec = [...(active.byStudent.get(studentId) ?? [])].sort((a, b) => {
+    const aLive = a.start <= now && now <= a.end ? 0 : 1;
+    const bLive = b.start <= now && now <= b.end ? 0 : 1;
+    if (aLive !== bLive) return aLive - bLive;
+    return Math.abs(a.start - now) - Math.abs(b.start - now);
+  })[0];
   const firstName = student.name.split(" ")[0] ?? student.name;
   if (!lec) return { status: "NO_LECTURE", name: firstName };
 
@@ -603,6 +620,38 @@ const SNAPSHOT_WIDTH = 360;
 const AUTO_APPROVE_ROLES = new Set(["OWNER", "ADMIN"]);
 const TEMPLATES_PER_PERSON = 5;
 
+async function clearBiometricData(
+  tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
+  params: { instituteId: string; subject: "STUDENT" | "FACULTY"; who: { studentId: string } | { userId: string } }
+) {
+  await tx.faceTemplate.deleteMany({ where: { instituteId: params.instituteId, subject: params.subject, ...params.who } });
+  await tx.faceEnrollment.deleteMany({ where: { instituteId: params.instituteId, subject: params.subject, ...params.who } });
+  await tx.faceConsent.updateMany({
+    where: { instituteId: params.instituteId, subject: params.subject, withdrawnAt: null, ...params.who },
+    data: { withdrawnAt: new Date() },
+  });
+}
+
+async function assertNoDuplicateFace(
+  instituteId: string,
+  subject: "STUDENT" | "FACULTY",
+  personId: string,
+  embeddings: Float32Array[],
+  threshold: number
+) {
+  const others = [
+    ...(await loadCandidatesForDuplicateCheck(instituteId, "STUDENT")),
+    ...(await loadCandidatesForDuplicateCheck(instituteId, "FACULTY")),
+  ].filter((c) => !(c.subject === subject && c.id === personId));
+
+  for (const emb of embeddings) {
+    const { best } = identify(emb, others);
+    if (best && best.score >= threshold) {
+      throw new ApiError(409, "FACE_DUPLICATE", "This face is already enrolled for someone else in this institute.");
+    }
+  }
+}
+
 faceRouter.post(
   "/enroll",
   // FACULTY may only register themselves, and only if the institute allows it (checked below).
@@ -635,7 +684,7 @@ faceRouter.post(
       if (selfEnrol) {
         if (!config.facultySelfEnroll) throw ApiError.forbidden("Self-registration isn't enabled. Ask an administrator to register your face.");
         if (subject !== "FACULTY" || personId !== req.user!.id) throw ApiError.forbidden("You can only register your own face.");
-        if (await prisma.faceTemplate.count({ where: { instituteId, subject: "FACULTY", userId: req.user!.id } })) {
+        if (await prisma.faceTemplate.count({ where: { instituteId, subject: "FACULTY", userId: req.user!.id, modelVersion: MODEL_VERSION } })) {
           throw ApiError.forbidden("Your face is already registered. Ask an administrator to re-register it.");
         }
       }
@@ -692,24 +741,23 @@ faceRouter.post(
         throw new ApiError(422, "FACE_ENROLL_INCONSISTENT", "The photos don't appear to be of the same person. Start again.");
       }
 
-      // Duplicate guard: same face already enrolled under a different person.
-      const others = [...(await loadCandidatesForDuplicateCheck(instituteId, "STUDENT")), ...(await loadCandidatesForDuplicateCheck(instituteId, "FACULTY"))].filter(
-        (c) => !(c.subject === subject && c.id === person!.id)
-      );
-      for (const g of good) {
-        const { best } = identify(g.face.embedding, others);
-        if (best && best.score >= config.threshold) {
-          throw new ApiError(409, "FACE_DUPLICATE", "This face is already enrolled for someone else in this institute.");
-        }
-      }
-
       const approved = AUTO_APPROVE_ROLES.has(req.user!.role);
       const who = subject === "STUDENT" ? { studentId: person.id } : { userId: person.id };
       // A review snapshot only exists while the registration is waiting for an admin.
       const snapshot = approved ? null : await makeSnapshot(files[good[0]!.index]!.buffer);
       const enrollment = await prisma.$transaction(async (tx) => {
-        await tx.faceTemplate.deleteMany({ where: { instituteId, subject, ...who } });
-        await tx.faceEnrollment.deleteMany({ where: { instituteId, subject, ...who } });
+        // Serialize duplicate face checks + writes per institute so concurrent
+        // enrollments cannot both pass with the same face.
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`face-enroll:${instituteId}`}))`;
+        await assertNoDuplicateFace(
+          instituteId,
+          subject,
+          person!.id,
+          good.map((g) => g.face.embedding),
+          config.threshold
+        );
+
+        await clearBiometricData(tx, { instituteId, subject, who });
         const created = await tx.faceEnrollment.create({
           data: {
             instituteId,
@@ -736,25 +784,20 @@ faceRouter.post(
             enrollmentId: created.id,
           })),
         });
+        await tx.faceConsent.create({
+          data: {
+            instituteId,
+            subject,
+            studentId: subject === "STUDENT" ? person!.id : null,
+            userId: subject === "FACULTY" ? person!.id : null,
+            givenBy: consentGivenBy,
+            guardianName: consentGivenBy === "SELF" ? null : guardianName,
+            guardianRelation: consentGivenBy === "SELF" ? null : guardianRelation ?? consentGivenBy.toLowerCase(),
+            noticeVersion: NOTICE_VERSION,
+            recordedById: req.user!.id,
+          },
+        });
         return created;
-      });
-
-      await prisma.faceConsent.updateMany({
-        where: { instituteId, subject, withdrawnAt: null, ...(subject === "STUDENT" ? { studentId: person.id } : { userId: person.id }) },
-        data: { withdrawnAt: new Date() },
-      });
-      await prisma.faceConsent.create({
-        data: {
-          instituteId,
-          subject,
-          studentId: subject === "STUDENT" ? person.id : null,
-          userId: subject === "FACULTY" ? person.id : null,
-          givenBy: consentGivenBy,
-          guardianName: consentGivenBy === "SELF" ? null : guardianName,
-          guardianRelation: consentGivenBy === "SELF" ? null : guardianRelation ?? consentGivenBy.toLowerCase(),
-          noticeVersion: NOTICE_VERSION,
-          recordedById: req.user!.id,
-        },
       });
       invalidateFaceCache(instituteId);
       if (!approved) {
@@ -790,9 +833,8 @@ faceRouter.delete("/enroll/:subject/:personId", requireRoles(...ADMINS), async (
     const instituteId = req.tenantId!;
     const subject = req.params.subject === "FACULTY" ? "FACULTY" : "STUDENT";
     const personId = req.params.personId as string;
-    await prisma.faceTemplate.deleteMany({ where: { instituteId, subject, ...(subject === "STUDENT" ? { studentId: personId } : { userId: personId }) } });
-    await prisma.faceEnrollment.deleteMany({ where: { instituteId, subject, ...(subject === "STUDENT" ? { studentId: personId } : { userId: personId }) } });
-    await prisma.faceConsent.updateMany({ where: { instituteId, subject, withdrawnAt: null, ...(subject === "STUDENT" ? { studentId: personId } : { userId: personId }) }, data: { withdrawnAt: new Date() } });
+    const who = subject === "STUDENT" ? { studentId: personId } : { userId: personId };
+    await prisma.$transaction((tx) => clearBiometricData(tx, { instituteId, subject, who }));
     invalidateFaceCache(instituteId);
     await auditLog({ action: "FACE_UNENROLLED", instituteId, userId: req.user!.id, targetType: subject, targetId: personId });
     res.status(204).send();
@@ -810,7 +852,7 @@ faceRouter.get("/me", async (req, res, next) => {
     const isFaculty = req.user!.role === "FACULTY";
     const [enrolled, pendingReview, userRow] = isFaculty
       ? await Promise.all([
-          prisma.faceTemplate.count({ where: { instituteId, subject: "FACULTY", userId: req.user!.id, status: "APPROVED" } }).then((n) => n > 0),
+          prisma.faceTemplate.count({ where: { instituteId, subject: "FACULTY", userId: req.user!.id, status: "APPROVED", modelVersion: MODEL_VERSION } }).then((n) => n > 0),
           prisma.faceEnrollment.count({ where: { instituteId, subject: "FACULTY", userId: req.user!.id, status: "PENDING" } }).then((n) => n > 0),
           prisma.user.findUnique({ where: { id: req.user!.id }, select: { attendancePinHash: true } }),
         ])
@@ -1110,21 +1152,17 @@ faceRouter.post("/enrollments/:id/approve", requireRoles(...ADMINS), async (req,
     const mine = await prisma.faceTemplate.findMany({ where: { enrollmentId: e.id }, select: { id: true, embedding: true, studentId: true, userId: true } });
     if (mine.length === 0) throw ApiError.conflict("This registration has no face data - ask for it to be redone.", "FACE_ENROLLMENT_EMPTY");
     const vectors = mine.map((m) => unpackEmbedding(m));
-
-    // Re-check at approval: someone else may have been enrolled with this face while this one waited.
-    const others = [...(await loadCandidatesForDuplicateCheck(instituteId, "STUDENT")), ...(await loadCandidatesForDuplicateCheck(instituteId, "FACULTY"))].filter(
-      (c) => !(c.subject === e.subject && c.id === personId)
-    );
     const config = await getFaceConfig(instituteId);
-    for (const v of vectors) {
-      const { best } = identify(v, others);
-      if (best && best.score >= config.threshold) throw new ApiError(409, "FACE_DUPLICATE", "This face is already enrolled for someone else in this institute.");
-    }
 
-    await prisma.$transaction([
-      prisma.faceEnrollment.update({ where: { id: e.id }, data: { status: "APPROVED", snapshot: null, reviewedById: req.user!.id, reviewedAt: new Date(), rejectionReason: null } }),
-      prisma.faceTemplate.updateMany({ where: { enrollmentId: e.id }, data: { status: "APPROVED" } }),
-    ]);
+    await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`face-enroll:${instituteId}`}))`;
+      await assertNoDuplicateFace(instituteId, e.subject, personId, vectors, config.threshold);
+      await tx.faceEnrollment.update({
+        where: { id: e.id },
+        data: { status: "APPROVED", snapshot: null, reviewedById: req.user!.id, reviewedAt: new Date(), rejectionReason: null },
+      });
+      await tx.faceTemplate.updateMany({ where: { enrollmentId: e.id }, data: { status: "APPROVED" } });
+    });
     invalidateFaceCache(instituteId);
     await auditLog({ action: "FACE_ENROLL_APPROVED", instituteId, userId: req.user!.id, targetType: e.subject, targetId: personId, metadata: { enrollmentId: e.id } });
     await notifyQuietly(instituteId, e.submittedById, "Face registration approved", "The registered face is now active.");
@@ -1354,14 +1392,14 @@ faceRouter.delete("/person/:subject/:personId/data", requireRoles(...ADMINS), as
   try {
     const subject = req.params.subject === "FACULTY" ? "FACULTY" : "STUDENT";
     const p = await personScope(req, subject, req.params.personId as string);
-    await prisma.$transaction([
-      prisma.faceTemplate.deleteMany({ where: { instituteId: p.instituteId, subject, ...p.tpl } }),
-      prisma.faceEnrollment.deleteMany({ where: { instituteId: p.instituteId, subject, ...p.tpl } }),
-      prisma.faceConsent.updateMany({ where: { instituteId: p.instituteId, subject, withdrawnAt: null, ...p.who }, data: { withdrawnAt: new Date() } }),
-      ...(subject === "FACULTY"
-        ? [prisma.faceCheck.deleteMany({ where: { instituteId: p.instituteId, userId: p.id } })]
-        : [prisma.attendanceRecord.updateMany({ where: { studentId: p.id, faceScore: { not: null } }, data: { faceScore: null } })]),
-    ]);
+    await prisma.$transaction(async (tx) => {
+      await clearBiometricData(tx, { instituteId: p.instituteId, subject, who: p.who });
+      if (subject === "FACULTY") {
+        await tx.faceCheck.deleteMany({ where: { instituteId: p.instituteId, userId: p.id } });
+      } else {
+        await tx.attendanceRecord.updateMany({ where: { studentId: p.id, faceScore: { not: null } }, data: { faceScore: null } });
+      }
+    });
     if (req.query.photo === "true") {
       await removePhotoAsset(p.photoPublicId);
       if (subject === "STUDENT") await prisma.student.update({ where: { id: p.id }, data: { photoUrl: null, photoPublicId: null } });

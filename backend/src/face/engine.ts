@@ -204,6 +204,7 @@ function similarity(src: Point[], dst: Point[]): [number, number, number, number
   }
   const a = num1 / den;
   const b = num2 / den;
+  if (den === 0) throw new FaceEngineError("NO_FACE", "Could not align face landmarks");
   return [a, b, md.x - (a * ms.x - b * ms.y), md.y - (b * ms.x + a * ms.y)];
 }
 

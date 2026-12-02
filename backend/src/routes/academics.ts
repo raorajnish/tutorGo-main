@@ -6,7 +6,7 @@ import { ApiError } from "../lib/http.js";
 import { authenticate, requireInstitute, requireRoles } from "../middleware/auth.js";
 import { validateBody } from "../middleware/validate.js";
 import { auditLog } from "../services/audit.js";
-
+import { nonNegativeMoneySchema } from "../lib/feeMath.js";
 import { toCsv } from "../lib/csv.js";
 import multer from "multer";
 import { parse as parseCsv } from "csv-parse/sync";
@@ -45,6 +45,36 @@ export const academicsRouter = Router();
 academicsRouter.use(authenticate, requireInstitute);
 
 const MANAGE_ROLES = ["OWNER", "ADMIN", "RECEPTION"] as const;
+const READ_ROLES = ["OWNER", "ADMIN", "RECEPTION", "FACULTY", "ACCOUNTANT"] as const;
+
+function fetchCourses(instituteId: string, activeOnly = false) {
+  return prisma.course.findMany({
+    where: { instituteId, isActive: activeOnly ? true : undefined },
+    include: {
+      _count: { select: { batches: true, students: true, subjects: true, feeStructures: true } },
+    },
+    orderBy: { name: "asc" },
+  });
+}
+
+function fetchSubjects(instituteId: string) {
+  return prisma.subject.findMany({
+    where: { instituteId },
+    include: { courses: { include: { course: { select: { id: true, name: true, code: true } } } } },
+    orderBy: { name: "asc" },
+  });
+}
+
+function fetchBatches(instituteId: string, courseId?: string) {
+  return prisma.batch.findMany({
+    where: { instituteId, courseId },
+    include: {
+      course: { select: { id: true, name: true, code: true } },
+      _count: { select: { lectures: true, students: { where: { leftAt: null } } } },
+    },
+    orderBy: { startDate: "desc" },
+  });
+}
 
 const courseCodeSchema = z
   .string()
@@ -62,7 +92,7 @@ const subjectCodeSchema = z
 // Courses (doubles as "class/standard")
 // ---------------------------------------------------------------------------
 
-academicsRouter.get("/courses", async (req, res, next) => {
+academicsRouter.get("/courses", requireRoles(...READ_ROLES), async (req, res, next) => {
   try {
     // ?active=true scopes to courses that can still be picked for new work
     // (enquiries, admissions, fee structures, subjects, batches, lectures,
@@ -70,13 +100,7 @@ academicsRouter.get("/courses", async (req, res, next) => {
     // courses too (Courses tab itself, existing students/records). See
     // changes-phase8.md §8b.
     const activeOnly = req.query.active === "true";
-    const courses = await prisma.course.findMany({
-      where: { instituteId: req.tenantId!, isActive: activeOnly ? true : undefined },
-      include: {
-        _count: { select: { batches: true, students: true, subjects: true, feeStructures: true } },
-      },
-      orderBy: { name: "asc" },
-    });
+    const courses = await fetchCourses(req.tenantId!, activeOnly);
 
     res.json(
       courses.map((c) => ({
@@ -195,6 +219,16 @@ academicsRouter.patch("/courses/:id", requireRoles(...MANAGE_ROLES), validateBod
       data: { ...body, code: body.code ? body.code.toUpperCase() : undefined },
     });
 
+    await auditLog({
+      action: "COURSE_UPDATED",
+      instituteId,
+      organizationId: req.user!.organizationId,
+      userId: req.user!.id,
+      targetType: "Course",
+      targetId: updated.id,
+      metadata: body,
+    });
+
     res.json(updated);
   } catch (err) {
     next(err);
@@ -205,13 +239,9 @@ academicsRouter.patch("/courses/:id", requireRoles(...MANAGE_ROLES), validateBod
 // Subjects (many-to-many with Course via CourseSubject)
 // ---------------------------------------------------------------------------
 
-academicsRouter.get("/subjects", async (req, res, next) => {
+academicsRouter.get("/subjects", requireRoles(...READ_ROLES), async (req, res, next) => {
   try {
-    const subjects = await prisma.subject.findMany({
-      where: { instituteId: req.tenantId! },
-      include: { courses: { include: { course: { select: { id: true, name: true, code: true } } } } },
-      orderBy: { name: "asc" },
-    });
+    const subjects = await fetchSubjects(req.tenantId!);
 
     res.json(
       subjects.map((s) => ({
@@ -238,13 +268,14 @@ academicsRouter.post("/subjects", requireRoles(...MANAGE_ROLES), validateBody(su
     const body = req.body as z.infer<typeof subjectSchema>;
     const shortCode = body.shortCode.toUpperCase();
     const instituteId = req.tenantId!;
+    const uniqueCourseIds = [...new Set(body.courseIds)];
 
     const existing = await prisma.subject.findUnique({ where: { instituteId_shortCode: { instituteId, shortCode } } });
     if (existing) throw ApiError.conflict("A subject with this code already exists");
 
-    if (body.courseIds.length > 0) {
-      const count = await prisma.course.count({ where: { id: { in: body.courseIds }, instituteId } });
-      if (count !== body.courseIds.length) throw ApiError.badRequest("One or more selected courses were not found");
+    if (uniqueCourseIds.length > 0) {
+      const count = await prisma.course.count({ where: { id: { in: uniqueCourseIds }, instituteId } });
+      if (count !== uniqueCourseIds.length) throw ApiError.badRequest("One or more selected courses were not found");
     }
 
     const subject = await prisma.subject.create({
@@ -252,9 +283,19 @@ academicsRouter.post("/subjects", requireRoles(...MANAGE_ROLES), validateBody(su
         instituteId,
         name: body.name,
         shortCode,
-        courses: { create: body.courseIds.map((courseId) => ({ courseId })) },
+        courses: { create: uniqueCourseIds.map((courseId) => ({ courseId })) },
       },
       include: { courses: { include: { course: { select: { id: true, name: true, code: true } } } } },
+    });
+
+    await auditLog({
+      action: "SUBJECT_CREATED",
+      instituteId,
+      organizationId: req.user!.organizationId,
+      userId: req.user!.id,
+      targetType: "Subject",
+      targetId: subject.id,
+      metadata: { shortCode, courseIds: uniqueCourseIds },
     });
 
     res.status(201).json({
@@ -280,6 +321,7 @@ academicsRouter.patch("/subjects/:id", requireRoles(...MANAGE_ROLES), validateBo
   try {
     const instituteId = req.tenantId!;
     const body = req.body as z.infer<typeof updateSubjectSchema>;
+    const uniqueCourseIds = body.courseIds ? [...new Set(body.courseIds)] : undefined;
 
     const subject = await prisma.subject.findUnique({ where: { id: req.params.id as string } });
     if (!subject || subject.instituteId !== instituteId) throw ApiError.notFound("Subject not found");
@@ -290,17 +332,17 @@ academicsRouter.patch("/subjects/:id", requireRoles(...MANAGE_ROLES), validateBo
       if (clash && clash.id !== subject.id) throw ApiError.conflict("A subject with this code already exists");
     }
 
-    if (body.courseIds) {
-      const count = await prisma.course.count({ where: { id: { in: body.courseIds }, instituteId } });
-      if (count !== body.courseIds.length) throw ApiError.badRequest("One or more selected courses were not found");
+    if (uniqueCourseIds) {
+      const count = await prisma.course.count({ where: { id: { in: uniqueCourseIds }, instituteId } });
+      if (count !== uniqueCourseIds.length) throw ApiError.badRequest("One or more selected courses were not found");
     }
 
     const updated = await prisma.$transaction(async (tx) => {
-      if (body.courseIds) {
+      if (uniqueCourseIds) {
         await tx.courseSubject.deleteMany({ where: { subjectId: subject.id } });
-        if (body.courseIds.length > 0) {
+        if (uniqueCourseIds.length > 0) {
           await tx.courseSubject.createMany({
-            data: body.courseIds.map((courseId) => ({ subjectId: subject.id, courseId })),
+            data: uniqueCourseIds.map((courseId) => ({ subjectId: subject.id, courseId })),
           });
         }
       }
@@ -314,6 +356,16 @@ academicsRouter.patch("/subjects/:id", requireRoles(...MANAGE_ROLES), validateBo
         },
         include: { courses: { include: { course: { select: { id: true, name: true, code: true } } } } },
       });
+    });
+
+    await auditLog({
+      action: "SUBJECT_UPDATED",
+      instituteId,
+      organizationId: req.user!.organizationId,
+      userId: req.user!.id,
+      targetType: "Subject",
+      targetId: updated.id,
+      metadata: body,
     });
 
     res.json({
@@ -332,19 +384,10 @@ academicsRouter.patch("/subjects/:id", requireRoles(...MANAGE_ROLES), validateBo
 // Batches
 // ---------------------------------------------------------------------------
 
-academicsRouter.get("/batches", async (req, res, next) => {
+academicsRouter.get("/batches", requireRoles(...READ_ROLES), async (req, res, next) => {
   try {
     const courseId = typeof req.query.courseId === "string" ? req.query.courseId : undefined;
-
-    const batches = await prisma.batch.findMany({
-      where: { instituteId: req.tenantId!, courseId },
-      include: {
-        course: { select: { id: true, name: true, code: true } },
-        students: { where: { leftAt: null } },
-        _count: { select: { lectures: true } },
-      },
-      orderBy: { startDate: "desc" },
-    });
+    const batches = await fetchBatches(req.tenantId!, courseId);
 
     res.json(
       batches.map((b) => ({
@@ -354,7 +397,7 @@ academicsRouter.get("/batches", async (req, res, next) => {
         startDate: b.startDate,
         endDate: b.endDate,
         isActive: b.isActive,
-        enrolledCount: b.students.length,
+        enrolledCount: b._count.students,
         lectureCount: b._count.lectures,
       }))
     );
@@ -375,6 +418,10 @@ academicsRouter.post("/batches", requireRoles(...MANAGE_ROLES), validateBody(bat
     const body = req.body as z.infer<typeof batchSchema>;
     const instituteId = req.tenantId!;
 
+    if (body.endDate && body.endDate < body.startDate) {
+      throw ApiError.badRequest("End date must be on or after start date");
+    }
+
     const course = await prisma.course.findUnique({ where: { id: body.courseId } });
     if (!course || course.instituteId !== instituteId) throw ApiError.badRequest("Course not found");
 
@@ -387,6 +434,16 @@ academicsRouter.post("/batches", requireRoles(...MANAGE_ROLES), validateBody(bat
         endDate: body.endDate ?? null,
       },
       include: { course: { select: { id: true, name: true, code: true } } },
+    });
+
+    await auditLog({
+      action: "BATCH_CREATED",
+      instituteId,
+      organizationId: req.user!.organizationId,
+      userId: req.user!.id,
+      targetType: "Batch",
+      targetId: batch.id,
+      metadata: { name: batch.name, courseId: batch.courseId },
     });
 
     res.status(201).json({ ...batch, enrolledCount: 0, lectureCount: 0 });
@@ -411,6 +468,12 @@ academicsRouter.patch("/batches/:id", requireRoles(...MANAGE_ROLES), validateBod
     const batch = await prisma.batch.findUnique({ where: { id: req.params.id as string } });
     if (!batch || batch.instituteId !== instituteId) throw ApiError.notFound("Batch not found");
 
+    const resolvedStart = body.startDate ?? batch.startDate;
+    const resolvedEnd = body.endDate !== undefined ? body.endDate : batch.endDate;
+    if (resolvedEnd && resolvedEnd < resolvedStart) {
+      throw ApiError.badRequest("End date must be on or after start date");
+    }
+
     if (body.courseId) {
       const course = await prisma.course.findUnique({ where: { id: body.courseId } });
       if (!course || course.instituteId !== instituteId) throw ApiError.badRequest("Course not found");
@@ -421,9 +484,18 @@ academicsRouter.patch("/batches/:id", requireRoles(...MANAGE_ROLES), validateBod
       data: body,
       include: {
         course: { select: { id: true, name: true, code: true } },
-        students: { where: { leftAt: null } },
-        _count: { select: { lectures: true } },
+        _count: { select: { lectures: true, students: { where: { leftAt: null } } } },
       },
+    });
+
+    await auditLog({
+      action: "BATCH_UPDATED",
+      instituteId,
+      organizationId: req.user!.organizationId,
+      userId: req.user!.id,
+      targetType: "Batch",
+      targetId: updated.id,
+      metadata: body,
     });
 
     res.json({
@@ -433,7 +505,7 @@ academicsRouter.patch("/batches/:id", requireRoles(...MANAGE_ROLES), validateBod
       startDate: updated.startDate,
       endDate: updated.endDate,
       isActive: updated.isActive,
-      enrolledCount: updated.students.length,
+      enrolledCount: updated._count.students,
       lectureCount: updated._count.lectures,
     });
   } catch (err) {
@@ -535,7 +607,7 @@ const feeStructureInclude = {
   },
 } as const;
 
-academicsRouter.get("/fee-structures", async (req, res, next) => {
+academicsRouter.get("/fee-structures", requireRoles(...READ_ROLES), async (req, res, next) => {
   try {
     const courseId = typeof req.query.courseId === "string" ? req.query.courseId : undefined;
     const structures = await prisma.feeStructure.findMany({
@@ -554,14 +626,14 @@ const feeStructureSchema = z
     name: z.string().min(1, "Name is required"),
     courseId: z.string().min(1, "Course is required"),
     planType: z.enum(["ONE_TIME", "RECURRING"]),
-    courseFee: z.number().nonnegative().optional(),
+    courseFee: nonNegativeMoneySchema().optional(),
     installmentCount: z.number().int().positive().optional(),
-    monthlyAmount: z.number().nonnegative().optional(),
+    monthlyAmount: nonNegativeMoneySchema().optional(),
     billingDay: z.number().int().min(1).max(28).optional(),
     isDefault: z.boolean().optional(),
     /// Only for a SUBJECT_WISE course; 0 marks a complementary subject.
     subjectLines: z
-      .array(z.object({ subjectId: z.string().min(1), amount: z.number().nonnegative() }))
+      .array(z.object({ subjectId: z.string().min(1), amount: nonNegativeMoneySchema() }))
       .optional(),
   })
   .superRefine((body, ctx) => {
@@ -625,6 +697,16 @@ academicsRouter.post("/fee-structures", requireRoles(...MANAGE_ROLES), validateB
       });
     });
 
+    await auditLog({
+      action: "FEE_STRUCTURE_CREATED",
+      instituteId,
+      organizationId: req.user!.organizationId,
+      userId: req.user!.id,
+      targetType: "FeeStructure",
+      targetId: structure.id,
+      metadata: { courseId: structure.courseId, planType: structure.planType, isDefault: structure.isDefault },
+    });
+
     res.status(201).json(serializeFeeStructure(structure));
   } catch (err) {
     next(err);
@@ -633,14 +715,14 @@ academicsRouter.post("/fee-structures", requireRoles(...MANAGE_ROLES), validateB
 
 const updateFeeStructureSchema = z.object({
   name: z.string().min(1).optional(),
-  courseFee: z.number().nonnegative().optional(),
+  courseFee: nonNegativeMoneySchema().optional(),
   installmentCount: z.number().int().positive().optional(),
-  monthlyAmount: z.number().nonnegative().optional(),
+  monthlyAmount: nonNegativeMoneySchema().optional(),
   billingDay: z.number().int().min(1).max(28).optional(),
   isActive: z.boolean().optional(),
   isDefault: z.boolean().optional(),
   subjectLines: z
-    .array(z.object({ subjectId: z.string().min(1), amount: z.number().nonnegative() }))
+    .array(z.object({ subjectId: z.string().min(1), amount: nonNegativeMoneySchema() }))
     .optional(),
 });
 
@@ -665,6 +747,15 @@ academicsRouter.patch(
       if (body.isDefault === false) throw ApiError.badRequest("Set another structure as default instead of turning this one off.");
 
       const subjectWise = structure.course.feeMode === "SUBJECT_WISE";
+      if (structure.planType === "ONE_TIME" && (body.monthlyAmount !== undefined || body.billingDay !== undefined)) {
+        throw ApiError.badRequest("Monthly amount and billing day only apply to recurring fee structures");
+      }
+      if (structure.planType === "RECURRING" && (body.courseFee !== undefined || body.installmentCount !== undefined)) {
+        throw ApiError.badRequest("Course fee and installment count only apply to one-time fee structures");
+      }
+      if (subjectWise && body.courseFee !== undefined) {
+        throw ApiError.badRequest("Course fee is calculated from subject lines on a subject-wise course");
+      }
       if (body.subjectLines) {
         if (!subjectWise) throw ApiError.badRequest("Per-subject pricing is only available on a subject-wise course");
         await assertSubjectLinesCoverCourse(structure.courseId, body.subjectLines);
@@ -694,6 +785,16 @@ academicsRouter.patch(
         });
       });
 
+      await auditLog({
+        action: "FEE_STRUCTURE_UPDATED",
+        instituteId,
+        organizationId: req.user!.organizationId,
+        userId: req.user!.id,
+        targetType: "FeeStructure",
+        targetId: updated.id,
+        metadata: body,
+      });
+
       res.json(serializeFeeStructure(updated));
     } catch (err) {
       next(err);
@@ -705,13 +806,26 @@ academicsRouter.patch(
 // Import & Export Routes for Academics (Courses, Batches, Fee Structures)
 // ---------------------------------------------------------------------------
 
-academicsRouter.get("/courses/export.csv", async (req, res, next) => {
+type ImportRowResult = { line: number; status: "CREATED" | "SKIPPED" | "ERROR"; name?: string; reason?: string };
+
+function formatImportResult(dryRun: boolean, createdCount: number, results: ImportRowResult[]) {
+  results.sort((a, b) => a.line - b.line);
+  return {
+    dryRun,
+    created: createdCount,
+    skipped: results.filter((r) => r.status === "SKIPPED").length,
+    errors: results.filter((r) => r.status === "ERROR").length,
+    rows: results,
+  };
+}
+
+function hasAtMostTwoDecimals(n: number) {
+  return Number.isFinite(n) && n >= 0 && Math.abs(Math.round(n * 100) - n * 100) < 1e-6;
+}
+
+academicsRouter.get("/courses/export.csv", requireRoles(...READ_ROLES), async (req, res, next) => {
   try {
-    const courses = await prisma.course.findMany({
-      where: { instituteId: req.tenantId! },
-      include: { _count: { select: { batches: true, students: true, subjects: true } } },
-      orderBy: { name: "asc" },
-    });
+    const courses = await fetchCourses(req.tenantId!);
 
     const rows = [
       ["Course Name", "Code", "Description", "Active", "Students Enrolled", "Batches", "Subjects"],
@@ -734,60 +848,107 @@ academicsRouter.get("/courses/export.csv", async (req, res, next) => {
   }
 });
 
-academicsRouter.get("/courses/import/template.csv", (_req, res) => {
+academicsRouter.get("/courses/import/template.csv", requireRoles(...READ_ROLES), (_req, res) => {
   const rows = [
     ["Course Name", "Code", "Description"],
-    ["Class 10 Science & Maths", "C10-SM", "Comprehensive curriculum for Class 10 board exams"],
-    ["Class 12 Physics & Chemistry", "C12-PCM", "Senior secondary science coaching"],
+    ["Class 10 Science & Maths", "C10SM", "Comprehensive curriculum for Class 10 board exams"],
+    ["Class 12 Physics & Chemistry", "C12PCM", "Senior secondary science coaching"],
   ];
   res.setHeader("Content-Type", "text/csv; charset=utf-8");
   res.setHeader("Content-Disposition", 'attachment; filename="course-import-template.csv"');
   res.send(toCsv(rows));
 });
 
-const bulkImportCourseSchema = z.object({
-  records: z
-    .array(
-      z.object({
-        name: z.string().min(1, "Course name is required"),
-        code: courseCodeSchema,
-        description: z.string().optional(),
-      })
-    )
-    .min(1, "At least 1 record required"),
-});
+academicsRouter.post(
+  "/courses/import",
+  requireRoles(...MANAGE_ROLES),
+  importUpload.single("file"),
+  async (req, res, next) => {
+    try {
+      const instituteId = req.tenantId!;
+      type CourseInput = { name: string; code: string; description?: string };
+      let rawItems: { line: number; data: CourseInput }[] = [];
 
-academicsRouter.post("/courses/import", requireRoles(...MANAGE_ROLES), validateBody(bulkImportCourseSchema), async (req, res, next) => {
-  try {
-    const instituteId = req.tenantId!;
-    const { records } = req.body as z.infer<typeof bulkImportCourseSchema>;
-
-    const created = await prisma.$transaction(
-      records.map((r) =>
-        prisma.course.create({
+      if (req.file) {
+        const records = parseAcademicsCsv(req.file.buffer);
+        rawItems = records.map((r, i) => ({
+          line: i + 2,
           data: {
-            instituteId,
-            name: r.name,
-            code: r.code.toUpperCase(),
-            description: r.description,
+            name: getField(r, ["courseName", "name", "course"]),
+            code: getField(r, ["courseCode", "code"]),
+            description: getField(r, ["description", "desc"]) || undefined,
           },
-        })
-      )
-    );
+        }));
+      } else if (Array.isArray(req.body?.records)) {
+        rawItems = (req.body.records as Record<string, unknown>[]).map((r, i) => ({
+          line: i + 1,
+          data: {
+            name: String(r.name ?? "").trim(),
+            code: String(r.code ?? "").trim(),
+            description: r.description ? String(r.description).trim() : undefined,
+          },
+        }));
+      } else {
+        throw ApiError.badRequest("No file or records provided for import.");
+      }
 
-    res.status(201).json({ importedCount: created.length });
-  } catch (err) {
-    next(err);
+      const existing = await prisma.course.findMany({ where: { instituteId }, select: { code: true } });
+      const existingCodes = new Set(existing.map((c) => c.code.toUpperCase()));
+      const seenInFile = new Set<string>();
+      const results: ImportRowResult[] = [];
+      const toCreate: { line: number; name: string; code: string; description?: string }[] = [];
+
+      for (const item of rawItems) {
+        const { line, data } = item;
+        const name = data.name;
+        const code = data.code.toUpperCase();
+
+        if (!name) {
+          results.push({ line, status: "ERROR", name: "Row " + line, reason: "Course name is required" });
+          continue;
+        }
+        if (!code || !/^[A-Za-z0-9]{2,8}$/.test(code)) {
+          results.push({ line, status: "ERROR", name, reason: "Course code must be 2-8 alphanumeric characters" });
+          continue;
+        }
+        if (existingCodes.has(code) || seenInFile.has(code)) {
+          results.push({ line, status: "SKIPPED", name, reason: `Course code "${code}" already exists` });
+          continue;
+        }
+        seenInFile.add(code);
+        toCreate.push({ line, name, code, description: data.description });
+      }
+
+      const dryRun = req.body?.dryRun === "true";
+      if (!dryRun && toCreate.length > 0) {
+        await prisma.$transaction(
+          toCreate.map((c) =>
+            prisma.course.create({
+              data: { instituteId, name: c.name, code: c.code, description: c.description },
+            })
+          )
+        );
+        await auditLog({
+          action: "COURSES_IMPORTED",
+          instituteId,
+          organizationId: req.user!.organizationId,
+          userId: req.user!.id,
+          targetType: "Course",
+          metadata: { importedCount: toCreate.length },
+        });
+      }
+
+      for (const p of toCreate) results.push({ line: p.line, status: "CREATED", name: p.name });
+      res.status(dryRun ? 200 : 201).json(formatImportResult(dryRun, toCreate.length, results));
+    } catch (err) {
+      next(err);
+    }
   }
-});
+);
 
-academicsRouter.get("/subjects/export.csv", async (req, res, next) => {
+academicsRouter.get("/subjects/export.csv", requireRoles(...READ_ROLES), async (req, res, next) => {
   try {
-    const subjects = await prisma.subject.findMany({
-      where: { instituteId: req.tenantId! },
-      include: { courses: { include: { course: { select: { name: true, code: true } } } } },
-      orderBy: { name: "asc" },
-    });
+    const subjects = await fetchSubjects(req.tenantId!);
 
     const rows = [
       ["Subject Name", "Short Code", "Linked Courses", "Active"],
@@ -807,12 +968,12 @@ academicsRouter.get("/subjects/export.csv", async (req, res, next) => {
   }
 });
 
-academicsRouter.get("/subjects/import/template.csv", (_req, res) => {
+academicsRouter.get("/subjects/import/template.csv", requireRoles(...READ_ROLES), (_req, res) => {
   const rows = [
     ["Subject Name", "Subject Code", "Course Codes"],
-    ["Mathematics", "MATH", "C10-SM; C12-PCM"],
-    ["Physics", "PHYS", "C12-PCM"],
-    ["English", "ENG", "C10-SM"],
+    ["Mathematics", "MATH", "C10SM; C12PCM"],
+    ["Physics", "PHYS", "C12PCM"],
+    ["English", "ENG", "C10SM"],
   ];
   res.setHeader("Content-Type", "text/csv; charset=utf-8");
   res.setHeader("Content-Disposition", 'attachment; filename="subject-import-template.csv"');
@@ -870,7 +1031,7 @@ academicsRouter.post(
       });
       const existingShortCodes = new Set(existingSubjects.map((s) => s.shortCode.toUpperCase()));
 
-      const results: { line: number; status: "CREATED" | "SKIPPED" | "ERROR"; name?: string; reason?: string }[] = [];
+      const results: ImportRowResult[] = [];
       const seenInFile = new Set<string>();
       const toCreate: { line: number; name: string; shortCode: string; courseIds: string[] }[] = [];
 
@@ -896,7 +1057,7 @@ academicsRouter.post(
 
         const courseIds: string[] = [];
         let invalidCourse: string | null = null;
-        for (const code of data.courseCodes) {
+        for (const code of [...new Set(data.courseCodes)]) {
           const id = courseMap.get(code);
           if (!id) {
             invalidCourse = code;
@@ -914,60 +1075,43 @@ academicsRouter.post(
         toCreate.push({ line, name, shortCode, courseIds });
       }
 
-      if (req.body?.dryRun === "true") {
-        for (const p of toCreate) {
-          results.push({ line: p.line, status: "CREATED", name: p.name });
-        }
-        results.sort((a, b) => a.line - b.line);
-        return res.json({
-          dryRun: true,
-          created: toCreate.length,
-          skipped: results.filter((r) => r.status === "SKIPPED").length,
-          errors: results.filter((r) => r.status === "ERROR").length,
-          rows: results,
+      const dryRun = req.body?.dryRun === "true";
+      if (!dryRun && toCreate.length > 0) {
+        await prisma.$transaction(
+          toCreate.map((p) =>
+            prisma.subject.create({
+              data: {
+                instituteId,
+                name: p.name,
+                shortCode: p.shortCode,
+                courses: {
+                  create: p.courseIds.map((courseId) => ({ courseId })),
+                },
+              },
+            })
+          )
+        );
+        await auditLog({
+          action: "SUBJECTS_IMPORTED",
+          instituteId,
+          organizationId: req.user!.organizationId,
+          userId: req.user!.id,
+          targetType: "Subject",
+          metadata: { importedCount: toCreate.length },
         });
       }
 
-      await prisma.$transaction(
-        toCreate.map((p) =>
-          prisma.subject.create({
-            data: {
-              instituteId,
-              name: p.name,
-              shortCode: p.shortCode,
-              courses: {
-                create: p.courseIds.map((courseId) => ({ courseId })),
-              },
-            },
-          })
-        )
-      );
-
-      for (const p of toCreate) {
-        results.push({ line: p.line, status: "CREATED", name: p.name });
-      }
-      results.sort((a, b) => a.line - b.line);
-
-      res.status(201).json({
-        dryRun: false,
-        created: toCreate.length,
-        skipped: results.filter((r) => r.status === "SKIPPED").length,
-        errors: results.filter((r) => r.status === "ERROR").length,
-        rows: results,
-      });
+      for (const p of toCreate) results.push({ line: p.line, status: "CREATED", name: p.name });
+      res.status(dryRun ? 200 : 201).json(formatImportResult(dryRun, toCreate.length, results));
     } catch (err) {
       next(err);
     }
   }
 );
 
-academicsRouter.get("/batches/export.csv", async (req, res, next) => {
+academicsRouter.get("/batches/export.csv", requireRoles(...READ_ROLES), async (req, res, next) => {
   try {
-    const batches = await prisma.batch.findMany({
-      where: { instituteId: req.tenantId! },
-      include: { course: { select: { name: true, code: true } }, _count: { select: { students: true } } },
-      orderBy: { name: "asc" },
-    });
+    const batches = await fetchBatches(req.tenantId!);
 
     const rows = [
       ["Batch Name", "Course", "Course Code", "Students Enrolled", "Active"],
@@ -988,59 +1132,118 @@ academicsRouter.get("/batches/export.csv", async (req, res, next) => {
   }
 });
 
-academicsRouter.get("/batches/import/template.csv", (_req, res) => {
+academicsRouter.get("/batches/import/template.csv", requireRoles(...READ_ROLES), (_req, res) => {
   const rows = [
-    ["Batch Name", "Course Code", "Max Capacity"],
-    ["Batch A - Morning", "C10-SM", "30"],
-    ["Batch B - Evening", "C10-SM", "40"],
+    ["Batch Name", "Course Code", "Start Date", "End Date"],
+    ["Batch A - Morning", "C10SM", "2026-04-01", "2027-03-31"],
+    ["Batch B - Evening", "C10SM", "2026-04-01", ""],
   ];
   res.setHeader("Content-Type", "text/csv; charset=utf-8");
   res.setHeader("Content-Disposition", 'attachment; filename="batch-import-template.csv"');
   res.send(toCsv(rows));
 });
 
-const bulkImportBatchSchema = z.object({
-  records: z
-    .array(
-      z.object({
-        name: z.string().min(1, "Batch name is required"),
-        courseCode: z.string().min(1, "Course code is required"),
-        maxCapacity: z.coerce.number().optional(),
-      })
-    )
-    .min(1, "At least 1 record required"),
-});
+academicsRouter.post(
+  "/batches/import",
+  requireRoles(...MANAGE_ROLES),
+  importUpload.single("file"),
+  async (req, res, next) => {
+    try {
+      const instituteId = req.tenantId!;
+      type BatchInput = { name: string; courseCode: string; startDateStr: string; endDateStr: string };
+      let rawItems: { line: number; data: BatchInput }[] = [];
 
-academicsRouter.post("/batches/import", requireRoles(...MANAGE_ROLES), validateBody(bulkImportBatchSchema), async (req, res, next) => {
-  try {
-    const instituteId = req.tenantId!;
-    const { records } = req.body as z.infer<typeof bulkImportBatchSchema>;
-
-    const courses = await prisma.course.findMany({ where: { instituteId } });
-    const courseMap = new Map(courses.map((c) => [c.code.toUpperCase(), c.id]));
-
-    const created = await prisma.$transaction(
-      records.map((r) => {
-        const courseId = courseMap.get(r.courseCode.toUpperCase());
-        if (!courseId) throw ApiError.badRequest(`Course code "${r.courseCode}" not found`);
-        return prisma.batch.create({
+      if (req.file) {
+        const records = parseAcademicsCsv(req.file.buffer);
+        rawItems = records.map((r, i) => ({
+          line: i + 2,
           data: {
-            instituteId,
-            courseId,
-            name: r.name,
-            startDate: new Date(),
+            name: getField(r, ["batchName", "name", "batch"]),
+            courseCode: getField(r, ["courseCode", "course"]),
+            startDateStr: getField(r, ["startDate", "start"]),
+            endDateStr: getField(r, ["endDate", "end"]),
           },
+        }));
+      } else if (Array.isArray(req.body?.records)) {
+        rawItems = (req.body.records as Record<string, unknown>[]).map((r, i) => ({
+          line: i + 1,
+          data: {
+            name: String(r.name ?? "").trim(),
+            courseCode: String(r.courseCode ?? "").trim(),
+            startDateStr: r.startDate ? String(r.startDate).trim() : "",
+            endDateStr: r.endDate ? String(r.endDate).trim() : "",
+          },
+        }));
+      } else {
+        throw ApiError.badRequest("No file or records provided for import.");
+      }
+
+      const courses = await prisma.course.findMany({ where: { instituteId }, select: { id: true, code: true } });
+      const courseMap = new Map(courses.map((c) => [c.code.toUpperCase(), c.id]));
+
+      const results: ImportRowResult[] = [];
+      const toCreate: { line: number; name: string; courseId: string; startDate: Date; endDate: Date | null }[] = [];
+
+      for (const item of rawItems) {
+        const { line, data } = item;
+        const name = data.name;
+        if (!name) {
+          results.push({ line, status: "ERROR", name: "Row " + line, reason: "Batch name is required" });
+          continue;
+        }
+        const courseId = courseMap.get(data.courseCode.toUpperCase());
+        if (!courseId) {
+          results.push({ line, status: "ERROR", name, reason: `Course code "${data.courseCode}" not found` });
+          continue;
+        }
+        const startDate = data.startDateStr ? new Date(data.startDateStr) : new Date();
+        if (Number.isNaN(startDate.getTime())) {
+          results.push({ line, status: "ERROR", name, reason: "Invalid start date" });
+          continue;
+        }
+        let endDate: Date | null = null;
+        if (data.endDateStr) {
+          endDate = new Date(data.endDateStr);
+          if (Number.isNaN(endDate.getTime())) {
+            results.push({ line, status: "ERROR", name, reason: "Invalid end date" });
+            continue;
+          }
+          if (endDate < startDate) {
+            results.push({ line, status: "ERROR", name, reason: "End date must be on or after start date" });
+            continue;
+          }
+        }
+        toCreate.push({ line, name, courseId, startDate, endDate });
+      }
+
+      const dryRun = req.body?.dryRun === "true";
+      if (!dryRun && toCreate.length > 0) {
+        await prisma.$transaction(
+          toCreate.map((b) =>
+            prisma.batch.create({
+              data: { instituteId, courseId: b.courseId, name: b.name, startDate: b.startDate, endDate: b.endDate },
+            })
+          )
+        );
+        await auditLog({
+          action: "BATCHES_IMPORTED",
+          instituteId,
+          organizationId: req.user!.organizationId,
+          userId: req.user!.id,
+          targetType: "Batch",
+          metadata: { importedCount: toCreate.length },
         });
-      })
-    );
+      }
 
-    res.status(201).json({ importedCount: created.length });
-  } catch (err) {
-    next(err);
+      for (const p of toCreate) results.push({ line: p.line, status: "CREATED", name: p.name });
+      res.status(dryRun ? 200 : 201).json(formatImportResult(dryRun, toCreate.length, results));
+    } catch (err) {
+      next(err);
+    }
   }
-});
+);
 
-academicsRouter.get("/fee-structures/export.csv", async (req, res, next) => {
+academicsRouter.get("/fee-structures/export.csv", requireRoles(...READ_ROLES), async (req, res, next) => {
   try {
     const structures = await prisma.feeStructure.findMany({
       where: { instituteId: req.tenantId! },
@@ -1049,7 +1252,7 @@ academicsRouter.get("/fee-structures/export.csv", async (req, res, next) => {
     });
 
     const rows = [
-      ["Plan Name", "Course", "Course Code", "Plan Type", "Course Fee", "Monthly Amount", "Installments", "Default", "Active"],
+      ["Plan Name", "Course", "Course Code", "Plan Type", "Course Fee", "Monthly Amount", "Installments", "Billing Day", "Default", "Active"],
       ...structures.map((s) => [
         s.name,
         s.course.name,
@@ -1057,7 +1260,8 @@ academicsRouter.get("/fee-structures/export.csv", async (req, res, next) => {
         s.planType,
         s.courseFee ? String(s.courseFee) : "0",
         s.monthlyAmount ? String(s.monthlyAmount) : "0",
-        String(s.installmentCount),
+        s.installmentCount ? String(s.installmentCount) : "",
+        s.billingDay ? String(s.billingDay) : "",
         s.isDefault ? "Yes" : "No",
         s.isActive ? "Yes" : "No",
       ]),
@@ -1071,60 +1275,173 @@ academicsRouter.get("/fee-structures/export.csv", async (req, res, next) => {
   }
 });
 
-academicsRouter.get("/fee-structures/import/template.csv", (_req, res) => {
+academicsRouter.get("/fee-structures/import/template.csv", requireRoles(...READ_ROLES), (_req, res) => {
   const rows = [
-    ["Plan Name", "Course Code", "Plan Type", "Course Fee", "Monthly Amount", "Installments"],
-    ["Standard Annual Fee Plan", "C10-SM", "ONE_TIME", "25000", "0", "4"],
-    ["Monthly Subscription Plan", "C10-SM", "MONTHLY", "0", "2500", "10"],
+    ["Plan Name", "Course Code", "Plan Type", "Course Fee", "Monthly Amount", "Installments", "Billing Day"],
+    ["Standard Annual Fee Plan", "C10SM", "ONE_TIME", "25000", "0", "4", ""],
+    ["Monthly Recurring Plan", "C10SM", "RECURRING", "0", "2500", "", "5"],
   ];
   res.setHeader("Content-Type", "text/csv; charset=utf-8");
   res.setHeader("Content-Disposition", 'attachment; filename="fee-structure-import-template.csv"');
   res.send(toCsv(rows));
 });
 
-const bulkImportFeeStructureSchema = z.object({
-  records: z
-    .array(
-      z.object({
-        name: z.string().min(1, "Plan name is required"),
-        courseCode: z.string().min(1, "Course code is required"),
-        planType: z.enum(["ONE_TIME", "MONTHLY", "SUBJECT_WISE"]).default("ONE_TIME"),
-        courseFee: z.coerce.number().default(0),
-        monthlyAmount: z.coerce.number().default(0),
-        installmentCount: z.coerce.number().default(1),
-      })
-    )
-    .min(1, "At least 1 record required"),
-});
+academicsRouter.post(
+  "/fee-structures/import",
+  requireRoles(...MANAGE_ROLES),
+  importUpload.single("file"),
+  async (req, res, next) => {
+    try {
+      const instituteId = req.tenantId!;
+      type StructureInput = {
+        name: string;
+        courseCode: string;
+        planType: string;
+        courseFee: number;
+        monthlyAmount: number;
+        installmentCount: number;
+        billingDay: number;
+      };
+      let rawItems: { line: number; data: StructureInput }[] = [];
 
-academicsRouter.post("/fee-structures/import", requireRoles(...MANAGE_ROLES), validateBody(bulkImportFeeStructureSchema), async (req, res, next) => {
-  try {
-    const instituteId = req.tenantId!;
-    const { records } = req.body as z.infer<typeof bulkImportFeeStructureSchema>;
-
-    const courses = await prisma.course.findMany({ where: { instituteId } });
-    const courseMap = new Map(courses.map((c) => [c.code.toUpperCase(), c.id]));
-
-    const created = await prisma.$transaction(
-      records.map((r) => {
-        const courseId = courseMap.get(r.courseCode.toUpperCase());
-        if (!courseId) throw ApiError.badRequest(`Course code "${r.courseCode}" not found`);
-        return prisma.feeStructure.create({
+      if (req.file) {
+        const records = parseAcademicsCsv(req.file.buffer);
+        rawItems = records.map((r, i) => ({
+          line: i + 2,
           data: {
-            instituteId,
-            courseId,
-            name: r.name,
-            planType: r.planType as FeePlanType,
-            courseFee: r.courseFee,
-            monthlyAmount: r.monthlyAmount,
-            installmentCount: r.installmentCount,
+            name: getField(r, ["planName", "name"]),
+            courseCode: getField(r, ["courseCode", "course"]),
+            planType: getField(r, ["planType", "type"]).toUpperCase() || "ONE_TIME",
+            courseFee: Number(getField(r, ["courseFee", "fee"]) || "0"),
+            monthlyAmount: Number(getField(r, ["monthlyAmount", "monthly"]) || "0"),
+            installmentCount: Number(getField(r, ["installments", "installmentCount"]) || "1"),
+            billingDay: Number(getField(r, ["billingDay"]) || "5"),
           },
-        });
-      })
-    );
+        }));
+      } else if (Array.isArray(req.body?.records)) {
+        rawItems = (req.body.records as Record<string, unknown>[]).map((r, i) => ({
+          line: i + 1,
+          data: {
+            name: String(r.name ?? "").trim(),
+            courseCode: String(r.courseCode ?? "").trim(),
+            planType: String(r.planType ?? "ONE_TIME").trim().toUpperCase(),
+            courseFee: Number(r.courseFee ?? 0),
+            monthlyAmount: Number(r.monthlyAmount ?? 0),
+            installmentCount: Number(r.installmentCount ?? 1),
+            billingDay: Number(r.billingDay ?? 5),
+          },
+        }));
+      } else {
+        throw ApiError.badRequest("No file or records provided for import.");
+      }
 
-    res.status(201).json({ importedCount: created.length });
-  } catch (err) {
-    next(err);
+      const courses = await prisma.course.findMany({
+        where: { instituteId },
+        select: { id: true, code: true, feeMode: true },
+      });
+      const courseMap = new Map(courses.map((c) => [c.code.toUpperCase(), c]));
+
+      const results: ImportRowResult[] = [];
+      const toCreate: {
+        line: number;
+        name: string;
+        courseId: string;
+        planType: FeePlanType;
+        courseFee?: number;
+        installmentCount?: number;
+        monthlyAmount?: number;
+        billingDay?: number;
+      }[] = [];
+
+      for (const item of rawItems) {
+        const { line, data } = item;
+        const name = data.name;
+        if (!name) {
+          results.push({ line, status: "ERROR", name: "Row " + line, reason: "Plan name is required" });
+          continue;
+        }
+        const course = courseMap.get(data.courseCode.toUpperCase());
+        if (!course) {
+          results.push({ line, status: "ERROR", name, reason: `Course code "${data.courseCode}" not found` });
+          continue;
+        }
+        if (course.feeMode === "SUBJECT_WISE") {
+          results.push({ line, status: "ERROR", name, reason: "Subject-wise courses require per-subject pricing and cannot be bulk-imported" });
+          continue;
+        }
+        if (data.planType !== "ONE_TIME" && data.planType !== "RECURRING") {
+          results.push({ line, status: "ERROR", name, reason: `Invalid plan type "${data.planType}" — must be ONE_TIME or RECURRING` });
+          continue;
+        }
+        if (data.planType === "ONE_TIME") {
+          if (!hasAtMostTwoDecimals(data.courseFee)) {
+            results.push({ line, status: "ERROR", name, reason: "Invalid course fee amount" });
+            continue;
+          }
+          if (!Number.isInteger(data.installmentCount) || data.installmentCount < 1) {
+            results.push({ line, status: "ERROR", name, reason: "Installment count must be a positive integer" });
+            continue;
+          }
+          toCreate.push({
+            line,
+            name,
+            courseId: course.id,
+            planType: "ONE_TIME",
+            courseFee: data.courseFee,
+            installmentCount: data.installmentCount,
+          });
+        } else {
+          if (!hasAtMostTwoDecimals(data.monthlyAmount)) {
+            results.push({ line, status: "ERROR", name, reason: "Invalid monthly amount" });
+            continue;
+          }
+          if (!Number.isInteger(data.billingDay) || data.billingDay < 1 || data.billingDay > 28) {
+            results.push({ line, status: "ERROR", name, reason: "Billing day must be between 1 and 28" });
+            continue;
+          }
+          toCreate.push({
+            line,
+            name,
+            courseId: course.id,
+            planType: "RECURRING",
+            monthlyAmount: data.monthlyAmount,
+            billingDay: data.billingDay,
+          });
+        }
+      }
+
+      const dryRun = req.body?.dryRun === "true";
+      if (!dryRun && toCreate.length > 0) {
+        await prisma.$transaction(
+          toCreate.map((s) =>
+            prisma.feeStructure.create({
+              data: {
+                instituteId,
+                courseId: s.courseId,
+                name: s.name,
+                planType: s.planType,
+                courseFee: s.courseFee,
+                installmentCount: s.installmentCount,
+                monthlyAmount: s.monthlyAmount,
+                billingDay: s.billingDay,
+              },
+            })
+          )
+        );
+        await auditLog({
+          action: "FEE_STRUCTURES_IMPORTED",
+          instituteId,
+          organizationId: req.user!.organizationId,
+          userId: req.user!.id,
+          targetType: "FeeStructure",
+          metadata: { importedCount: toCreate.length },
+        });
+      }
+
+      for (const p of toCreate) results.push({ line: p.line, status: "CREATED", name: p.name });
+      res.status(dryRun ? 200 : 201).json(formatImportResult(dryRun, toCreate.length, results));
+    } catch (err) {
+      next(err);
+    }
   }
-});
+);

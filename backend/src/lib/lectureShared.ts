@@ -139,6 +139,92 @@ export async function deriveRoster(batchId: string, date: Date, subjectId?: stri
   return roster;
 }
 
+/**
+ * Batch-computes expected roster sizes for multiple lectures in O(1) queries
+ * instead of calling deriveRoster() per lecture (avoids N+1 on summaries/exports).
+ */
+export async function deriveRosterCountsForLectures(
+  lectures: Array<{ id: string; batchId: string; date: Date; subjectId: string }>
+): Promise<Map<string, number>> {
+  const counts = new Map<string, number>();
+  if (lectures.length === 0) return counts;
+
+  const batchIds = [...new Set(lectures.map((l) => l.batchId))];
+  let minDate = lectures[0]!.date;
+  let maxDate = lectures[0]!.date;
+  for (const l of lectures) {
+    if (l.date < minDate) minDate = l.date;
+    if (l.date > maxDate) maxDate = l.date;
+  }
+
+  const [batches, enrollments] = await Promise.all([
+    prisma.batch.findMany({
+      where: { id: { in: batchIds } },
+      select: { id: true, course: { select: { feeMode: true } } },
+    }),
+    prisma.studentBatch.findMany({
+      where: {
+        batchId: { in: batchIds },
+        joinedAt: { lte: maxDate },
+        OR: [{ leftAt: null }, { leftAt: { gte: minDate } }],
+      },
+      select: { batchId: true, studentId: true, joinedAt: true, leftAt: true },
+    }),
+  ]);
+
+  const feeModeByBatch = new Map(batches.map((b) => [b.id, b.course.feeMode]));
+  const enrollmentsByBatch = new Map<string, typeof enrollments>();
+  for (const e of enrollments) {
+    const list = enrollmentsByBatch.get(e.batchId) ?? [];
+    list.push(e);
+    enrollmentsByBatch.set(e.batchId, list);
+  }
+
+  const subjectWiseLectures = lectures.filter((l) => feeModeByBatch.get(l.batchId) === "SUBJECT_WISE");
+  const subjectLinksByStudent = new Map<string, Array<{ subjectId: string; joinedAt: Date; leftAt: Date | null }>>();
+  if (subjectWiseLectures.length > 0) {
+    const swBatchIds = new Set(subjectWiseLectures.map((l) => l.batchId));
+    const swStudentIds = [...new Set(enrollments.filter((e) => swBatchIds.has(e.batchId)).map((e) => e.studentId))];
+    const swSubjectIds = [...new Set(subjectWiseLectures.map((l) => l.subjectId))];
+    if (swStudentIds.length > 0 && swSubjectIds.length > 0) {
+      const subjectRows = await prisma.studentSubject.findMany({
+        where: {
+          studentId: { in: swStudentIds },
+          subjectId: { in: swSubjectIds },
+          joinedAt: { lte: maxDate },
+          OR: [{ leftAt: null }, { leftAt: { gte: minDate } }],
+        },
+        select: { studentId: true, subjectId: true, joinedAt: true, leftAt: true },
+      });
+      for (const row of subjectRows) {
+        const list = subjectLinksByStudent.get(row.studentId) ?? [];
+        list.push(row);
+        subjectLinksByStudent.set(row.studentId, list);
+      }
+    }
+  }
+
+  for (const l of lectures) {
+    const batchEnrollments = enrollmentsByBatch.get(l.batchId) ?? [];
+    const isSubjectWise = feeModeByBatch.get(l.batchId) === "SUBJECT_WISE";
+    const seen = new Set<string>();
+    for (const e of batchEnrollments) {
+      if (e.joinedAt > l.date || (e.leftAt !== null && e.leftAt < l.date)) continue;
+      if (isSubjectWise) {
+        const links = subjectLinksByStudent.get(e.studentId);
+        const hasSubject = links?.some(
+          (s) => s.subjectId === l.subjectId && s.joinedAt <= l.date && (s.leftAt === null || s.leftAt >= l.date)
+        );
+        if (!hasSubject) continue;
+      }
+      seen.add(e.studentId);
+    }
+    counts.set(l.id, seen.size);
+  }
+
+  return counts;
+}
+
 export function assertCanActOnLecture(req: { user?: { role: string; id: string } }, facultyId: string) {
   if (req.user!.role === "FACULTY" && facultyId !== req.user!.id) {
     throw ApiError.forbidden("You can only manage your own sessions");
@@ -172,16 +258,6 @@ export function isLectureWindowExpired(
   const endMs = getLectureEndTimestamp(lecture.date, lecture.endTime);
   const windowMs = windowHours * 60 * 60 * 1000;
   return now.getTime() > endMs + windowMs;
-}
-
-/** Checks if the attendance marking window for a lecture has passed for FACULTY. */
-export function isAttendanceWindowExpired(
-  lectureDate: Date,
-  endTime?: Date | null,
-  windowHours: number = 48,
-  now: Date = new Date()
-): boolean {
-  return isLectureWindowExpired({ date: lectureDate, endTime }, windowHours, now);
 }
 
 export function assertCanMarkAttendance(

@@ -1,4 +1,4 @@
-import { Router } from "express";
+  import { Router } from "express";
 import { z } from "zod";
 import { prisma } from "../lib/prisma.js";
 import { ApiError } from "../lib/http.js";
@@ -9,15 +9,17 @@ import {
   assertCanMarkAttendance,
   assertCanUpdateLecture,
   deriveRoster,
+  deriveRosterCountsForLectures,
   lectureInclude,
   serializeLecture,
   timeSchema,
   toTimeDate,
   toTimeString,
 } from "../lib/lectureShared.js";
-import { todayDateOnly } from "../lib/dateOnly.js";
+import { toDateOnly, todayDateOnly } from "../lib/dateOnly.js";
 import { toCsv } from "../lib/csv.js";
 import { notifyBatch } from "../services/studentNotify.js";
+import { auditLog } from "../services/audit.js";
 import { faceGate, isFaceModuleActive, getFaceConfig } from "../face/service.js";
 
 export const attendanceRouter = Router();
@@ -29,6 +31,174 @@ const STATUS_ENUM = z.enum(["PRESENT", "ABSENT", "LEAVE", "LATE", "HOLIDAY", "PR
 
 function facultyScope(req: { user?: { role: string; id: string } }): string | undefined {
   return req.user!.role === "FACULTY" ? req.user!.id : undefined;
+}
+
+function parseDateQuery(raw: unknown, label = "date"): Date | undefined {
+  if (typeof raw !== "string" || !raw.trim()) return undefined;
+  const d = new Date(raw);
+  if (Number.isNaN(d.getTime())) throw ApiError.badRequest(`Invalid ${label} parameter`);
+  return toDateOnly(d);
+}
+
+function haversineMeters(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const R = 6_371_000;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+async function verifyAndRecordGeofence(
+  req: { user?: { role: string }; tenantId?: string },
+  lecture: {
+    id: string;
+    geoOutOfZone: boolean | null;
+    room: { geoEnabled: boolean; geoLat: number | null; geoLng: number | null; geoRadiusM: number | null } | null;
+  },
+  body: { geoLat?: number; geoLng?: number; geoOutOfZone?: boolean; geofenceReason?: string }
+): Promise<boolean> {
+  const instituteId = req.tenantId!;
+  if (req.user!.role !== "FACULTY" || !(await isFaceModuleActive(instituteId))) return false;
+
+  const faceCfg = await getFaceConfig(instituteId);
+  if (!(faceCfg as typeof faceCfg & { geofenceEnabled?: boolean }).geofenceEnabled) return false;
+
+  let zones: Array<{ lat: number; lng: number; radiusM: number }> = [];
+  if (lecture.room?.geoEnabled && lecture.room.geoLat != null && lecture.room.geoLng != null) {
+    zones = [{ lat: lecture.room.geoLat, lng: lecture.room.geoLng, radiusM: lecture.room.geoRadiusM ?? 200 }];
+  } else {
+    zones = await prisma.instituteGeofence.findMany({
+      where: { instituteId, isActive: true },
+      select: { lat: true, lng: true, radiusM: true },
+    });
+  }
+
+  let outOfZone = false;
+  if (zones.length > 0) {
+    if (body.geoLat !== undefined && body.geoLng !== undefined) {
+      outOfZone = !zones.some((z) => haversineMeters(body.geoLat!, body.geoLng!, z.lat, z.lng) <= z.radiusM);
+    } else {
+      outOfZone = true;
+    }
+  }
+
+  if (outOfZone) {
+    if (!body.geofenceReason || body.geofenceReason.trim() === "") {
+      throw ApiError.badRequest(
+        "Please provide a reason for marking attendance outside the permitted zone.",
+        "GEO_REASON_REQUIRED"
+      );
+    }
+    await prisma.lecture.update({
+      where: { id: lecture.id },
+      data: { geoOutOfZone: true, geofenceReason: body.geofenceReason.trim() },
+    });
+    return true;
+  }
+
+  if (lecture.geoOutOfZone) {
+    await prisma.lecture.update({
+      where: { id: lecture.id },
+      data: { geoOutOfZone: false, geofenceReason: null },
+    });
+  }
+  return false;
+}
+
+async function assertNoLectureClashes(params: {
+  instituteId: string;
+  date: Date;
+  startTime: string;
+  endTime: string;
+  batchId: string;
+  facultyId: string;
+  roomId?: string | null;
+  excludeLectureId?: string;
+}) {
+  const startDt = toTimeDate(params.startTime);
+  const endDt = toTimeDate(params.endTime);
+  const clashes = await prisma.lecture.findMany({
+    where: {
+      instituteId: params.instituteId,
+      date: params.date,
+      cancelledAt: null,
+      id: params.excludeLectureId ? { not: params.excludeLectureId } : undefined,
+      startTime: { lt: endDt },
+      endTime: { gt: startDt },
+      OR: [
+        { batchId: params.batchId },
+        { facultyId: params.facultyId },
+        ...(params.roomId ? [{ roomId: params.roomId }] : []),
+      ],
+    },
+    include: lectureInclude,
+  });
+
+  for (const l of clashes) {
+    if (l.batchId === params.batchId) {
+      throw ApiError.conflict(
+        `Batch "${l.batch.name}" already has a session (${l.subject.name}) scheduled from ${toTimeString(l.startTime)} to ${toTimeString(l.endTime)} on this date.`
+      );
+    }
+    if (l.facultyId === params.facultyId) {
+      throw ApiError.conflict(
+        `Faculty member ${l.faculty.fullName} is already teaching ${l.subject.name} (Batch "${l.batch.name}") from ${toTimeString(l.startTime)} to ${toTimeString(l.endTime)} on this date.`
+      );
+    }
+    if (params.roomId && l.roomId === params.roomId && l.room) {
+      throw ApiError.conflict(
+        `Room "${l.room.name}" is already occupied from ${toTimeString(l.startTime)} to ${toTimeString(l.endTime)} by Batch "${l.batch.name}" (${l.subject.name}).`
+      );
+    }
+  }
+}
+
+async function loadFaceEnrichment(instituteId: string, lectureIds: string[]) {
+  const faceOn = lectureIds.length > 0 && (await isFaceModuleActive(instituteId));
+  if (!faceOn) return { faceOn: false as const, faceChecks: [], kioskCounts: [] };
+
+  const [faceChecks, kioskCounts] = await Promise.all([
+    prisma.faceCheck.findMany({
+      where: { instituteId, subject: "FACULTY", deviceId: null, lectureId: { in: lectureIds }, result: { in: ["PASSED", "OVERRIDE"] } },
+      orderBy: { createdAt: "desc" },
+      select: { lectureId: true, result: true, score: true, createdAt: true },
+    }),
+    prisma.attendanceRecord.groupBy({ by: ["lectureId"], where: { lectureId: { in: lectureIds }, method: "KIOSK_FACE" }, _count: true }),
+  ]);
+  return { faceOn: true as const, faceChecks, kioskCounts };
+}
+
+async function buildLectureSummaries(
+  lectures: Array<Parameters<typeof serializeLecture>[0] & { batchId: string; subjectId: string }>
+) {
+  const ids = lectures.map((l) => l.id);
+  const [counts, rosterCounts] = await Promise.all([
+    ids.length > 0
+      ? prisma.attendanceRecord.groupBy({ by: ["lectureId", "status"], where: { lectureId: { in: ids } }, _count: true })
+      : Promise.resolve([]),
+    deriveRosterCountsForLectures(lectures),
+  ]);
+
+  return lectures.map((l) => {
+    const lectureCounts = counts.filter((c) => c.lectureId === l.id);
+    const byStatus = (st: string) => lectureCounts.find((c) => c.status === st)?._count ?? 0;
+    const markedCount = lectureCounts.reduce((sum, c) => sum + c._count, 0);
+    const expected = rosterCounts.get(l.id) ?? 0;
+    return {
+      ...serializeLecture(l),
+      markedCount,
+      expected,
+      present: byStatus("PRESENT") + byStatus("PRESENT_BIOMETRIC") + byStatus("LATE"),
+      absent: byStatus("ABSENT"),
+      leave: byStatus("LEAVE"),
+      late: byStatus("LATE"),
+      holiday: byStatus("HOLIDAY"),
+      unmarked: Math.max(0, expected - markedCount),
+    };
+  });
 }
 
 async function loadLecture(id: string, instituteId: string) {
@@ -205,10 +375,10 @@ attendanceRouter.put(
 // Lecture scheduling
 // ---------------------------------------------------------------------------
 
-attendanceRouter.get("/lectures", async (req, res, next) => {
+attendanceRouter.get("/lectures", requireRoles(...SCHEDULE_ROLES), async (req, res, next) => {
   try {
     const instituteId = req.tenantId!;
-    const date = typeof req.query.date === "string" ? req.query.date : undefined;
+    const date = parseDateQuery(req.query.date);
     const batchId = typeof req.query.batchId === "string" ? req.query.batchId : undefined;
     const scope = typeof req.query.scope === "string" ? req.query.scope : undefined;
     const limit = req.query.limit ? Number(req.query.limit) : undefined;
@@ -216,7 +386,7 @@ attendanceRouter.get("/lectures", async (req, res, next) => {
     let dateFilter: { gte?: Date; lt?: Date } | Date | undefined;
     if (scope === "upcoming") dateFilter = { gte: todayDateOnly() };
     else if (scope === "history") dateFilter = { lt: todayDateOnly() };
-    else if (date) dateFilter = new Date(date);
+    else if (date) dateFilter = date;
 
     const lectures = await prisma.lecture.findMany({
       where: {
@@ -234,25 +404,12 @@ attendanceRouter.get("/lectures", async (req, res, next) => {
     });
 
     const ids = lectures.map((l) => l.id);
-    const counts = await prisma.attendanceRecord.groupBy({
-      by: ["lectureId", "status"],
-      where: { lectureId: { in: ids } },
-      _count: true,
-    });
-
-    // Face info is only looked up for institutes that have the module on,
-    // so everyone else pays nothing and sees no new fields.
-    const faceOn = ids.length > 0 && (await isFaceModuleActive(instituteId));
-    const faceChecks = faceOn
-      ? await prisma.faceCheck.findMany({
-          where: { instituteId, subject: "FACULTY", deviceId: null, lectureId: { in: ids }, result: { in: ["PASSED", "OVERRIDE"] } },
-          orderBy: { createdAt: "desc" },
-          select: { lectureId: true, result: true, score: true, createdAt: true },
-        })
-      : [];
-    const kioskCounts = faceOn
-      ? await prisma.attendanceRecord.groupBy({ by: ["lectureId"], where: { lectureId: { in: ids }, method: "KIOSK_FACE" }, _count: true })
-      : [];
+    const [counts, face] = await Promise.all([
+      ids.length > 0
+        ? prisma.attendanceRecord.groupBy({ by: ["lectureId", "status"], where: { lectureId: { in: ids } }, _count: true })
+        : Promise.resolve([]),
+      loadFaceEnrichment(instituteId, ids),
+    ]);
 
     res.json(
       lectures.map((l) => {
@@ -260,12 +417,12 @@ attendanceRouter.get("/lectures", async (req, res, next) => {
           .filter((c) => c.lectureId === l.id)
           .reduce((sum, c) => sum + c._count, 0);
         const base = { ...serializeLecture(l), markedCount };
-        if (!faceOn) return base;
-        const fc = faceChecks.find((c) => c.lectureId === l.id);
+        if (!face.faceOn) return base;
+        const fc = face.faceChecks.find((c) => c.lectureId === l.id);
         return {
           ...base,
           faceVerification: fc ? { result: fc.result, score: fc.score, at: fc.createdAt } : null,
-          kioskMarked: kioskCounts.find((k) => k.lectureId === l.id)?._count ?? 0,
+          kioskMarked: face.kioskCounts.find((k) => k.lectureId === l.id)?._count ?? 0,
         };
       })
     );
@@ -373,41 +530,15 @@ attendanceRouter.post("/lectures", requireRoles(...SCHEDULE_ROLES), validateBody
     }
 
     // Validate clashes across Room, Faculty, and Batch
-    const startDt = toTimeDate(body.startTime);
-    const endDt = toTimeDate(body.endTime);
-    const clashes = await prisma.lecture.findMany({
-      where: {
-        instituteId,
-        date: body.date,
-        cancelledAt: null,
-        startTime: { lt: endDt },
-        endTime: { gt: startDt },
-        OR: [
-          { batchId: body.batchId },
-          { facultyId },
-          ...(body.roomId ? [{ roomId: body.roomId }] : []),
-        ],
-      },
-      include: lectureInclude,
+    await assertNoLectureClashes({
+      instituteId,
+      date: body.date,
+      startTime: body.startTime,
+      endTime: body.endTime,
+      batchId: body.batchId,
+      facultyId,
+      roomId: body.roomId || null,
     });
-
-    for (const l of clashes) {
-      if (l.batchId === body.batchId) {
-        throw ApiError.conflict(
-          `Batch "${l.batch.name}" already has a session (${l.subject.name}) scheduled from ${toTimeString(l.startTime)} to ${toTimeString(l.endTime)} on this date.`
-        );
-      }
-      if (l.facultyId === facultyId) {
-        throw ApiError.conflict(
-          `Faculty member ${l.faculty.fullName} is already teaching ${l.subject.name} (Batch "${l.batch.name}") from ${toTimeString(l.startTime)} to ${toTimeString(l.endTime)} on this date.`
-        );
-      }
-      if (body.roomId && l.roomId === body.roomId && l.room) {
-        throw ApiError.conflict(
-          `Room "${l.room.name}" is already occupied from ${toTimeString(l.startTime)} to ${toTimeString(l.endTime)} by Batch "${l.batch.name}" (${l.subject.name}).`
-        );
-      }
-    }
 
     const lecture = await prisma.lecture.create({
       data: {
@@ -422,6 +553,16 @@ attendanceRouter.post("/lectures", requireRoles(...SCHEDULE_ROLES), validateBody
         note: body.note,
       },
       include: lectureInclude,
+    });
+
+    await auditLog({
+      action: "LECTURE_CREATED",
+      instituteId,
+      organizationId: req.user!.organizationId,
+      userId: req.user!.id,
+      targetType: "Lecture",
+      targetId: lecture.id,
+      metadata: { batchId: lecture.batchId, subjectId: lecture.subjectId, facultyId: lecture.facultyId },
     });
 
     // Tell the batch it's been scheduled — in-app for students with a portal
@@ -458,61 +599,56 @@ attendanceRouter.patch("/lectures/:id", requireRoles(...SCHEDULE_ROLES), validat
     if (body.facultyId) assertCanActOnLecture(req, body.facultyId);
     if (lecture.cancelledAt) throw ApiError.badRequest("This lecture has been cancelled");
 
-    if (body.startTime && body.endTime && body.endTime <= body.startTime) {
-      throw ApiError.badRequest("End time must be after start time");
-    }
-
-    if (req.user!.role === "FACULTY") {
-      const resolvedBatchId = body.batchId ?? lecture.batch.id;
-      const resolvedSubjectId = body.subjectId ?? lecture.subject.id;
-      const resolvedBatch = await prisma.batch.findUnique({ where: { id: resolvedBatchId } });
-      if (!resolvedBatch || resolvedBatch.instituteId !== instituteId) throw ApiError.badRequest("Batch not found");
-      await assertFacultyAssignment(lecture.facultyId, resolvedBatch.courseId, resolvedSubjectId);
-    }
-
     const resolvedBatchId = body.batchId ?? lecture.batch.id;
+    const resolvedSubjectId = body.subjectId ?? lecture.subject.id;
     const resolvedFacultyId = body.facultyId ?? lecture.facultyId;
     const resolvedRoomId = body.roomId !== undefined ? (body.roomId || null) : lecture.roomId;
     const resolvedDate = body.date ?? lecture.date;
     const resolvedStartTime = body.startTime ?? toTimeString(lecture.startTime);
     const resolvedEndTime = body.endTime ?? toTimeString(lecture.endTime);
 
-    const startDt = toTimeDate(resolvedStartTime);
-    const endDt = toTimeDate(resolvedEndTime);
-    const clashes = await prisma.lecture.findMany({
-      where: {
-        instituteId,
-        date: resolvedDate,
-        cancelledAt: null,
-        id: { not: lecture.id },
-        startTime: { lt: endDt },
-        endTime: { gt: startDt },
-        OR: [
-          { batchId: resolvedBatchId },
-          { facultyId: resolvedFacultyId },
-          ...(resolvedRoomId ? [{ roomId: resolvedRoomId }] : []),
-        ],
-      },
-      include: lectureInclude,
-    });
+    if (resolvedEndTime <= resolvedStartTime) {
+      throw ApiError.badRequest("End time must be after start time");
+    }
 
-    for (const l of clashes) {
-      if (l.batchId === resolvedBatchId) {
-        throw ApiError.conflict(
-          `Batch "${l.batch.name}" already has a session (${l.subject.name}) scheduled from ${toTimeString(l.startTime)} to ${toTimeString(l.endTime)} on this date.`
-        );
+    if (body.batchId || body.subjectId || req.user!.role === "FACULTY") {
+      const resolvedBatch = await prisma.batch.findUnique({ where: { id: resolvedBatchId } });
+      if (!resolvedBatch || resolvedBatch.instituteId !== instituteId) throw ApiError.badRequest("Batch not found");
+
+      if (body.batchId || body.subjectId) {
+        const subjectLink = await prisma.courseSubject.findUnique({
+          where: { courseId_subjectId: { courseId: resolvedBatch.courseId, subjectId: resolvedSubjectId } },
+        });
+        if (!subjectLink) throw ApiError.badRequest("Selected subject is not linked to this batch's course");
       }
-      if (l.facultyId === resolvedFacultyId) {
-        throw ApiError.conflict(
-          `Faculty member ${l.faculty.fullName} is already teaching ${l.subject.name} (Batch "${l.batch.name}") from ${toTimeString(l.startTime)} to ${toTimeString(l.endTime)} on this date.`
-        );
-      }
-      if (resolvedRoomId && l.roomId === resolvedRoomId && l.room) {
-        throw ApiError.conflict(
-          `Room "${l.room.name}" is already occupied from ${toTimeString(l.startTime)} to ${toTimeString(l.endTime)} by Batch "${l.batch.name}" (${l.subject.name}).`
-        );
+
+      if (req.user!.role === "FACULTY") {
+        await assertFacultyAssignment(lecture.facultyId, resolvedBatch.courseId, resolvedSubjectId);
       }
     }
+
+    if (body.facultyId) {
+      const faculty = await prisma.user.findUnique({ where: { id: resolvedFacultyId } });
+      if (!faculty || faculty.instituteId !== instituteId || faculty.role !== "FACULTY") {
+        throw ApiError.badRequest("Faculty not found");
+      }
+    }
+
+    if (body.roomId) {
+      const room = await prisma.room.findUnique({ where: { id: body.roomId } });
+      if (!room || room.instituteId !== instituteId) throw ApiError.badRequest("Room not found");
+    }
+
+    await assertNoLectureClashes({
+      instituteId,
+      date: resolvedDate,
+      startTime: resolvedStartTime,
+      endTime: resolvedEndTime,
+      batchId: resolvedBatchId,
+      facultyId: resolvedFacultyId,
+      roomId: resolvedRoomId,
+      excludeLectureId: lecture.id,
+    });
 
     const updated = await prisma.lecture.update({
       where: { id: lecture.id },
@@ -527,6 +663,16 @@ attendanceRouter.patch("/lectures/:id", requireRoles(...SCHEDULE_ROLES), validat
         note: body.note,
       },
       include: lectureInclude,
+    });
+
+    await auditLog({
+      action: "LECTURE_UPDATED",
+      instituteId,
+      organizationId: req.user!.organizationId,
+      userId: req.user!.id,
+      targetType: "Lecture",
+      targetId: lecture.id,
+      metadata: body,
     });
 
     res.json(serializeLecture(updated));
@@ -548,6 +694,14 @@ attendanceRouter.delete("/lectures/:id", requireRoles(...SCHEDULE_ROLES), async 
     }
 
     await prisma.lecture.delete({ where: { id: lecture.id } });
+    await auditLog({
+      action: "LECTURE_DELETED",
+      instituteId,
+      organizationId: req.user!.organizationId,
+      userId: req.user!.id,
+      targetType: "Lecture",
+      targetId: lecture.id,
+    });
     res.status(204).send();
   } catch (err) {
     next(err);
@@ -576,6 +730,16 @@ attendanceRouter.post(
         include: lectureInclude,
       });
 
+      await auditLog({
+        action: "LECTURE_CANCELLED",
+        instituteId,
+        organizationId: req.user!.organizationId,
+        userId: req.user!.id,
+        targetType: "Lecture",
+        targetId: lecture.id,
+        metadata: { reason: body.reason },
+      });
+
       await notifyLecture(updated, "LECTURE_CANCELLED", "Lecture cancelled");
 
       res.json(serializeLecture(updated));
@@ -589,7 +753,7 @@ attendanceRouter.post(
 // Roster + marking
 // ---------------------------------------------------------------------------
 
-attendanceRouter.get("/lectures/:id/roster", async (req, res, next) => {
+attendanceRouter.get("/lectures/:id/roster", requireRoles(...SCHEDULE_ROLES), async (req, res, next) => {
   try {
     const instituteId = req.tenantId!;
     const lecture = await loadLecture(req.params.id as string, instituteId);
@@ -625,6 +789,8 @@ const markSchema = z.object({
   records: z
     .array(z.object({ studentId: z.string().min(1), status: STATUS_ENUM }))
     .min(1, "At least one record is required"),
+  geoLat: z.number().min(-90).max(90).optional(),
+  geoLng: z.number().min(-180).max(180).optional(),
   geoOutOfZone: z.boolean().optional(),
   geofenceReason: z.string().trim().max(300).optional(),
 });
@@ -639,23 +805,12 @@ attendanceRouter.post("/lectures/:id/mark", requireRoles(...SCHEDULE_ROLES), val
     assertCanMarkAttendance(req, lecture, windowHours);
     if (lecture.cancelledAt) throw ApiError.badRequest("This lecture was cancelled — attendance can't be marked");
     const gate = await faceGate(req, lecture.id);
+    const geoOutOfZone = await verifyAndRecordGeofence(req, lecture, body);
 
-    if (req.user!.role === "FACULTY" && (await isFaceModuleActive(instituteId))) {
-      const faceCfg = await getFaceConfig(instituteId);
-      if ((faceCfg as typeof faceCfg & { geofenceEnabled?: boolean }).geofenceEnabled && body.geoOutOfZone) {
-        if (!body.geofenceReason || body.geofenceReason.trim() === "") {
-          throw ApiError.badRequest("Please provide a reason for marking attendance outside the permitted zone.", "GEO_REASON_REQUIRED");
-        }
-        await prisma.lecture.update({
-          where: { id: lecture.id },
-          data: { geoOutOfZone: true, geofenceReason: body.geofenceReason.trim() },
-        });
-      }
-    }
-
+    const dedupedRecords = [...new Map(body.records.map((r) => [r.studentId, r])).values()];
     const roster = await deriveRoster(lecture.batchId, lecture.date, lecture.subjectId);
     const rosterIds = new Set(roster.map((s) => s.id));
-    for (const r of body.records) {
+    for (const r of dedupedRecords) {
       if (!rosterIds.has(r.studentId)) throw ApiError.badRequest("One or more students are not on this lecture's roster");
     }
 
@@ -667,7 +822,7 @@ attendanceRouter.post("/lectures/:id/mark", requireRoles(...SCHEDULE_ROLES), val
     );
 
     await prisma.$transaction(
-      body.records.map((r) => {
+      dedupedRecords.map((r) => {
         const ex = existing.get(r.studentId);
         const unchanged = ex && ex.status === r.status && (ex.method === "KIOSK_FACE" || ex.method === "AUTO_ABSENT");
         return prisma.attendanceRecord.upsert({
@@ -680,6 +835,16 @@ attendanceRouter.post("/lectures/:id/mark", requireRoles(...SCHEDULE_ROLES), val
       })
     );
 
+    await auditLog({
+      action: "ATTENDANCE_MARKED",
+      instituteId,
+      organizationId: req.user!.organizationId,
+      userId: req.user!.id,
+      targetType: "Lecture",
+      targetId: lecture.id,
+      metadata: { recordCount: dedupedRecords.length, method: gate.method, geoOutOfZone },
+    });
+
     res.status(204).send();
   } catch (err) {
     next(err);
@@ -687,6 +852,8 @@ attendanceRouter.post("/lectures/:id/mark", requireRoles(...SCHEDULE_ROLES), val
 });
 
 const markAllPresentSchema = z.object({
+  geoLat: z.number().min(-90).max(90).optional(),
+  geoLng: z.number().min(-180).max(180).optional(),
   geoOutOfZone: z.boolean().optional(),
   geofenceReason: z.string().trim().max(300).optional(),
 }).optional();
@@ -694,41 +861,46 @@ const markAllPresentSchema = z.object({
 attendanceRouter.post("/lectures/:id/mark-all-present", requireRoles(...SCHEDULE_ROLES), validateBody(markAllPresentSchema), async (req, res, next) => {
   try {
     const instituteId = req.tenantId!;
-    const body = (req.body ?? {}) as z.infer<typeof markAllPresentSchema>;
+    const body = (req.body ?? {}) as NonNullable<z.infer<typeof markAllPresentSchema>>;
     const lecture = await loadLecture(req.params.id as string, instituteId);
     const windowHours = lecture.institute?.facultyUpdateWindowHours ?? 48;
     assertCanActOnLecture(req, lecture.facultyId);
     assertCanMarkAttendance(req, lecture, windowHours);
     if (lecture.cancelledAt) throw ApiError.badRequest("This lecture was cancelled — attendance can't be marked");
     const gate = await faceGate(req, lecture.id);
-
-    if (req.user!.role === "FACULTY" && (await isFaceModuleActive(instituteId))) {
-      const faceCfg = await getFaceConfig(instituteId);
-      if ((faceCfg as typeof faceCfg & { geofenceEnabled?: boolean }).geofenceEnabled && body?.geoOutOfZone) {
-        if (!body.geofenceReason || body.geofenceReason.trim() === "") {
-          throw ApiError.badRequest("Please provide a reason for marking attendance outside the permitted zone.", "GEO_REASON_REQUIRED");
-        }
-        await prisma.lecture.update({
-          where: { id: lecture.id },
-          data: { geoOutOfZone: true, geofenceReason: body.geofenceReason.trim() },
-        });
-      }
-    }
+    const geoOutOfZone = await verifyAndRecordGeofence(req, lecture, body);
 
     const roster = await deriveRoster(lecture.batchId, lecture.date, lecture.subjectId);
-    const existing = await prisma.attendanceRecord.findMany({ where: { lectureId: lecture.id } });
-    const alreadyMarked = new Set(existing.map((r) => r.studentId));
-    const unmarked = roster.filter((s) => !alreadyMarked.has(s.id));
+    const existing = await prisma.attendanceRecord.findMany({
+      where: { lectureId: lecture.id },
+      select: { studentId: true, method: true },
+    });
+    // Only skip students already marked by staff or kiosk; AUTO_ABSENT rows
+    // should be overridden when staff explicitly mark everyone present.
+    const keepExisting = new Set(existing.filter((r) => r.method !== "AUTO_ABSENT").map((r) => r.studentId));
+    const toMark = roster.filter((s) => !keepExisting.has(s.id));
 
-    if (unmarked.length > 0) {
+    if (toMark.length > 0) {
       await prisma.$transaction(
-        unmarked.map((s) =>
-          prisma.attendanceRecord.create({
-            data: { lectureId: lecture.id, studentId: s.id, status: "PRESENT", markedById: req.user!.id, method: gate.method, faceScore: gate.faceScore },
+        toMark.map((s) =>
+          prisma.attendanceRecord.upsert({
+            where: { lectureId_studentId: { lectureId: lecture.id, studentId: s.id } },
+            create: { lectureId: lecture.id, studentId: s.id, status: "PRESENT", markedById: req.user!.id, method: gate.method, faceScore: gate.faceScore },
+            update: { status: "PRESENT", markedById: req.user!.id, markedAt: new Date(), method: gate.method, faceScore: gate.faceScore, faceDeviceId: null },
           })
         )
       );
     }
+
+    await auditLog({
+      action: "ATTENDANCE_MARKED_ALL_PRESENT",
+      instituteId,
+      organizationId: req.user!.organizationId,
+      userId: req.user!.id,
+      targetType: "Lecture",
+      targetId: lecture.id,
+      metadata: { markedCount: toMark.length, method: gate.method, geoOutOfZone },
+    });
 
     res.status(204).send();
   } catch (err) {
@@ -740,10 +912,10 @@ attendanceRouter.post("/lectures/:id/mark-all-present", requireRoles(...SCHEDULE
 // Daily summary
 // ---------------------------------------------------------------------------
 
-attendanceRouter.get("/summary", async (req, res, next) => {
+attendanceRouter.get("/summary", requireRoles(...SCHEDULE_ROLES), async (req, res, next) => {
   try {
     const instituteId = req.tenantId!;
-    const date = typeof req.query.date === "string" ? new Date(req.query.date) : todayDateOnly();
+    const date = parseDateQuery(req.query.date) ?? todayDateOnly();
 
     const lectures = await prisma.lecture.findMany({
       where: { instituteId, date, facultyId: facultyScope(req) },
@@ -751,29 +923,7 @@ attendanceRouter.get("/summary", async (req, res, next) => {
       orderBy: { startTime: "asc" },
     });
 
-    const summary = await Promise.all(
-      lectures.map(async (l) => {
-        const roster = await deriveRoster(l.batchId, l.date, l.subjectId);
-        const records = await prisma.attendanceRecord.findMany({ where: { lectureId: l.id } });
-        const byStatus = (status: string) => records.filter((r) => r.status === status).length;
-
-        return {
-          ...serializeLecture(l),
-          expected: roster.length,
-          // Late counts toward "present" for attendance-rate purposes (they
-          // did attend) but is also broken out separately so chronic
-          // lateness is still visible at a glance.
-          present: byStatus("PRESENT") + byStatus("PRESENT_BIOMETRIC") + byStatus("LATE"),
-          absent: byStatus("ABSENT"),
-          leave: byStatus("LEAVE"),
-          late: byStatus("LATE"),
-          holiday: byStatus("HOLIDAY"),
-          unmarked: roster.length - records.length,
-        };
-      })
-    );
-
-    res.json(summary);
+    res.json(await buildLectureSummaries(lectures));
   } catch (err) {
     next(err);
   }
@@ -785,31 +935,15 @@ attendanceRouter.get("/summary", async (req, res, next) => {
 attendanceRouter.get("/summary/export.csv", requireRoles("OWNER", "ADMIN"), async (req, res, next) => {
   try {
     const instituteId = req.tenantId!;
-    const date = typeof req.query.date === "string" ? new Date(req.query.date) : todayDateOnly();
+    const date = parseDateQuery(req.query.date) ?? todayDateOnly();
 
     const lectures = await prisma.lecture.findMany({
-      where: { instituteId, date, facultyId: facultyScope(req) },
+      where: { instituteId, date },
       include: lectureInclude,
       orderBy: { startTime: "asc" },
     });
 
-    const summary = await Promise.all(
-      lectures.map(async (l) => {
-        const roster = await deriveRoster(l.batchId, l.date, l.subjectId);
-        const records = await prisma.attendanceRecord.findMany({ where: { lectureId: l.id } });
-        const byStatus = (status: string) => records.filter((r) => r.status === status).length;
-        return {
-          ...serializeLecture(l),
-          expected: roster.length,
-          present: byStatus("PRESENT") + byStatus("PRESENT_BIOMETRIC") + byStatus("LATE"),
-          absent: byStatus("ABSENT"),
-          leave: byStatus("LEAVE"),
-          late: byStatus("LATE"),
-          holiday: byStatus("HOLIDAY"),
-          unmarked: roster.length - records.length,
-        };
-      })
-    );
+    const summary = await buildLectureSummaries(lectures);
 
     const rows = [
       ["Time", "Batch", "Course", "Subject", "Faculty", "Expected", "Present", "Absent", "Leave", "Late", "Holiday", "Unmarked"],
@@ -841,6 +975,63 @@ attendanceRouter.get("/summary/export.csv", requireRoles("OWNER", "ADMIN"), asyn
 // Past lectures history (server-side paginated & filterable)
 // ---------------------------------------------------------------------------
 
+function buildHistoryWhere(
+  query: Record<string, unknown>,
+  instituteId: string,
+  facultyId?: string
+) {
+  const batchId = typeof query.batchId === "string" && query.batchId ? query.batchId : undefined;
+  const subjectId = typeof query.subjectId === "string" && query.subjectId ? query.subjectId : undefined;
+  const search = typeof query.search === "string" && query.search.trim() ? query.search.trim() : undefined;
+  const fromDate = parseDateQuery(query.from, "from");
+  const toDate = parseDateQuery(query.to, "to");
+  const status = typeof query.status === "string" ? query.status : undefined;
+
+  let dateFilter: { gte?: Date; lte?: Date };
+  if (fromDate && toDate) {
+    dateFilter = { gte: fromDate, lte: toDate };
+  } else if (fromDate) {
+    dateFilter = { gte: fromDate, lte: todayDateOnly() };
+  } else if (toDate) {
+    dateFilter = { lte: toDate };
+  } else {
+    dateFilter = { lte: todayDateOnly() };
+  }
+
+  const searchFilter = search
+    ? {
+        OR: [
+          { batch: { name: { contains: search, mode: "insensitive" as const } } },
+          { subject: { name: { contains: search, mode: "insensitive" as const } } },
+          { subject: { shortCode: { contains: search, mode: "insensitive" as const } } },
+          { faculty: { fullName: { contains: search, mode: "insensitive" as const } } },
+          { room: { name: { contains: search, mode: "insensitive" as const } } },
+        ],
+      }
+    : {};
+
+  let statusFilter = {};
+  if (status === "cancelled") {
+    statusFilter = { cancelledAt: { not: null } };
+  } else if (status === "unmarked") {
+    statusFilter = { cancelledAt: null, attendanceRecords: { none: {} } };
+  } else if (status === "marked") {
+    statusFilter = { cancelledAt: null, attendanceRecords: { some: {} } };
+  } else if (status === "active") {
+    statusFilter = { cancelledAt: null };
+  }
+
+  return {
+    instituteId,
+    facultyId,
+    batchId,
+    subjectId,
+    date: dateFilter,
+    ...searchFilter,
+    ...statusFilter,
+  };
+}
+
 attendanceRouter.get("/history", requireRoles(...SCHEDULE_ROLES), async (req, res, next) => {
   try {
     const instituteId = req.tenantId!;
@@ -848,58 +1039,9 @@ attendanceRouter.get("/history", requireRoles(...SCHEDULE_ROLES), async (req, re
     const limit = Math.min(100, Math.max(1, parseInt(req.query.limit as string, 10) || 10));
     const skip = (page - 1) * limit;
 
-    const batchId = typeof req.query.batchId === "string" && req.query.batchId ? req.query.batchId : undefined;
     const facultyIdParam = typeof req.query.facultyId === "string" && req.query.facultyId ? req.query.facultyId : undefined;
     const facultyId = facultyScope(req) ?? facultyIdParam;
-    const subjectId = typeof req.query.subjectId === "string" && req.query.subjectId ? req.query.subjectId : undefined;
-    const search = typeof req.query.search === "string" && req.query.search.trim() ? req.query.search.trim() : undefined;
-    const fromStr = typeof req.query.from === "string" && req.query.from ? req.query.from : undefined;
-    const toStr = typeof req.query.to === "string" && req.query.to ? req.query.to : undefined;
-    const status = typeof req.query.status === "string" ? req.query.status : undefined;
-
-    let dateFilter: { gte?: Date; lte?: Date } | undefined;
-    if (fromStr && toStr) {
-      dateFilter = { gte: new Date(fromStr), lte: new Date(toStr) };
-    } else if (fromStr) {
-      dateFilter = { gte: new Date(fromStr), lte: todayDateOnly() };
-    } else if (toStr) {
-      dateFilter = { lte: new Date(toStr) };
-    } else {
-      dateFilter = { lte: todayDateOnly() };
-    }
-
-    const searchFilter = search
-      ? {
-          OR: [
-            { batch: { name: { contains: search, mode: "insensitive" as const } } },
-            { subject: { name: { contains: search, mode: "insensitive" as const } } },
-            { subject: { shortCode: { contains: search, mode: "insensitive" as const } } },
-            { faculty: { fullName: { contains: search, mode: "insensitive" as const } } },
-            { room: { name: { contains: search, mode: "insensitive" as const } } },
-          ],
-        }
-      : {};
-
-    let statusFilter = {};
-    if (status === "cancelled") {
-      statusFilter = { cancelledAt: { not: null } };
-    } else if (status === "unmarked") {
-      statusFilter = { cancelledAt: null, attendanceRecords: { none: {} } };
-    } else if (status === "marked") {
-      statusFilter = { cancelledAt: null, attendanceRecords: { some: {} } };
-    } else if (status === "active") {
-      statusFilter = { cancelledAt: null };
-    }
-
-    const where = {
-      instituteId,
-      facultyId,
-      batchId,
-      subjectId,
-      date: dateFilter,
-      ...searchFilter,
-      ...statusFilter,
-    };
+    const where = buildHistoryWhere(req.query as Record<string, unknown>, instituteId, facultyId);
 
     const [total, lectures] = await prisma.$transaction([
       prisma.lecture.count({ where }),
@@ -913,52 +1055,20 @@ attendanceRouter.get("/history", requireRoles(...SCHEDULE_ROLES), async (req, re
     ]);
 
     const ids = lectures.map((l) => l.id);
-    const counts = await prisma.attendanceRecord.groupBy({
-      by: ["lectureId", "status"],
-      where: { lectureId: { in: ids } },
-      _count: true,
+    const [summaries, face] = await Promise.all([
+      buildLectureSummaries(lectures),
+      loadFaceEnrichment(instituteId, ids),
+    ]);
+
+    const items = summaries.map((base) => {
+      if (!face.faceOn) return base;
+      const fc = face.faceChecks.find((c) => c.lectureId === base.id);
+      return {
+        ...base,
+        faceVerification: fc ? { result: fc.result, score: fc.score, at: fc.createdAt } : null,
+        kioskMarked: face.kioskCounts.find((k) => k.lectureId === base.id)?._count ?? 0,
+      };
     });
-
-    const faceOn = ids.length > 0 && (await isFaceModuleActive(instituteId));
-    const faceChecks = faceOn
-      ? await prisma.faceCheck.findMany({
-          where: { instituteId, subject: "FACULTY", deviceId: null, lectureId: { in: ids }, result: { in: ["PASSED", "OVERRIDE"] } },
-          orderBy: { createdAt: "desc" },
-          select: { lectureId: true, result: true, score: true, createdAt: true },
-        })
-      : [];
-    const kioskCounts = faceOn
-      ? await prisma.attendanceRecord.groupBy({ by: ["lectureId"], where: { lectureId: { in: ids }, method: "KIOSK_FACE" }, _count: true })
-      : [];
-
-    const items = await Promise.all(
-      lectures.map(async (l) => {
-        const roster = await deriveRoster(l.batchId, l.date, l.subjectId);
-        const lectureCounts = counts.filter((c) => c.lectureId === l.id);
-        const byStatus = (st: string) => lectureCounts.find((c) => c.status === st)?._count ?? 0;
-        const markedCount = lectureCounts.reduce((sum, c) => sum + c._count, 0);
-
-        const base = {
-          ...serializeLecture(l),
-          markedCount,
-          expected: roster.length,
-          present: byStatus("PRESENT") + byStatus("PRESENT_BIOMETRIC") + byStatus("LATE"),
-          absent: byStatus("ABSENT"),
-          leave: byStatus("LEAVE"),
-          late: byStatus("LATE"),
-          holiday: byStatus("HOLIDAY"),
-          unmarked: Math.max(0, roster.length - markedCount),
-        };
-
-        if (!faceOn) return base;
-        const fc = faceChecks.find((c) => c.lectureId === l.id);
-        return {
-          ...base,
-          faceVerification: fc ? { result: fc.result, score: fc.score, at: fc.createdAt } : null,
-          kioskMarked: kioskCounts.find((k) => k.lectureId === l.id)?._count ?? 0,
-        };
-      })
-    );
 
     res.json({
       items,
@@ -975,65 +1085,17 @@ attendanceRouter.get("/history", requireRoles(...SCHEDULE_ROLES), async (req, re
 attendanceRouter.get("/history/export.csv", requireRoles("OWNER", "ADMIN"), async (req, res, next) => {
   try {
     const instituteId = req.tenantId!;
-    const batchId = typeof req.query.batchId === "string" && req.query.batchId ? req.query.batchId : undefined;
     const facultyId = typeof req.query.facultyId === "string" && req.query.facultyId ? req.query.facultyId : undefined;
-    const subjectId = typeof req.query.subjectId === "string" && req.query.subjectId ? req.query.subjectId : undefined;
-    const search = typeof req.query.search === "string" && req.query.search.trim() ? req.query.search.trim() : undefined;
-    const fromStr = typeof req.query.from === "string" && req.query.from ? req.query.from : undefined;
-    const toStr = typeof req.query.to === "string" && req.query.to ? req.query.to : undefined;
-
-    let dateFilter: { gte?: Date; lte?: Date } | undefined;
-    if (fromStr && toStr) {
-      dateFilter = { gte: new Date(fromStr), lte: new Date(toStr) };
-    } else if (fromStr) {
-      dateFilter = { gte: new Date(fromStr), lte: todayDateOnly() };
-    } else if (toStr) {
-      dateFilter = { lte: new Date(toStr) };
-    } else {
-      dateFilter = { lte: todayDateOnly() };
-    }
-
-    const searchFilter = search
-      ? {
-          OR: [
-            { batch: { name: { contains: search, mode: "insensitive" as const } } },
-            { subject: { name: { contains: search, mode: "insensitive" as const } } },
-            { faculty: { fullName: { contains: search, mode: "insensitive" as const } } },
-          ],
-        }
-      : {};
+    const where = buildHistoryWhere(req.query as Record<string, unknown>, instituteId, facultyId);
 
     const lectures = await prisma.lecture.findMany({
-      where: {
-        instituteId,
-        facultyId,
-        batchId,
-        subjectId,
-        date: dateFilter,
-        ...searchFilter,
-      },
+      where,
       include: lectureInclude,
       orderBy: [{ date: "desc" }, { startTime: "desc" }],
       take: 500,
     });
 
-    const summary = await Promise.all(
-      lectures.map(async (l) => {
-        const roster = await deriveRoster(l.batchId, l.date, l.subjectId);
-        const records = await prisma.attendanceRecord.findMany({ where: { lectureId: l.id } });
-        const byStatus = (st: string) => records.filter((r) => r.status === st).length;
-        return {
-          ...serializeLecture(l),
-          expected: roster.length,
-          present: byStatus("PRESENT") + byStatus("PRESENT_BIOMETRIC") + byStatus("LATE"),
-          absent: byStatus("ABSENT"),
-          leave: byStatus("LEAVE"),
-          late: byStatus("LATE"),
-          holiday: byStatus("HOLIDAY"),
-          unmarked: roster.length - records.length,
-        };
-      })
-    );
+    const summary = await buildLectureSummaries(lectures);
 
     const rows = [
       ["Date", "Time", "Batch", "Course", "Subject", "Faculty", "Room", "Status", "Expected", "Present", "Absent", "Leave", "Late", "Unmarked"],
@@ -1067,7 +1129,7 @@ attendanceRouter.get("/history/export.csv", requireRoles("OWNER", "ADMIN"), asyn
 // Stats (for dashboard widgets / the faculty lecture-history view)
 // ---------------------------------------------------------------------------
 
-attendanceRouter.get("/stats", async (req, res, next) => {
+attendanceRouter.get("/stats", requireRoles(...SCHEDULE_ROLES), async (req, res, next) => {
   try {
     const instituteId = req.tenantId!;
     const facultyId = facultyScope(req);

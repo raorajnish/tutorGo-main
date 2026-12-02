@@ -1,6 +1,6 @@
 import { prisma } from "../lib/prisma.js";
 import { addDays, todayDateOnly } from "../lib/dateOnly.js";
-import { deriveRoster } from "../lib/lectureShared.js";
+import { deriveRoster, getLectureEndTimestamp } from "../lib/lectureShared.js";
 import { purgeExpiredChallenges, invalidateFaceCache } from "../face/service.js";
 
 /**
@@ -19,16 +19,9 @@ import { purgeExpiredChallenges, invalidateFaceCache } from "../face/service.js"
  * with a conditional update before it is touched.
  */
 
-const IST_MS = 5.5 * 60 * 60 * 1000;
-
-function nowIst() {
-  return new Date(Date.now() + IST_MS);
-}
-
 export async function runLectureSweep(): Promise<{ closed: number; absentMarked: number }> {
   const today = todayDateOnly();
-  const ist = nowIst();
-  const nowMinutes = ist.getUTCHours() * 60 + ist.getUTCMinutes();
+  const nowMs = Date.now();
 
   const lectures = await prisma.lecture.findMany({
     where: {
@@ -48,8 +41,7 @@ export async function runLectureSweep(): Promise<{ closed: number; absentMarked:
   let absentMarked = 0;
   for (const l of lectures) {
     const grace = l.institute.faceConfig?.autoAbsentGraceMinutes ?? 10;
-    const endMinutes = l.endTime.getUTCHours() * 60 + l.endTime.getUTCMinutes();
-    const ended = l.date < today || nowMinutes >= endMinutes + grace;
+    const ended = nowMs >= getLectureEndTimestamp(l.date, l.endTime) + grace * 60_000;
     if (!ended) continue;
 
     // Claim it — only one process proceeds.

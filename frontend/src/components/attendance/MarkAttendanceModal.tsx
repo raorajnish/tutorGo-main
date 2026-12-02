@@ -78,6 +78,7 @@ export function MarkAttendanceModal({ lecture, onClose, onMarked }: Props) {
   // Geofencing
   const [geofenceRequired, setGeofenceRequired] = useState(false);
   const [geoOutOfZone, setGeoOutOfZone] = useState<boolean | null>(null);
+  const [geoCoords, setGeoCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [geofenceReason, setGeofenceReason] = useState("");
 
   useEffect(() => {
@@ -85,6 +86,7 @@ export function MarkAttendanceModal({ lecture, onClose, onMarked }: Props) {
     setFaceNote(null);
     setPinToken(null);
     setGeoOutOfZone(null);
+    setGeoCoords(null);
     setGeofenceReason("");
     if (!isFaculty || !faceModuleOn || !lecture) {
       setFaceRequired(false);
@@ -146,10 +148,12 @@ export function MarkAttendanceModal({ lecture, onClose, onMarked }: Props) {
         (pos) => {
           const userLat = pos.coords.latitude;
           const userLng = pos.coords.longitude;
+          setGeoCoords({ lat: userLat, lng: userLng });
           const inside = zones.some((z) => getDistanceM(userLat, userLng, z.lat, z.lng) <= z.radiusM);
           setGeoOutOfZone(!inside);
         },
         () => {
+          setGeoCoords(null);
           setGeoOutOfZone(true);
         },
         { enableHighAccuracy: true, timeout: 8000 }
@@ -251,6 +255,8 @@ export function MarkAttendanceModal({ lecture, onClose, onMarked }: Props) {
         method: "POST",
         body: JSON.stringify({
           records,
+          geoLat: geoCoords?.lat,
+          geoLng: geoCoords?.lng,
           geoOutOfZone: geoOutOfZone === true,
           geofenceReason: geoOutOfZone === true ? geofenceReason.trim() : undefined,
         }),
