@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { SkeletonRow } from "@/components/ui/Skeleton";
-import type { PlatformUser, Role } from "@/lib/types";
+import type { PlatformInstituteListItem, PlatformUser, Role } from "@/lib/types";
 import { formatDate } from "@/lib/format";
 
 const ROLE_OPTIONS: Role[] = ["OWNER", "ADMIN", "ACCOUNTANT", "FACULTY", "RECEPTION"];
@@ -21,16 +21,23 @@ const ROLE_OPTIONS: Role[] = ["OWNER", "ADMIN", "ACCOUNTANT", "FACULTY", "RECEPT
  * institute's own team list (which doesn't even show FACULTY/RECEPTION). */
 export default function PlatformUsersPage() {
   const [users, setUsers] = useState<PlatformUser[] | null>(null);
+  const [institutes, setInstitutes] = useState<PlatformInstituteListItem[]>([]);
   const [q, setQ] = useState("");
   const [role, setRole] = useState("");
+  const [instituteId, setInstituteId] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [disableTarget, setDisableTarget] = useState<PlatformUser | null>(null);
+
+  useEffect(() => {
+    apiFetch<PlatformInstituteListItem[]>("/platform/institutes").then(setInstitutes).catch(() => {});
+  }, []);
 
   async function load() {
     try {
       const qs = new URLSearchParams();
       if (q) qs.set("q", q);
       if (role) qs.set("role", role);
+      if (instituteId) qs.set("instituteId", instituteId);
       setUsers(await apiFetch<PlatformUser[]>(`/platform/users?${qs.toString()}`));
     } catch (err) {
       setError(err instanceof ApiClientError ? err.message : "Could not load users.");
@@ -41,7 +48,7 @@ export default function PlatformUsersPage() {
     const t = setTimeout(load, 250);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q, role]);
+  }, [q, role, instituteId]);
 
   return (
     <div className="space-y-6">
@@ -51,11 +58,23 @@ export default function PlatformUsersPage() {
         <p className="mt-1 text-sm text-muted-foreground hidden sm:block">Every staff account, across every organization.</p>
       </div>
 
-      <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:flex-wrap sm:items-end">
-        <div className="min-w-[220px] flex-1">
+      <div className="grid grid-cols-2 gap-3 rounded-xl border border-border bg-card p-3 sm:grid-cols-4">
+        <div className="col-span-2 min-w-0">
           <Input label="Search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name or email" />
         </div>
-        <div className="min-w-[180px]">
+        <div className="min-w-0">
+          <Dropdown
+            label="Institute"
+            value={instituteId}
+            onChange={setInstituteId}
+            options={[
+              { value: "", label: "All institutes" },
+              ...institutes.map((i) => ({ value: i.id, label: `${i.name} (${i.organization.name})` })),
+            ]}
+            placeholder="All institutes"
+          />
+        </div>
+        <div className="min-w-0">
           <Dropdown
             label="Role"
             value={role}

@@ -81,8 +81,8 @@ export default function AuditLogPage() {
         </p>
       </div>
 
-      <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:flex-wrap sm:items-end">
-        <div className="min-w-[220px] flex-1">
+      <div className="grid grid-cols-2 gap-3 rounded-xl border border-border bg-card p-3 lg:grid-cols-4">
+        <div className="col-span-2 min-w-0 sm:col-span-1">
           <Dropdown
             label="Institute"
             value={instituteId}
@@ -94,11 +94,15 @@ export default function AuditLogPage() {
             placeholder="All institutes"
           />
         </div>
-        <div className="min-w-[200px] flex-1">
+        <div className="col-span-2 min-w-0 sm:col-span-1">
           <Input label="Action contains" value={action} onChange={(e) => setAction(e.target.value)} placeholder="e.g. SUSPENDED" />
         </div>
-        <Input label="From" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
-        <Input label="To" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+        <div className="min-w-0">
+          <Input label="From" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+        </div>
+        <div className="min-w-0">
+          <Input label="To" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+        </div>
       </div>
 
       {error && <div className="rounded-xl border border-danger/30 bg-danger-soft px-3.5 py-2.5 text-sm text-danger">{error}</div>}
