@@ -22,7 +22,16 @@ export function formatRelativeDate(iso: string): string {
 }
 
 export function renderTemplate(body: string, vars: Record<string, string>): string {
-  return body.replace(/\{\{(\w+)\}\}/g, (match, key: string) => vars[key] ?? match);
+  return body
+    .split("\n")
+    .filter((line) => {
+      const m = line.match(/^\s*\{\{(\w+)\}\}\s*$/);
+      if (m && m[1] && vars[m[1]] === "") return false;
+      return true;
+    })
+    .join("\n")
+    .replace(/\{\{(\w+)\}\}/g, (match, key: string) => vars[key] ?? match)
+    .trimEnd();
 }
 
 export function lectureScheduledVars(lecture: Lecture): Record<string, string> {
@@ -34,7 +43,7 @@ export function lectureScheduledVars(lecture: Lecture): Record<string, string> {
     date: formatRelativeDate(lecture.date),
     startTime: lecture.startTime,
     endTime: lecture.endTime,
-    note: lecture.note ? `\n\n${lecture.note}` : "",
+    note: lecture.note ?? "",
   };
 }
 
@@ -66,10 +75,10 @@ export function attendanceMarkedVars(lecture: Lecture, roster: RosterEntry[]): R
     absentCount: String(absent.length),
     lateCount: String(late.length),
     leaveCount: String(leave.length),
-    absentNames: absent.length > 0 ? `\n❌ Absent: ${absent.map((r) => r.student.name).join(", ")}` : "",
-    lateNames: late.length > 0 ? `\n⏰ Late: ${late.map((r) => r.student.name).join(", ")}` : "",
-    leaveNames: leave.length > 0 ? `\n🟡 Leave: ${leave.map((r) => `${r.student.name} (informed)`).join(", ")}` : "",
-    note: lecture.note ? `\n📝 ${lecture.note}` : "",
+    absentNames: absent.length > 0 ? `❌ Absent: ${absent.map((r) => r.student.name).join(", ")}` : "",
+    lateNames: late.length > 0 ? `⏰ Late: ${late.map((r) => r.student.name).join(", ")}` : "",
+    leaveNames: leave.length > 0 ? `🟡 Leave: ${leave.map((r) => `${r.student.name} (informed)`).join(", ")}` : "",
+    note: lecture.note ? `📝 ${lecture.note}` : "",
   };
 }
 

@@ -18,7 +18,7 @@ const SAMPLE_VARS: Record<MessageTemplateType, Record<string, string>> = {
     date: "Tomorrow, 17 Aug",
     startTime: "09:00",
     endTime: "10:00",
-    note: "\n\nBring calculators",
+    note: "Bring calculators",
   },
   LECTURE_CANCELLED: {
     course: "10th Standard (10)",
@@ -39,9 +39,9 @@ const SAMPLE_VARS: Record<MessageTemplateType, Record<string, string>> = {
     absentCount: "1",
     lateCount: "1",
     leaveCount: "0",
-    absentNames: "\n❌ Absent: Aditi Sharma",
-    lateNames: "\n⏰ Late: Rohan Verma",
-    leaveNames: "\n🟡 Leave: Priya Nair (informed)",
+    absentNames: "❌ Absent: Aditi Sharma",
+    lateNames: "⏰ Late: Rohan Verma",
+    leaveNames: "🟡 Leave: Priya Nair (informed)",
     note: "",
   },
   FEE_OVERDUE_REMINDER: {
@@ -149,43 +149,45 @@ export function MessageTemplatesTab() {
           const t = templates.find((x) => x.type === type);
           const draft = drafts[type] ?? "";
           return (
-            <div key={type} className="space-y-3 rounded-xl border border-border p-4">
-              <div className="flex items-center justify-between">
+            <div key={type} className="space-y-3 rounded-xl border border-border bg-card p-4 shadow-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-2.5">
                 <p className="text-sm font-semibold text-foreground">{MESSAGE_TEMPLATE_LABELS[type]}</p>
-                {t && !t.isDefault && (
-                  <button
-                    type="button"
-                    onClick={() => handleReset(type)}
-                    disabled={busyType === type}
-                    className="text-xs font-medium text-muted-foreground underline underline-offset-2 hover:text-foreground"
+                <div className="flex items-center gap-3">
+                  {t && !t.isDefault && (
+                    <button
+                      type="button"
+                      onClick={() => handleReset(type)}
+                      disabled={busyType === type}
+                      className="text-xs font-medium text-muted-foreground underline underline-offset-2 hover:text-foreground"
+                    >
+                      Reset to default
+                    </button>
+                  )}
+                  <Button
+                    variant="secondary"
+                    onClick={() => handleSave(type)}
+                    disabled={busyType === type || draft === t?.body}
                   >
-                    Reset to default
-                  </button>
-                )}
+                    {busyType === type ? "Saving…" : "Save template"}
+                  </Button>
+                </div>
               </div>
 
-              <Textarea
-                value={draft}
-                onChange={(e) => setDrafts((prev) => ({ ...prev, [type]: e.target.value }))}
-                rows={4}
-                maxLength={2000}
-                className="font-mono text-xs"
-              />
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
+                <div className="space-y-2">
+                  <Textarea
+                    value={draft}
+                    onChange={(e) => setDrafts((prev) => ({ ...prev, [type]: e.target.value }))}
+                    rows={6}
+                    maxLength={2000}
+                    className="font-mono text-xs leading-relaxed"
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Placeholders: {PLACEHOLDER_LEGEND[type].map((p) => `{{${p}}}`).join("  ")}
+                  </p>
+                </div>
 
-              <p className="text-xs text-muted-foreground">
-                Placeholders: {PLACEHOLDER_LEGEND[type].map((p) => `{{${p}}}`).join("  ")}
-              </p>
-
-              <CopyMessageBox message={renderTemplate(draft, SAMPLE_VARS[type])} />
-
-              <div className="flex justify-end">
-                <Button
-                  variant="secondary"
-                  onClick={() => handleSave(type)}
-                  disabled={busyType === type || draft === t?.body}
-                >
-                  {busyType === type ? "Saving…" : "Save template"}
-                </Button>
+                <CopyMessageBox message={renderTemplate(draft, SAMPLE_VARS[type])} />
               </div>
             </div>
           );

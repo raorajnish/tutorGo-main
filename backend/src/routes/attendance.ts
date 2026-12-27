@@ -578,6 +578,163 @@ attendanceRouter.post("/lectures", requireRoles(...SCHEDULE_ROLES), validateBody
   }
 });
 
+const bulkLectureItemSchema = z.object({
+  subjectId: z.string().min(1, "Subject is required"),
+  date: z.coerce.date(),
+  startTime: timeSchema,
+  endTime: timeSchema,
+  facultyId: z.string().optional(),
+  roomId: z.string().optional().nullable(),
+  note: noteSchema.optional(),
+});
+
+const bulkCreateLecturesSchema = z.object({
+  batchId: z.string().min(1, "Batch is required"),
+  items: z.array(bulkLectureItemSchema).min(1, "At least one lecture is required").max(25, "Maximum 25 lectures at once"),
+});
+
+attendanceRouter.post("/lectures/bulk", requireRoles(...SCHEDULE_ROLES), validateBody(bulkCreateLecturesSchema), async (req, res, next) => {
+  try {
+    const body = req.body as z.infer<typeof bulkCreateLecturesSchema>;
+    const instituteId = req.tenantId!;
+
+    const batch = await prisma.batch.findUnique({ where: { id: body.batchId } });
+    if (!batch || batch.instituteId !== instituteId) throw ApiError.badRequest("Batch not found");
+
+    const resolvedItems: Array<{
+      subjectId: string;
+      facultyId: string;
+      roomId: string | null;
+      date: Date;
+      startTime: string;
+      endTime: string;
+      note?: string;
+    }> = [];
+
+    for (let i = 0; i < body.items.length; i++) {
+      const item = body.items[i]!;
+      const label = `Lecture #${i + 1}`;
+      const facultyId = item.facultyId ?? (req.user!.role === "FACULTY" ? req.user!.id : undefined);
+      if (!facultyId) throw new ApiError(400, "BAD_REQUEST", `${label}: Faculty is required`, { index: i });
+      assertCanActOnLecture(req, facultyId);
+
+      if (item.endTime <= item.startTime) {
+        throw new ApiError(400, "BAD_REQUEST", `${label}: End time must be after start time`, { index: i });
+      }
+
+      const subjectLink = await prisma.courseSubject.findUnique({
+        where: { courseId_subjectId: { courseId: batch.courseId, subjectId: item.subjectId } },
+      });
+      if (!subjectLink) {
+        throw new ApiError(400, "BAD_REQUEST", `${label}: Selected subject is not linked to this batch's course`, { index: i });
+      }
+
+      const faculty = await prisma.user.findUnique({ where: { id: facultyId } });
+      if (!faculty || faculty.instituteId !== instituteId || faculty.role !== "FACULTY") {
+        throw new ApiError(400, "BAD_REQUEST", `${label}: Faculty not found`, { index: i });
+      }
+
+      if (req.user!.role === "FACULTY") {
+        await assertFacultyAssignment(facultyId, batch.courseId, item.subjectId);
+      }
+
+      if (item.roomId) {
+        const room = await prisma.room.findUnique({ where: { id: item.roomId } });
+        if (!room || room.instituteId !== instituteId) {
+          throw new ApiError(400, "BAD_REQUEST", `${label}: Room not found`, { index: i });
+        }
+      }
+
+      resolvedItems.push({
+        subjectId: item.subjectId,
+        facultyId,
+        roomId: item.roomId || null,
+        date: item.date,
+        startTime: item.startTime,
+        endTime: item.endTime,
+        note: item.note,
+      });
+    }
+
+    // Intra-payload overlap check (all items share the same batch).
+    for (let i = 0; i < resolvedItems.length; i++) {
+      const a = resolvedItems[i]!;
+      const aDate = a.date.toISOString().slice(0, 10);
+      for (let j = i + 1; j < resolvedItems.length; j++) {
+        const b = resolvedItems[j]!;
+        if (b.date.toISOString().slice(0, 10) !== aDate) continue;
+        if (a.startTime < b.endTime && a.endTime > b.startTime) {
+          throw new ApiError(
+            409,
+            "CONFLICT",
+            `Lecture #${j + 1} (${b.startTime}–${b.endTime}) overlaps Lecture #${i + 1} (${a.startTime}–${a.endTime}) for this batch.`,
+            { index: j, conflictWithIndex: i }
+          );
+        }
+      }
+    }
+
+    // Validate DB clashes across Room, Faculty, and Batch before creating anything.
+    for (let i = 0; i < resolvedItems.length; i++) {
+      const item = resolvedItems[i]!;
+      try {
+        await assertNoLectureClashes({
+          instituteId,
+          date: item.date,
+          startTime: item.startTime,
+          endTime: item.endTime,
+          batchId: body.batchId,
+          facultyId: item.facultyId,
+          roomId: item.roomId,
+        });
+      } catch (err) {
+        if (err instanceof ApiError) {
+          throw new ApiError(err.status, err.code, `Lecture #${i + 1}: ${err.message}`, { index: i });
+        }
+        throw err;
+      }
+    }
+
+    const created = await prisma.$transaction(
+      resolvedItems.map((item) =>
+        prisma.lecture.create({
+          data: {
+            instituteId,
+            batchId: body.batchId,
+            subjectId: item.subjectId,
+            facultyId: item.facultyId,
+            roomId: item.roomId,
+            date: item.date,
+            startTime: toTimeDate(item.startTime),
+            endTime: toTimeDate(item.endTime),
+            note: item.note,
+          },
+          include: lectureInclude,
+        })
+      )
+    );
+
+    await Promise.all(
+      created.map(async (lecture) => {
+        await auditLog({
+          action: "LECTURE_CREATED",
+          instituteId,
+          organizationId: req.user!.organizationId,
+          userId: req.user!.id,
+          targetType: "Lecture",
+          targetId: lecture.id,
+          metadata: { batchId: lecture.batchId, subjectId: lecture.subjectId, facultyId: lecture.facultyId, bulk: true },
+        });
+        await notifyLecture(lecture, "LECTURE_SCHEDULED", "Lecture scheduled");
+      })
+    );
+
+    res.status(201).json(created.map((l) => ({ ...serializeLecture(l), markedCount: 0 })));
+  } catch (err) {
+    next(err);
+  }
+});
+
 const updateLectureSchema = z.object({
   batchId: z.string().min(1).optional(),
   subjectId: z.string().min(1).optional(),

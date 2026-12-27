@@ -15,11 +15,12 @@ export const MESSAGE_TEMPLATE_TYPES = [
 export type MessageTemplateType = (typeof MESSAGE_TEMPLATE_TYPES)[number];
 
 export const DEFAULT_MESSAGE_TEMPLATES: Record<MessageTemplateType, string> = {
-  LECTURE_SCHEDULED: "{{date}}\n*{{subject}}* — {{batch}} ({{course}})\n{{startTime}}–{{endTime}}\nFaculty: {{faculty}}{{note}}",
+  LECTURE_SCHEDULED:
+    "📅 *{{date}}*\n⏰ {{startTime}}–{{endTime}}\n📚 *{{batch}}* ({{course}})\nSubject: *{{subject}}*\nFaculty: {{faculty}}\n{{note}}",
   LECTURE_CANCELLED:
-    "⚠️ {{date}} — *Lecture Cancelled*\n{{subject}} — {{batch}} ({{course}})\n{{startTime}}–{{endTime}}\n\nReason: {{cancelReason}}",
+    "⚠️ *Lecture Cancelled*\n\n📅 *{{date}}*\n⏰ {{startTime}}–{{endTime}}\n📚 *{{batch}}* ({{course}})\nSubject: *{{subject}}*\n\nReason: {{cancelReason}}",
   ATTENDANCE_MARKED:
-    "✅ *Attendance — {{subject}}, {{batch}}*\n{{course}} · {{date}}\nPresent: {{presentCount}}/{{totalCount}}{{lateNames}}{{absentNames}}{{leaveNames}}{{note}}",
+    "✅ *Attendance Summary*\n\n📚 *{{batch}}* ({{course}})\nSubject: *{{subject}}*\n📅 {{date}}\nPresent: *{{presentCount}}/{{totalCount}}*\n{{lateNames}}\n{{absentNames}}\n{{leaveNames}}\n{{note}}",
   FEE_OVERDUE_REMINDER:
     "Dear parent/guardian of *{{studentName}}*,\n\nA fee installment of *₹{{amount}}* for {{course}} was due on {{dueDate}} and is now {{daysOverdue}} day(s) overdue.\n\nKindly clear the pending amount at the earliest. Contact us for any queries.\n\nThank you.",
   FEE_PRE_DUE_REMINDER:
@@ -31,16 +32,25 @@ export const DEFAULT_MESSAGE_TEMPLATES: Record<MessageTemplateType, string> = {
   TEST_RESULT_ENTERED:
     "📝 *{{testTitle}}* — {{subject}}\n{{studentName}} scored *{{marksObtained}}/{{totalMarks}}* ({{heldOn}}).",
   PTM_SCHEDULED:
-    "📅 *Parent-Teacher Meeting*\n{{title}} — {{batch}} ({{course}})\n{{date}}, {{startTime}}–{{endTime}}{{venue}}\n\nWe look forward to seeing you there.",
+    "📅 *Parent-Teacher Meeting*\n\n*{{title}}*\n📚 {{batch}} ({{course}})\n📅 {{date}}\n⏰ {{startTime}}–{{endTime}}{{venue}}\n\nWe look forward to seeing you there.",
   PTM_CANCELLED:
-    "⚠️ *Parent-Teacher Meeting Cancelled*\n{{title}} — {{batch}} ({{course}})\nWas scheduled {{date}}, {{startTime}}–{{endTime}}\n\nReason: {{cancelReason}}",
+    "⚠️ *Parent-Teacher Meeting Cancelled*\n\n*{{title}}*\n📚 {{batch}} ({{course}})\n📅 {{date}} · {{startTime}}–{{endTime}}\n\nReason: {{cancelReason}}",
 };
 
 /** Server-side twin of the frontend's renderTemplate (frontend/src/lib/
  * messageTemplates.ts) — same plain {{key}} substitution, needed here for
  * event-triggered notifications/emails that render without a browser. */
 export function renderTemplate(body: string, vars: Record<string, string>): string {
-  return body.replace(/\{\{(\w+)\}\}/g, (match, key: string) => vars[key] ?? match);
+  return body
+    .split("\n")
+    .filter((line) => {
+      const m = line.match(/^\s*\{\{(\w+)\}\}\s*$/);
+      if (m && m[1] && vars[m[1]] === "") return false;
+      return true;
+    })
+    .join("\n")
+    .replace(/\{\{(\w+)\}\}/g, (match, key: string) => vars[key] ?? match)
+    .trimEnd();
 }
 
 /** Resolves an institute's customized template body, or the built-in
