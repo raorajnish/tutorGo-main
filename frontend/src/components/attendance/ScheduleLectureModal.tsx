@@ -139,6 +139,7 @@ export function ScheduleLectureModal({ open, onClose, onScheduled, defaultDate }
   const [faculty, setFaculty] = useState<FacultyRef[]>([]);
   const [rooms, setRooms] = useState<Room[]>([]);
   const [assignments, setAssignments] = useState<FacultyCourseAssignment[]>([]);
+  const [facultyAssignments, setFacultyAssignments] = useState<Record<string, FacultyCourseAssignment[]>>({});
   const [allCourseSubjects, setAllCourseSubjects] = useState<{ id: string; name: string; shortCode: string }[]>([]);
 
   const [courseId, setCourseId] = useState("");
@@ -158,6 +159,7 @@ export function ScheduleLectureModal({ open, onClose, onScheduled, defaultDate }
     setCourseId("");
     setBatchId("");
     setAssignments([]);
+    setFacultyAssignments({});
     setAllCourseSubjects([]);
     setError(null);
     setServerConflict(null);
@@ -241,6 +243,53 @@ export function ScheduleLectureModal({ open, onClose, onScheduled, defaultDate }
   }, [resolvedSubjects]);
 
   const intraOverlaps = useMemo(() => getDraftOverlaps(drafts), [drafts]);
+
+  function getSubjectsForDraft(d: LectureDraft) {
+    if (isFaculty) return assignmentForCourse ? assignmentForCourse.subjects : [];
+    if (d.facultyId) {
+      const fAssign = facultyAssignments[d.facultyId]?.find((a) => a.course.id === courseId);
+      if (fAssign && fAssign.subjects.length > 0) return fAssign.subjects;
+    }
+    return allCourseSubjects;
+  }
+
+  function handleFacultyChange(index: number, newFacultyId: string) {
+    if (!newFacultyId) {
+      updateDraft(index, { facultyId: "" });
+      return;
+    }
+
+    const applySubjects = (list: FacultyCourseAssignment[]) => {
+      const match = list.find((a) => a.course.id === courseId);
+      const subs = match && match.subjects.length > 0 ? match.subjects : allCourseSubjects;
+      setDrafts((prev) =>
+        prev.map((d, i) => {
+          if (i !== index) return d;
+          const nextSub =
+            subs.length === 1
+              ? subs[0]!.id
+              : subs.some((s) => s.id === d.subjectId)
+                ? d.subjectId
+                : "";
+          return { ...d, facultyId: newFacultyId, subjectId: nextSub };
+        })
+      );
+      if (serverConflict?.index === index) setServerConflict(null);
+      setError(null);
+    };
+
+    if (facultyAssignments[newFacultyId]) {
+      applySubjects(facultyAssignments[newFacultyId]!);
+    } else {
+      updateDraft(index, { facultyId: newFacultyId });
+      apiFetch<FacultyCourseAssignment[]>(`/attendance/faculty/${newFacultyId}/assignments`)
+        .then((data) => {
+          setFacultyAssignments((prev) => ({ ...prev, [newFacultyId]: data }));
+          applySubjects(data);
+        })
+        .catch(() => {});
+    }
+  }
 
   function updateDraft(index: number, patch: Partial<LectureDraft>) {
     setDrafts((prev) => prev.map((d, i) => (i === index ? { ...d, ...patch } : d)));
@@ -453,6 +502,7 @@ export function ScheduleLectureModal({ open, onClose, onScheduled, defaultDate }
         {/* Repeatable Lecture Cards */}
         <div className="space-y-3">
           {drafts.map((d, index) => {
+            const cardSubjects = getSubjectsForDraft(d);
             const endTime = d.startTime ? addMinutes(d.startTime, Number(d.duration)) : "";
             const overlapMsg = intraOverlaps.get(index);
             const conflictMsg = serverConflict?.index === index ? serverConflict.message : null;
@@ -489,7 +539,7 @@ export function ScheduleLectureModal({ open, onClose, onScheduled, defaultDate }
                       <Dropdown
                         label="Faculty"
                         value={d.facultyId}
-                        onChange={(val) => updateDraft(index, { facultyId: val })}
+                        onChange={(val) => handleFacultyChange(index, val)}
                         options={faculty.map((f) => ({ value: f.id, label: f.fullName }))}
                         placeholder={courseId ? "Select faculty…" : "Select a course first"}
                         disabled={!courseId}
@@ -499,7 +549,7 @@ export function ScheduleLectureModal({ open, onClose, onScheduled, defaultDate }
                       label="Subject"
                       value={d.subjectId}
                       onChange={(val) => updateDraft(index, { subjectId: val })}
-                      options={resolvedSubjects.map((s) => ({ value: s.id, label: `${s.name} (${s.shortCode})` }))}
+                      options={cardSubjects.map((s) => ({ value: s.id, label: `${s.name} (${s.shortCode})` }))}
                       placeholder={courseId ? "Select subject…" : "Select a course first"}
                       disabled={!courseId}
                     />
