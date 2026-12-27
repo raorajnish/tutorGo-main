@@ -20,7 +20,7 @@ echo "--- Building Backend ---"
 cd "$PROJECT_DIR/backend"
 npm install --production=false
 npx prisma generate
-npx prisma db push --skip-generate || echo "Database push completed or requires check"
+npx prisma migrate deploy
 npm run build
 
 # 3. Frontend Dependencies & Build

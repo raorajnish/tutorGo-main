@@ -270,6 +270,23 @@ export type EnumSupportTicketStatusWithAggregatesFilter<$PrismaModel = never> = 
   _max?: Prisma.NestedEnumSupportTicketStatusFilter<$PrismaModel>
 }
 
+export type EnumStorageDriverFilter<$PrismaModel = never> = {
+  equals?: $Enums.StorageDriver | Prisma.EnumStorageDriverFieldRefInput<$PrismaModel>
+  in?: $Enums.StorageDriver[] | Prisma.ListEnumStorageDriverFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StorageDriver[] | Prisma.ListEnumStorageDriverFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStorageDriverFilter<$PrismaModel> | $Enums.StorageDriver
+}
+
+export type EnumStorageDriverWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.StorageDriver | Prisma.EnumStorageDriverFieldRefInput<$PrismaModel>
+  in?: $Enums.StorageDriver[] | Prisma.ListEnumStorageDriverFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StorageDriver[] | Prisma.ListEnumStorageDriverFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStorageDriverWithAggregatesFilter<$PrismaModel> | $Enums.StorageDriver
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumStorageDriverFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumStorageDriverFilter<$PrismaModel>
+}
+
 export type EnumWhatsAppTemplateStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.WhatsAppTemplateStatus | Prisma.EnumWhatsAppTemplateStatusFieldRefInput<$PrismaModel>
   in?: $Enums.WhatsAppTemplateStatus[] | Prisma.ListEnumWhatsAppTemplateStatusFieldRefInput<$PrismaModel>
@@ -1270,6 +1287,23 @@ export type NestedEnumSupportTicketStatusWithAggregatesFilter<$PrismaModel = nev
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumSupportTicketStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumSupportTicketStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumStorageDriverFilter<$PrismaModel = never> = {
+  equals?: $Enums.StorageDriver | Prisma.EnumStorageDriverFieldRefInput<$PrismaModel>
+  in?: $Enums.StorageDriver[] | Prisma.ListEnumStorageDriverFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StorageDriver[] | Prisma.ListEnumStorageDriverFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStorageDriverFilter<$PrismaModel> | $Enums.StorageDriver
+}
+
+export type NestedEnumStorageDriverWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.StorageDriver | Prisma.EnumStorageDriverFieldRefInput<$PrismaModel>
+  in?: $Enums.StorageDriver[] | Prisma.ListEnumStorageDriverFieldRefInput<$PrismaModel>
+  notIn?: $Enums.StorageDriver[] | Prisma.ListEnumStorageDriverFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumStorageDriverWithAggregatesFilter<$PrismaModel> | $Enums.StorageDriver
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumStorageDriverFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumStorageDriverFilter<$PrismaModel>
 }
 
 export type NestedEnumWhatsAppTemplateStatusFilter<$PrismaModel = never> = {

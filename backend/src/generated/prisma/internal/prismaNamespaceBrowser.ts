@@ -62,6 +62,7 @@ export const ModelName = {
   PushSubscription: 'PushSubscription',
   PasswordResetOtp: 'PasswordResetOtp',
   EmailConfig: 'EmailConfig',
+  StorageConfig: 'StorageConfig',
   InstituteEmailConfig: 'InstituteEmailConfig',
   InstituteWhatsAppConfig: 'InstituteWhatsAppConfig',
   WhatsAppTemplate: 'WhatsAppTemplate',
@@ -325,6 +326,15 @@ export const EmailConfigScalarFieldEnum = {
 } as const
 
 export type EmailConfigScalarFieldEnum = (typeof EmailConfigScalarFieldEnum)[keyof typeof EmailConfigScalarFieldEnum]
+
+
+export const StorageConfigScalarFieldEnum = {
+  id: 'id',
+  driver: 'driver',
+  updatedAt: 'updatedAt'
+} as const
+
+export type StorageConfigScalarFieldEnum = (typeof StorageConfigScalarFieldEnum)[keyof typeof StorageConfigScalarFieldEnum]
 
 
 export const InstituteEmailConfigScalarFieldEnum = {

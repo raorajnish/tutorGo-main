@@ -114,7 +114,7 @@ export function MarkAttendanceModal({ lecture, onClose, onMarked }: Props) {
   }, [lecture?.id, isFaculty, faceModuleOn]);
 
   useEffect(() => {
-    if (!isFaculty || !faceModuleOn || !geofenceRequired || !lecture) {
+    if (!isFaculty || !faceModuleOn || !geofenceRequired || !lecture || isExpired || lecture.cancelled) {
       setGeoOutOfZone(null);
       return;
     }

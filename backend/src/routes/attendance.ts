@@ -757,8 +757,10 @@ attendanceRouter.get("/lectures/:id/roster", requireRoles(...SCHEDULE_ROLES), as
   try {
     const instituteId = req.tenantId!;
     const lecture = await loadLecture(req.params.id as string, instituteId);
-    const windowHours = lecture.institute?.facultyUpdateWindowHours ?? 48;
-    assertCanUpdateLecture(req, lecture, windowHours);
+    // Viewing the roster is read-only — faculty may view their own past
+    // lectures even after the 48h edit window closes (writes remain gated by
+    // assertCanMarkAttendance on POST /mark and /mark-all-present).
+    assertCanActOnLecture(req, lecture.facultyId);
     const roster = await deriveRoster(lecture.batchId, lecture.date, lecture.subjectId);
 
     const records = await prisma.attendanceRecord.findMany({ where: { lectureId: lecture.id } });

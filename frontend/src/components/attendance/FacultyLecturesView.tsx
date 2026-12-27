@@ -7,6 +7,8 @@ import { useSearchParams } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import { apiFetch, ApiClientError } from "@/lib/api";
 import { Button } from "@/components/ui/Button";
+import { DatePicker } from "@/components/ui/DatePicker";
+import { Dropdown } from "@/components/ui/Dropdown";
 import { SkeletonRow } from "@/components/ui/Skeleton";
 import { Badge } from "@/components/ui/Badge";
 import { StatCard } from "@/components/ui/StatCard";
@@ -17,7 +19,7 @@ import { EditLectureModal } from "@/components/attendance/EditLectureModal";
 import { CancelLectureModal } from "@/components/attendance/CancelLectureModal";
 import { CopyLectureButton } from "@/components/attendance/CopyLectureButton";
 import { CreateMaterialModal } from "@/components/academics/CreateMaterialModal";
-import type { AttendanceStats, Lecture } from "@/lib/types";
+import type { AttendanceStats, Lecture, Subject } from "@/lib/types";
 import { formatDate, fmtTime12, todayInput, isFacultyWindowExpired } from "@/lib/format";
 import { Pagination, useClientPagination } from "@/components/ui/Pagination";
 
@@ -62,6 +64,9 @@ export function FacultyLecturesView() {
   const { user } = useAuth();
   const windowHours = user?.institute?.facultyUpdateWindowHours ?? 48;
   const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("upcoming");
+  const [selectedDate, setSelectedDate] = useState("");
+  const [subjectId, setSubjectId] = useState("");
+  const [subjects, setSubjects] = useState<Subject[]>([]);
   const [stats, setStats] = useState<AttendanceStats | null>(null);
   const [lectures, setLectures] = useState<Lecture[]>([]);
   const [loading, setLoading] = useState(true);
@@ -83,13 +88,28 @@ export function FacultyLecturesView() {
 
   const { paginatedItems, paginationProps } = useClientPagination(lectures, 10);
 
+  useEffect(() => {
+    apiFetch<Subject[]>("/academics/subjects")
+      .then(setSubjects)
+      .catch(() => setSubjects([]));
+  }, []);
+
   async function load() {
     setLoading(true);
     setError(null);
     try {
+      const historyParams = new URLSearchParams({ limit: "100" });
+      if (selectedDate) {
+        historyParams.set("from", selectedDate);
+        historyParams.set("to", selectedDate);
+      }
+      if (subjectId) historyParams.set("subjectId", subjectId);
+
       const [s, l] = await Promise.all([
         apiFetch<AttendanceStats>("/attendance/stats"),
-        apiFetch<Lecture[]>(`/attendance/lectures?scope=${tab}`),
+        tab === "history"
+          ? apiFetch<{ items: Lecture[] }>(`/attendance/history?${historyParams.toString()}`).then((r) => r.items)
+          : apiFetch<Lecture[]>(`/attendance/lectures?scope=${tab}`),
       ]);
       setStats(s);
       setLectures(l);
@@ -103,7 +123,7 @@ export function FacultyLecturesView() {
   useEffect(() => {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tab]);
+  }, [tab, selectedDate, subjectId]);
 
   return (
     <div className="space-y-6">
@@ -111,7 +131,7 @@ export function FacultyLecturesView() {
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Institute</p>
           <h1 className="font-display mt-1 text-3xl font-bold text-foreground">Attendance</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Your lectures — schedule new ones and mark attendance.</p>
+          <p className="mt-1 hidden text-sm text-muted-foreground sm:block">Your lectures — schedule new ones and mark attendance.</p>
         </div>
         <Button onClick={() => setScheduleOpen(true)}>Schedule lecture</Button>
       </div>
@@ -123,19 +143,55 @@ export function FacultyLecturesView() {
       </div>
 
       <div className="overflow-hidden rounded-xl border border-border bg-card">
-        <div className="flex gap-1.5 border-b border-border p-2">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setTab(t.id)}
-              className={`rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
-                tab === t.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-secondary"
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border p-2">
+          <div className="flex gap-1.5">
+            {TABS.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setTab(t.id)}
+                className={`rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
+                  tab === t.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-secondary"
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+          {tab === "history" && (
+            <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center">
+              <div className="min-w-0">
+                <Dropdown
+                  value={subjectId}
+                  onChange={setSubjectId}
+                  options={[
+                    { value: "", label: "All subjects" },
+                    ...subjects.map((s) => ({ value: s.id, label: s.name })),
+                  ]}
+                  placeholder="All subjects"
+                />
+              </div>
+              <div className="min-w-0 sm:w-44">
+                <DatePicker
+                  value={selectedDate}
+                  onChange={setSelectedDate}
+                  placeholder="Select date"
+                />
+              </div>
+              {(selectedDate || subjectId) && (
+                <Button
+                  variant="ghost"
+                  className="col-span-2 sm:col-span-1"
+                  onClick={() => {
+                    setSelectedDate("");
+                    setSubjectId("");
+                  }}
+                >
+                  Clear
+                </Button>
+              )}
+            </div>
+          )}
         </div>
 
         {error && <div className="border-b border-border bg-danger-soft px-4 py-2 text-sm text-danger">{error}</div>}

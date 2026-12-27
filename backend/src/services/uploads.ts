@@ -1,8 +1,9 @@
-import { randomBytes } from "node:crypto";
+import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { mkdir, writeFile, unlink } from "node:fs/promises";
 import path from "node:path";
 import { v2 as cloudinary } from "cloudinary";
 import { ApiError } from "../lib/http.js";
+import { prisma } from "../lib/prisma.js";
 
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10MB
 
@@ -62,6 +63,73 @@ if (cloudinaryEnabled) {
 
 export function isCloudinaryConfigured(): boolean {
   return cloudinaryEnabled;
+}
+
+export type ActiveStorageDriver = "LOCAL" | "CLOUDINARY";
+
+const STORAGE_CACHE_TTL_MS = 30_000;
+let cachedDriver: { at: number; driver: ActiveStorageDriver } | null = null;
+
+export function invalidateStorageConfigCache(): void {
+  cachedDriver = null;
+}
+
+/**
+ * Returns the active upload target (`LOCAL` by default). Even if `CLOUDINARY`
+ * is selected in the DB, it safely falls back to `LOCAL` when Cloudinary env
+ * credentials are missing.
+ */
+export async function getActiveStorageDriver(): Promise<ActiveStorageDriver> {
+  if (cachedDriver && Date.now() - cachedDriver.at < STORAGE_CACHE_TTL_MS) {
+    return cachedDriver.driver;
+  }
+  let driver: ActiveStorageDriver = "LOCAL";
+  try {
+    const row = await prisma.storageConfig.findUnique({ where: { id: "default" }, select: { driver: true } });
+    if (row?.driver === "CLOUDINARY" && cloudinaryEnabled) {
+      driver = "CLOUDINARY";
+    }
+  } catch {
+    // Table may not exist yet before first migration — default safely to LOCAL.
+  }
+  cachedDriver = { at: Date.now(), driver };
+  return driver;
+}
+
+export async function isCloudinaryActive(): Promise<boolean> {
+  return (await getActiveStorageDriver()) === "CLOUDINARY" && cloudinaryEnabled;
+}
+
+const PRIVATE_LOCAL_PREFIXES = ["/payment-proofs/", "/profile-photos/"] as const;
+
+export function isPrivateLocalPath(reqPath: string): boolean {
+  return PRIVATE_LOCAL_PREFIXES.some((p) => reqPath.startsWith(p));
+}
+
+function localSignSecret(): string {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) throw new Error("JWT_SECRET is not set");
+  return `local-upload-sign:${secret}`;
+}
+
+function signLocalUrl(storedUrl: string, expiresInSeconds = 600): string {
+  const cleanPath = storedUrl.split("?")[0]!;
+  const exp = Math.floor(Date.now() / 1000) + expiresInSeconds;
+  const sig = createHmac("sha256", localSignSecret()).update(`${cleanPath}:${exp}`).digest("hex");
+  return `${cleanPath}?exp=${exp}&sig=${sig}`;
+}
+
+export function verifyLocalUploadRequest(reqPath: string, expRaw: unknown, sigRaw: unknown): boolean {
+  if (!isPrivateLocalPath(reqPath)) return true;
+  if (typeof expRaw !== "string" || typeof sigRaw !== "string") return false;
+  if (!/^\d+$/.test(expRaw) || !/^[0-9a-f]{64}$/.test(sigRaw)) return false;
+
+  const exp = Number(expRaw);
+  if (!Number.isSafeInteger(exp) || exp < Math.floor(Date.now() / 1000)) return false;
+
+  const fullPath = `${UPLOAD_URL_PREFIX}${reqPath}`;
+  const expected = createHmac("sha256", localSignSecret()).update(`${fullPath}:${exp}`).digest("hex");
+  return timingSafeEqual(Buffer.from(sigRaw), Buffer.from(expected));
 }
 
 interface Signature {
@@ -168,7 +236,8 @@ export async function uploadAsset(file: IncomingFile, opts: UploadOptions): Prom
   // two staff uploading "paper.pdf" at once can't collide or overwrite.
   const id = randomBytes(16).toString("hex");
 
-  if (cloudinaryEnabled) {
+  const useCloudinary = (await getActiveStorageDriver()) === "CLOUDINARY" && cloudinaryEnabled;
+  if (useCloudinary) {
     // Tenant-scoped folder so one institute's assets stay trivially
     // separable — for export, for audit, or for deletion on offboarding.
     const folder = `tutorgo/${opts.instituteId}/${opts.folder}`;
@@ -251,7 +320,11 @@ export function signedAssetUrl(
   storedUrl: string,
   { expiresInSeconds = 600 }: { expiresInSeconds?: number } = {}
 ): string {
-  if (!cloudinaryEnabled || publicId.startsWith("disk:")) return storedUrl;
+  if (publicId.startsWith("disk:")) {
+    const relative = publicId.slice("disk:".length);
+    return isPrivateLocalPath(`/${relative}`) ? signLocalUrl(storedUrl, expiresInSeconds) : storedUrl;
+  }
+  if (!cloudinaryEnabled) return storedUrl;
 
   return cloudinary.url(publicId, {
     resource_type: "image",

@@ -408,6 +408,7 @@ export const ModelName = {
   PushSubscription: 'PushSubscription',
   PasswordResetOtp: 'PasswordResetOtp',
   EmailConfig: 'EmailConfig',
+  StorageConfig: 'StorageConfig',
   InstituteEmailConfig: 'InstituteEmailConfig',
   InstituteWhatsAppConfig: 'InstituteWhatsAppConfig',
   WhatsAppTemplate: 'WhatsAppTemplate',
@@ -483,7 +484,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "plan" | "organization" | "institute" | "module" | "instituteModule" | "user" | "supportTicket" | "supportTicketMessage" | "pushSubscription" | "passwordResetOtp" | "emailConfig" | "instituteEmailConfig" | "instituteWhatsAppConfig" | "whatsAppTemplate" | "outboundMessage" | "messageLog" | "auditLog" | "notification" | "scheduledReminder" | "course" | "subject" | "courseSubject" | "batch" | "parentMeeting" | "enquiry" | "enquiryActivity" | "studentCodeCounter" | "student" | "studentSubject" | "studentBatch" | "lecture" | "room" | "timetableSlot" | "test" | "testResult" | "attendanceRecord" | "facultyAssignment" | "messageTemplate" | "feeStructure" | "feeStructureSubjectLine" | "feeAccount" | "feeInstallment" | "payment" | "paymentAllocation" | "institutePaymentConfig" | "paymentProof" | "receiptCounter" | "salaryProfile" | "payrollLineItem" | "payrollPayment" | "payrollPaymentAllocation" | "payrollRun" | "expenseCategory" | "event" | "expense" | "financeEntry" | "distributionItem" | "distributionReceipt" | "leaveRequest" | "instituteSuspension" | "maintenanceWindow" | "studyResource" | "faceAttendanceConfig" | "faceTemplate" | "faceEnrollment" | "faceChallenge" | "kioskDevice" | "faceCheck" | "faceConsent" | "instituteGeofence" | "instituteFeedback"
+    modelProps: "plan" | "organization" | "institute" | "module" | "instituteModule" | "user" | "supportTicket" | "supportTicketMessage" | "pushSubscription" | "passwordResetOtp" | "emailConfig" | "storageConfig" | "instituteEmailConfig" | "instituteWhatsAppConfig" | "whatsAppTemplate" | "outboundMessage" | "messageLog" | "auditLog" | "notification" | "scheduledReminder" | "course" | "subject" | "courseSubject" | "batch" | "parentMeeting" | "enquiry" | "enquiryActivity" | "studentCodeCounter" | "student" | "studentSubject" | "studentBatch" | "lecture" | "room" | "timetableSlot" | "test" | "testResult" | "attendanceRecord" | "facultyAssignment" | "messageTemplate" | "feeStructure" | "feeStructureSubjectLine" | "feeAccount" | "feeInstallment" | "payment" | "paymentAllocation" | "institutePaymentConfig" | "paymentProof" | "receiptCounter" | "salaryProfile" | "payrollLineItem" | "payrollPayment" | "payrollPaymentAllocation" | "payrollRun" | "expenseCategory" | "event" | "expense" | "financeEntry" | "distributionItem" | "distributionReceipt" | "leaveRequest" | "instituteSuspension" | "maintenanceWindow" | "studyResource" | "faceAttendanceConfig" | "faceTemplate" | "faceEnrollment" | "faceChallenge" | "kioskDevice" | "faceCheck" | "faceConsent" | "instituteGeofence" | "instituteFeedback"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1298,6 +1299,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.EmailConfigCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.EmailConfigCountAggregateOutputType> | number
+        }
+      }
+    }
+    StorageConfig: {
+      payload: Prisma.$StorageConfigPayload<ExtArgs>
+      fields: Prisma.StorageConfigFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.StorageConfigFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StorageConfigPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.StorageConfigFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StorageConfigPayload>
+        }
+        findFirst: {
+          args: Prisma.StorageConfigFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StorageConfigPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.StorageConfigFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StorageConfigPayload>
+        }
+        findMany: {
+          args: Prisma.StorageConfigFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StorageConfigPayload>[]
+        }
+        create: {
+          args: Prisma.StorageConfigCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StorageConfigPayload>
+        }
+        createMany: {
+          args: Prisma.StorageConfigCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.StorageConfigCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StorageConfigPayload>[]
+        }
+        delete: {
+          args: Prisma.StorageConfigDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StorageConfigPayload>
+        }
+        update: {
+          args: Prisma.StorageConfigUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StorageConfigPayload>
+        }
+        deleteMany: {
+          args: Prisma.StorageConfigDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.StorageConfigUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.StorageConfigUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StorageConfigPayload>[]
+        }
+        upsert: {
+          args: Prisma.StorageConfigUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StorageConfigPayload>
+        }
+        aggregate: {
+          args: Prisma.StorageConfigAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateStorageConfig>
+        }
+        groupBy: {
+          args: Prisma.StorageConfigGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StorageConfigGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.StorageConfigCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StorageConfigCountAggregateOutputType> | number
         }
       }
     }
@@ -5967,6 +6042,15 @@ export const EmailConfigScalarFieldEnum = {
 export type EmailConfigScalarFieldEnum = (typeof EmailConfigScalarFieldEnum)[keyof typeof EmailConfigScalarFieldEnum]
 
 
+export const StorageConfigScalarFieldEnum = {
+  id: 'id',
+  driver: 'driver',
+  updatedAt: 'updatedAt'
+} as const
+
+export type StorageConfigScalarFieldEnum = (typeof StorageConfigScalarFieldEnum)[keyof typeof StorageConfigScalarFieldEnum]
+
+
 export const InstituteEmailConfigScalarFieldEnum = {
   id: 'id',
   instituteId: 'instituteId',
@@ -7105,6 +7189,20 @@ export type ListEnumSupportTicketStatusFieldRefInput<$PrismaModel> = FieldRefInp
 
 
 /**
+ * Reference to a field of type 'StorageDriver'
+ */
+export type EnumStorageDriverFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StorageDriver'>
+    
+
+
+/**
+ * Reference to a field of type 'StorageDriver[]'
+ */
+export type ListEnumStorageDriverFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StorageDriver[]'>
+    
+
+
+/**
  * Reference to a field of type 'WhatsAppTemplateStatus'
  */
 export type EnumWhatsAppTemplateStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WhatsAppTemplateStatus'>
@@ -7713,6 +7811,7 @@ export type GlobalOmitConfig = {
   pushSubscription?: Prisma.PushSubscriptionOmit
   passwordResetOtp?: Prisma.PasswordResetOtpOmit
   emailConfig?: Prisma.EmailConfigOmit
+  storageConfig?: Prisma.StorageConfigOmit
   instituteEmailConfig?: Prisma.InstituteEmailConfigOmit
   instituteWhatsAppConfig?: Prisma.InstituteWhatsAppConfigOmit
   whatsAppTemplate?: Prisma.WhatsAppTemplateOmit

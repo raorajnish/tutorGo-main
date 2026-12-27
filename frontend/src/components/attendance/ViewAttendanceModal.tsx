@@ -8,7 +8,8 @@ import { Input } from "@/components/ui/Input";
 import { Badge } from "@/components/ui/Badge";
 import { SkeletonRow } from "@/components/ui/Skeleton";
 import type { Lecture, RosterEntry } from "@/lib/types";
-import { formatDate as fmtDate, fmtTime12 } from "@/lib/format";
+import { formatDate as fmtDate, fmtTime12, isFacultyWindowExpired } from "@/lib/format";
+import { useAuth } from "@/lib/auth-context";
 
 interface Props {
   lecture: Lecture | null;
@@ -32,6 +33,11 @@ const STATUS_BADGE_CONFIG: Record<
 type FilterStatus = "ALL" | "PRESENT" | "LATE" | "ABSENT" | "UNMARKED";
 
 export function ViewAttendanceModal({ lecture, onClose, onMark }: Props) {
+  const { user } = useAuth();
+  const isFaculty = user?.role === "FACULTY";
+  const windowHours = user?.institute?.facultyUpdateWindowHours ?? 48;
+  const isExpired = isFaculty && lecture ? isFacultyWindowExpired(lecture.date, lecture.endTime, windowHours) : false;
+
   const [roster, setRoster] = useState<RosterEntry[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -140,7 +146,7 @@ export function ViewAttendanceModal({ lecture, onClose, onMark }: Props) {
             <Button variant="secondary" onClick={onClose}>
               Close
             </Button>
-            {!lecture.cancelled && onMark && (
+            {!lecture.cancelled && !isExpired && onMark && (
               <Button
                 variant="primary"
                 onClick={() => {
@@ -297,8 +303,14 @@ export function ViewAttendanceModal({ lecture, onClose, onMark }: Props) {
                       {r.method === "KIOSK_FACE" && (
                         <span className="mt-0.5 text-[10px] text-muted-foreground">Kiosk face</span>
                       )}
+                      {r.method === "FACULTY_FACE" && (
+                        <span className="mt-0.5 text-[10px] text-primary">Face-verified</span>
+                      )}
                       {r.method === "AUTO_ABSENT" && (
                         <span className="mt-0.5 text-[10px] text-muted-foreground">Auto-absent</span>
+                      )}
+                      {r.markedByName && (
+                        <span className="mt-0.5 text-[10px] text-muted-foreground">by {r.markedByName}</span>
                       )}
                     </div>
                   </div>

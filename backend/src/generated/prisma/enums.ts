@@ -193,6 +193,14 @@ export const SupportTicketCategory = {
 export type SupportTicketCategory = (typeof SupportTicketCategory)[keyof typeof SupportTicketCategory]
 
 
+export const StorageDriver = {
+  LOCAL: 'LOCAL',
+  CLOUDINARY: 'CLOUDINARY'
+} as const
+
+export type StorageDriver = (typeof StorageDriver)[keyof typeof StorageDriver]
+
+
 export const WhatsAppTemplateStatus = {
   DRAFT: 'DRAFT',
   PENDING: 'PENDING',

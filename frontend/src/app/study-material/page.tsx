@@ -11,6 +11,7 @@ import { Modal } from "@/components/ui/Modal";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { SkeletonRow } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { ErrorState } from "@/components/ui/ErrorState";
 import { formatDate } from "@/lib/format";
 import type { Course, StudyResource, StudyResourceUploadResult, Subject } from "@/lib/types";
 
@@ -47,6 +48,7 @@ function StudyMaterialContent() {
   const [courseId, setCourseId] = useState("");
   const [subjectId, setSubjectId] = useState("");
   const [resources, setResources] = useState<StudyResource[] | null>(null);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [addOpen, setAddOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<StudyResource | null>(null);
@@ -70,6 +72,8 @@ function StudyMaterialContent() {
   }, []);
 
   const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
     try {
       const qs = new URLSearchParams();
       if (courseId) qs.set("courseId", courseId);
@@ -77,6 +81,8 @@ function StudyMaterialContent() {
       setResources(await apiFetch<StudyResource[]>(`/study-resources?${qs.toString()}`));
     } catch (err) {
       setError(err instanceof ApiClientError ? err.message : "Could not load study material.");
+    } finally {
+      setLoading(false);
     }
   }, [courseId, subjectId]);
 
@@ -132,6 +138,10 @@ function StudyMaterialContent() {
         </div>
       </div>
 
+      {error && resources === null ? (
+        <ErrorState message={error} onRetry={load} />
+      ) : (
+      <>
       {error && <div className="rounded-xl border border-danger/30 bg-danger-soft px-3.5 py-2.5 text-sm text-danger">{error}</div>}
 
       <div className="hidden overflow-hidden rounded-xl border border-border bg-card sm:block">
@@ -146,7 +156,7 @@ function StudyMaterialContent() {
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
-            {resources === null &&
+            {loading &&
               Array.from({ length: 5 }, (_, i) => (
                 <tr key={`sk-${i}`}>
                   <td colSpan={5}>
@@ -154,7 +164,7 @@ function StudyMaterialContent() {
                   </td>
                 </tr>
               ))}
-            {resources?.map((r) => (
+            {!loading && resources?.map((r) => (
               <tr key={r.id}>
                 <td className="px-4 py-3">
                   <a
@@ -202,7 +212,14 @@ function StudyMaterialContent() {
 
       {/* Mobile card list */}
       <div className="space-y-3 sm:hidden">
-        {resources?.map((r) => (
+        {loading && (
+          <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+            {Array.from({ length: 4 }, (_, i) => (
+              <SkeletonRow key={`msk-${i}`} lines={2} />
+            ))}
+          </div>
+        )}
+        {!loading && resources?.map((r) => (
           <div key={r.id} className="rounded-xl border border-border bg-card p-4">
             <a
               href={r.kind === "FILE" ? r.assetUrl! : r.externalUrl!}
@@ -224,7 +241,7 @@ function StudyMaterialContent() {
             </div>
           </div>
         ))}
-        {resources && resources.length === 0 && (
+        {!loading && resources && resources.length === 0 && (
           <div className="rounded-xl border border-dashed border-border">
             <EmptyState
               message="No study material yet — add a PDF or a link to get started."
@@ -234,6 +251,8 @@ function StudyMaterialContent() {
           </div>
         )}
       </div>
+      </>
+      )}
 
       <AddResourceModal
         open={addOpen}

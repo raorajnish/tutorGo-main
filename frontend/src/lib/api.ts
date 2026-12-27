@@ -80,13 +80,25 @@ function swapRefreshedToken(res: Response): void {
   if (refreshed) setToken(refreshed);
 }
 
+function fallbackErrorMessage(status: number, defaultMsg: string): string {
+  return status >= 500 ? "Unable to reach the server. Please check your connection and try again." : defaultMsg;
+}
+
+async function safeFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  try {
+    return await fetch(input, init);
+  } catch {
+    throw new ApiClientError(0, "NETWORK_ERROR", "Unable to reach the server. Please check your connection and try again.");
+  }
+}
+
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const token = getToken();
   const headers = new Headers(init.headers);
   headers.set("Content-Type", "application/json");
   if (token) headers.set("Authorization", `Bearer ${token}`);
 
-  const res = await fetch(`/api${path}`, { ...init, headers });
+  const res = await safeFetch(`/api${path}`, { ...init, headers });
   swapRefreshedToken(res);
 
   if (!res.ok) {
@@ -95,7 +107,7 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
     throw new ApiClientError(
       res.status,
       body?.error.code ?? "UNKNOWN_ERROR",
-      body?.error.message ?? "Something went wrong",
+      body?.error.message ?? fallbackErrorMessage(res.status, "Something went wrong"),
       body
     );
   }

@@ -205,6 +205,7 @@ export const NAV_SECTIONS: NavSection[] = [
       { label: "Audit log", href: "/platform/audit-log", icon: "auditLog", roles: ["SUPERADMIN"] },
       { label: "Users", href: "/platform/users", icon: "users", roles: ["SUPERADMIN"] },
       { label: "Email settings", href: "/platform/email-settings", icon: "mail", roles: ["SUPERADMIN"] },
+      { label: "Storage", href: "/platform/storage", icon: "maintenance", roles: ["SUPERADMIN"] },
     ],
   },
 ];

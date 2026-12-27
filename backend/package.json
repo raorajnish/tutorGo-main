@@ -26,6 +26,7 @@
     "db:reset-dev-data": "tsx scripts/reset-dev-data.ts",
     "models:download": "bash scripts/download-face-models.sh",
     "secrets:rotate": "tsx scripts/rotate-encryption-key.ts",
+    "uploads:migrate-to-cloudinary": "tsx scripts/migrate-uploads-to-cloudinary.ts",
     "test:face": "tsx --test tests/face-crypto.test.ts tests/face-liveness.test.ts"
   },
   "dependencies": {

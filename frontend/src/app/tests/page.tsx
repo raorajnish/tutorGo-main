@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/Badge";
 import { StatCard } from "@/components/ui/StatCard";
 import { SkeletonRow } from "@/components/ui/Skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { ErrorState } from "@/components/ui/ErrorState";
 import type { TestListItem } from "@/lib/types";
 import { formatDate } from "@/lib/format";
 import { Pagination, useClientPagination } from "@/components/ui/Pagination";
@@ -29,6 +30,7 @@ function TestsContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [tests, setTests] = useState<TestListItem[] | null>(null);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [scheduleOpen, setScheduleOpen] = useState(false);
 
@@ -42,9 +44,12 @@ function TestsContent() {
   const { paginatedItems, paginationProps } = useClientPagination(testList, 10);
 
   function load() {
+    setLoading(true);
+    setError(null);
     apiFetch<TestListItem[]>("/tests")
       .then(setTests)
-      .catch((err) => setError(err instanceof ApiClientError ? err.message : "Could not load tests."));
+      .catch((err) => setError(err instanceof ApiClientError ? err.message : "Could not load tests."))
+      .finally(() => setLoading(false));
   }
 
   useEffect(load, []);
@@ -66,14 +71,15 @@ function TestsContent() {
         </Button>
       </div>
 
-      {error && <div className="rounded-xl border border-danger/30 bg-danger-soft px-3.5 py-2.5 text-sm text-danger">{error}</div>}
-
       <div className="grid grid-cols-3 gap-1.5 sm:gap-4">
         <StatCard label="Tests" value={tests?.length ?? 0} tone="primary" />
         <StatCard label="Sessions scheduled" value={tests?.reduce((n, t) => n + t.sessionCount, 0) ?? 0} tone="accent" />
         <StatCard label="With results" value={graded} tone="success" />
       </div>
 
+      {error && tests === null ? (
+        <ErrorState message={error} onRetry={load} />
+      ) : (
       <div className="overflow-hidden rounded-xl border border-border bg-card">
         {/* Table on desktop, stacked cards on mobile — same pattern as the platform lists. */}
         <div className="hidden overflow-x-auto sm:block">
@@ -89,7 +95,7 @@ function TestsContent() {
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {tests === null &&
+              {loading &&
                 Array.from({ length: 6 }, (_, i) => (
                   <tr key={`sk-${i}`}>
                     <td colSpan={6}>
@@ -97,7 +103,7 @@ function TestsContent() {
                     </td>
                   </tr>
                 ))}
-              {tests !== null && paginatedItems.map((t) => (
+              {!loading && tests !== null && paginatedItems.map((t) => (
                 <tr
                   key={t.id}
                   onClick={() => router.push(`/tests/${t.id}`)}
@@ -131,8 +137,8 @@ function TestsContent() {
         </div>
 
         <div className="divide-y divide-border sm:hidden">
-          {tests === null && Array.from({ length: 6 }, (_, i) => <SkeletonRow key={`sk-${i}`} lines={2} />)}
-          {tests !== null && paginatedItems.map((t) => (
+          {loading && Array.from({ length: 6 }, (_, i) => <SkeletonRow key={`sk-${i}`} lines={2} />)}
+          {!loading && tests !== null && paginatedItems.map((t) => (
             <button
               key={t.id}
               type="button"
@@ -164,6 +170,7 @@ function TestsContent() {
           />
         )}
       </div>
+      )}
 
       <ScheduleTestModal open={scheduleOpen} onClose={() => setScheduleOpen(false)} onScheduled={load} />
     </div>

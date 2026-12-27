@@ -9,7 +9,7 @@ import { todayDateOnly } from "../lib/dateOnly.js";
 import { toTimeString } from "../lib/lectureShared.js";
 import { validateBody } from "../middleware/validate.js";
 import multer from "multer";
-import { MAX_UPLOAD_BYTES, UPLOAD_URL_PREFIX, isCloudinaryConfigured, uploadAsset, signedAssetUrl } from "../services/uploads.js";
+import { MAX_UPLOAD_BYTES, UPLOAD_URL_PREFIX, isCloudinaryActive, uploadAsset, signedAssetUrl } from "../services/uploads.js";
 import { rateLimit } from "../middleware/rateLimit.js";
 import { resequenceInstallments, withFeeAccountLock } from "./fees.js";
 import { computeAccountTotals, positiveMoneySchema } from "../lib/feeMath.js";
@@ -699,11 +699,11 @@ const submitProofSchema = z.object({
   assetPublicId: z.string().min(1).max(255),
 });
 
-function assertValidProofAsset(instituteId: string, assetPublicId: string, assetUrl: string) {
+async function assertValidProofAsset(instituteId: string, assetPublicId: string, assetUrl: string) {
   if (assetPublicId.includes("..") || assetUrl.includes("..")) {
     throw ApiError.badRequest("Invalid payment screenshot reference.");
   }
-  if (isCloudinaryConfigured()) {
+  if (await isCloudinaryActive()) {
     const expectedPrefix = `tutorgo/${instituteId}/payment-proofs/`;
     if (!assetPublicId.startsWith(expectedPrefix) || !assetUrl.startsWith("https://res.cloudinary.com/")) {
       throw ApiError.badRequest("Invalid payment screenshot reference.");
@@ -731,7 +731,7 @@ portalRouter.post("/payment-proofs", validateBody(submitProofSchema), async (req
     const instituteId = req.user!.instituteId!;
 
     await requireFeesModule(instituteId);
-    assertValidProofAsset(instituteId, body.assetPublicId, body.assetUrl);
+    await assertValidProofAsset(instituteId, body.assetPublicId, body.assetUrl);
 
     const config = await prisma.institutePaymentConfig.findUnique({ where: { instituteId } });
     if (!config?.isEnabled) throw ApiError.badRequest("Online payment isn't available for your institute right now.");

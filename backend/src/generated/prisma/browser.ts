@@ -88,6 +88,13 @@ export type PasswordResetOtp = Prisma.PasswordResetOtpModel
  */
 export type EmailConfig = Prisma.EmailConfigModel
 /**
+ * Model StorageConfig
+ * Singleton row (id = "default") — controls whether new uploads go to local
+ * VPS disk (default) or Cloudinary. Existing records continue serving from
+ * whichever store their `publicId` points to.
+ */
+export type StorageConfig = Prisma.StorageConfigModel
+/**
  * Model InstituteEmailConfig
  * An institute's own outbound SMTP transport, set by OWNER/ADMIN in
  * Settings → Email. When present and `isEnabled`, every email triggered for

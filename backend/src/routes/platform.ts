@@ -23,6 +23,12 @@ import { buildInstituteExportArchive } from "../services/instituteExport.js";
 import { deriveStatus, invalidateMaintenanceCache } from "../lib/maintenance.js";
 import type { Role } from "../generated/prisma/enums.js";
 import { getFaceConfig } from "../face/service.js";
+import {
+  UPLOAD_ROOT,
+  getActiveStorageDriver,
+  invalidateStorageConfigCache,
+  isCloudinaryConfigured,
+} from "../services/uploads.js";
 
 export const platformRouter = Router();
 
@@ -2073,6 +2079,77 @@ platformRouter.put("/email-config", validateBody(emailConfigSchema), async (req,
       fromEmail: config.fromEmail,
       updatedAt: config.updatedAt,
     });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Global File Storage config (LOCAL VPS disk vs CLOUDINARY)
+// ---------------------------------------------------------------------------
+
+async function buildStorageStatus() {
+  const [driver, configRow, paymentProofs, studentPhotos, userPhotos, testPapers, studyResources] = await Promise.all([
+    getActiveStorageDriver(),
+    prisma.storageConfig.findUnique({ where: { id: "default" }, select: { updatedAt: true } }).catch(() => null),
+    prisma.paymentProof.count({ where: { assetPublicId: { startsWith: "disk:" } } }),
+    prisma.student.count({ where: { photoPublicId: { startsWith: "disk:" } } }),
+    prisma.user.count({ where: { photoPublicId: { startsWith: "disk:" } } }),
+    prisma.test.count({ where: { paperAssetPublicId: { startsWith: "disk:" } } }),
+    prisma.studyResource.count({ where: { assetPublicId: { startsWith: "disk:" } } }),
+  ]);
+
+  return {
+    driver,
+    cloudinaryConfigured: isCloudinaryConfigured(),
+    localPath: UPLOAD_ROOT,
+    localFileCounts: {
+      paymentProofs,
+      studentPhotos,
+      userPhotos,
+      testPapers,
+      studyResources,
+      total: paymentProofs + studentPhotos + userPhotos + testPapers + studyResources,
+    },
+    updatedAt: configRow?.updatedAt ?? null,
+  };
+}
+
+platformRouter.get("/storage-config", async (_req, res, next) => {
+  try {
+    res.json(await buildStorageStatus());
+  } catch (err) {
+    next(err);
+  }
+});
+
+const storageConfigSchema = z.object({
+  driver: z.enum(["LOCAL", "CLOUDINARY"]),
+});
+
+platformRouter.put("/storage-config", validateBody(storageConfigSchema), async (req, res, next) => {
+  try {
+    const { driver } = req.body as z.infer<typeof storageConfigSchema>;
+    if (driver === "CLOUDINARY" && !isCloudinaryConfigured()) {
+      throw ApiError.badRequest(
+        "Cloudinary keys are not configured in backend/.env (CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET)."
+      );
+    }
+
+    await prisma.storageConfig.upsert({
+      where: { id: "default" },
+      create: { id: "default", driver },
+      update: { driver },
+    });
+    invalidateStorageConfigCache();
+
+    await auditLog({
+      action: "STORAGE_CONFIG_UPDATED",
+      userId: req.user!.id,
+      metadata: { driver },
+    });
+
+    res.json(await buildStorageStatus());
   } catch (err) {
     next(err);
   }

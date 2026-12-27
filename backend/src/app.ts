@@ -36,7 +36,7 @@ import { materialsRouter } from "./routes/materials.js";
 import { tenantSearchRouter } from "./routes/tenantSearch.js";
 import { feedbackRouter } from "./routes/feedback.js";
 import { notFoundHandler, errorHandler } from "./middleware/errorHandler.js";
-import { UPLOAD_ROOT, UPLOAD_URL_PREFIX } from "./services/uploads.js";
+import { UPLOAD_ROOT, UPLOAD_URL_PREFIX, isPrivateLocalPath, verifyLocalUploadRequest } from "./services/uploads.js";
 
 export const app = express();
 
@@ -78,14 +78,22 @@ app.use(
   })
 );
 
-// Disk-backed uploads (services/uploads.ts). Only reached when Cloudinary is
-// unconfigured — the local-dev fallback — since uploads otherwise live in the
-// object store and are served from its own domain.
-// Hardened deliberately: `nosniff` + a forced attachment disposition mean a
-// file crafted to look like HTML can never execute as script on the API's own
-// origin, and no directory index is exposed.
+// Disk-backed uploads (services/uploads.ts). Private folders (payment-proofs,
+// profile-photos) require a short-lived HMAC signature (?exp=&sig=) generated
+// by signedAssetUrl(), matching Cloudinary's authenticated asset posture.
+// Hardened deliberately: `nosniff` + forced attachment disposition + `no-store`
+// on private files so Cloudflare/browsers never cache sensitive uploads.
 app.use(
   UPLOAD_URL_PREFIX,
+  (req, res, next) => {
+    if (!verifyLocalUploadRequest(req.path, req.query.exp, req.query.sig)) {
+      return void res.status(403).json({ error: "Invalid or expired upload link" });
+    }
+    if (isPrivateLocalPath(req.path)) {
+      res.setHeader("Cache-Control", "private, no-store");
+    }
+    next();
+  },
   express.static(UPLOAD_ROOT, {
     index: false,
     dotfiles: "deny",
